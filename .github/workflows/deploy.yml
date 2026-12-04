@@ -17,13 +17,17 @@ jobs:
       - run: python -m pytest -q
       - run: python site/build.py
       - name: Ключ IndexNow
-        run: echo "${{ secrets.INDEXNOW_KEY }}" > "dist/${{ secrets.INDEXNOW_KEY }}.txt"
-      - name: Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=caim --branch=main
+        env: {INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}"}
+        run: if [ -n "$INDEXNOW_KEY" ]; then printf '%s' "$INDEXNOW_KEY" > "dist/$INDEXNOW_KEY.txt"; fi
+      - name: Cloudflare Pages (проект создаётся при первом запуске, ключ Claude передаётся функции)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          npx -y wrangler@4 pages project create caim --production-branch=main || true
+          npx -y wrangler@4 pages deploy dist --project-name=caim --branch=main
+          printf '%s' "$ANTHROPIC_API_KEY" | npx -y wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=caim
       - name: Индексация и Telegram
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

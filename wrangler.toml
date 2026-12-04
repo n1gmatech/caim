@@ -1,0 +1,12 @@
+# Cloudflare Pages: сайт (dist/) + функция /api/ask (functions/) + хранилища KV.
+name = "caim"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "QUESTIONS"   # вопросы посетителей → еженедельные гайды
+id = "781978613ec74f3383266494ebec493b"
+
+[[kv_namespaces]]
+binding = "RATE"        # лимиты запросов к «Спросить CAIM»
+id = "4784550468914c3bad27b13b4257b2f3"
