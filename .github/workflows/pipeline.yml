@@ -12,7 +12,7 @@ on:
     inputs:
       cmd: {description: "daily | weekly | quarterly | reextract", default: "daily"}
 
-permissions: {contents: write, pull-requests: write}
+permissions: {contents: write, pull-requests: write, actions: write}
 concurrency: {group: pipeline, cancel-in-progress: false}
 
 jobs:
@@ -68,3 +68,8 @@ jobs:
         if: steps.decide.outputs.auto == 'true' && steps.pr.outputs.pull-request-number
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
         run: gh pr merge ${{ steps.pr.outputs.pull-request-number }} --squash --delete-branch
+      # Слияние от имени бота не запускает другие workflow, поэтому публикацию запускаем явно.
+      - name: Публикация сайта
+        if: steps.decide.outputs.auto == 'true' && steps.pr.outputs.pull-request-number
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"
