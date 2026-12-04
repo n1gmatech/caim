@@ -10,3 +10,10 @@
 {% macro stamp(src, period) -%}
 <a class="stamp" href="{{ src.url|url }}" rel="nofollow" title="{{ src.title }}">{{ src.title.split(' — ')[0] }}{% if period %} · {{ period_ru(period) }}{% endif %}</a>
 {%- endmacro %}
+
+{# Дата «2026-11-27» → «27 ноя 2026» #}
+{% macro date_ru(d) -%}
+{%- set p = (d or '')|string|truncate(10, true, '')|replace('"', '') -%}
+{%- set s = p.split('-') -%}
+{%- if s|length == 3 -%}{{ s[2]|int }} {{ ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][s[1]|int - 1] }} {{ s[0] }}{%- else -%}{{ d }}{%- endif -%}
+{%- endmacro %}

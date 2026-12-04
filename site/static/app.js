@@ -23,3 +23,36 @@
     }
   });
 })();
+// Лента новостей: листается кнопками, клавишами и пальцем; без автопрокрутки.
+(() => {
+  document.querySelectorAll(".feed").forEach(feed => {
+    const track = feed.querySelector(".feed-track"), cards = [...track.children];
+    const pos = feed.querySelector(".feed-pos"), bar = feed.querySelector(".feed-bar i");
+    const [prev, next] = feed.querySelectorAll(".feed-btn");
+    if (!cards.length) return;
+    const step = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 16);
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const i = Math.round(track.scrollLeft / step());
+      const visible = Math.max(1, Math.round(track.clientWidth / step()));
+      if (pos) pos.textContent = String(Math.min(i + 1, cards.length)).padStart(2, "0");
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      if (bar) {
+        const w = Math.min(1, visible / cards.length);
+        bar.style.width = (w * 100) + "%";
+        bar.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * ((1 - w) / w) * 100 : 0}%)`;
+      }
+    };
+    const go = dir => track.scrollBy({left: dir * step(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    track.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    track.addEventListener("scroll", () => requestAnimationFrame(update), {passive: true});
+    addEventListener("resize", update);
+    update();
+  });
+})();

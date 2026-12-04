@@ -109,8 +109,26 @@ def read_md(folder: Path) -> list[dict]:
                     meta[k.strip()] = v.strip().strip('"')
             body = m.group(2)
         items.append({"slug": p.stem, "meta": meta, "md": body,
-                      "html": render_md(body)})
+                      "html": render_md(body), "excerpt": excerpt(body)})
+    # Свежие сверху: по дате публикации, затем по имени файла
+    items.sort(key=lambda a: (str(a["meta"].get("date", "")), a["slug"]), reverse=True)
     return items
+
+
+def excerpt(md: str, limit: int = 220) -> str:
+    """Первый содержательный абзац без разметки — для карточек и слайдера."""
+    for block in re.split(r"\n\s*\n", md):
+        b = block.strip()
+        if not b or b[0] in "#|>-" or b.startswith("Источник:"):
+            continue
+        b = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", b)
+        b = re.sub(r"[*_`]", "", b)
+        b = re.sub(r"\s+", " ", b).strip()
+        if len(b) <= limit:
+            return b[:-1] + "…" if b.endswith(":") else b
+        cut = b[:limit].rsplit(" ", 1)[0].rstrip(",;:—-")
+        return cut + "…"
+    return ""
 
 
 def faq_from_md(md: str) -> list[dict]:
@@ -155,6 +173,7 @@ class Site:
         html_out = self.env.get_template(tpl).render(
             cfg=self.cfg, lang=lang, t=T[lang], title=title, description=description, url=url,
             path=path, alt=alt or {}, ld={"@context": "https://schema.org", "@graph": graph},
+            cnames={**{k: v["name_ru"] for k, v in self.cfg["countries"].items()}, "all": "Регион"},
             countries=self.cfg["countries"], **ctx)
         self.write(path, html_out)
         self.pages.append({"path": path, "lang": lang, "title": title, "description": description, "alt": alt or {}})
@@ -203,7 +222,30 @@ class Site:
                         f"за {c['period']}, лидер индекса — {c['leader']}." for c in cards if c["period"])
         self.render("home.html", path, lang, title, self.cfg[f"tagline_{lang}"], ld,
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
-                    latest={k: v[:6] for k, v in self.articles.items()})
+                    latest={k: v[:16] for k, v in self.articles.items()},
+                    keyfig=self.key_figures(), regulators=_sources_public())
+
+    def key_figures(self) -> dict | None:
+        """Полоса ключевых цифр: последний отчёт регулятора и сравнение с тем же периодом год назад."""
+        facts = all_facts()
+        for code, r in self.ranks.items():
+            f = r["facts"]
+            mk = f.get("market") or {}
+            if not mk.get("premiums"):
+                continue
+            y, _, rest = r["period"].partition("-")
+            prev_p = f"{int(y) - 1}{'-' + rest if rest else ''}"
+            prev = next((g for g in facts if g["country"] == code and g["period"] == prev_p), None)
+            pm = (prev or {}).get("market") or {}
+            ch = lambda a, b: (a / b - 1) if a and b else None
+            pr = lambda m: (m["claims_paid"] / m["premiums"]) if m.get("claims_paid") is not None and m.get("premiums") else None
+            return {"code": code, "name": self.cfg["countries"][code]["name_ru"], "period": r["period"],
+                    "unit": UNIT_RU.get(f.get("unit"), ""), "currency": f.get("currency"), "source": f["source"],
+                    "premiums": mk.get("premiums"), "premiums_ch": ch(mk.get("premiums"), pm.get("premiums")),
+                    "payout": pr(mk), "payout_prev": pr(pm) if pm else None,
+                    "assets": mk.get("assets"), "assets_ch": ch(mk.get("assets"), pm.get("assets")),
+                    "claims": mk.get("claims_paid"), "claims_ch": ch(mk.get("claims_paid"), pm.get("claims_paid"))}
+        return None
 
     def country(self, lang, code, facts):
         c = self.cfg["countries"][code]

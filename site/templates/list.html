@@ -1,5 +1,18 @@
 {% extends "base.html" %}
+{% from "_macros.html" import date_ru %}
 {% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / {{ label }}</nav>
 <h1>{{ label }}</h1>
-<ul class="list">{% for a in items %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ a.meta.date }}</span></li>{% else %}<li class="muted">Скоро здесь появятся материалы.</li>{% endfor %}</ul>
+{% if items %}
+<div class="card-grid">
+  {% for a in items %}
+  <article class="card{% if loop.first and kind != 'guides' %} card-wide{% endif %}">
+    <div class="card-meta">{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
+    <h3><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
+    <p>{{ a.excerpt }}</p>
+    {% if a.meta.source_title %}<div class="card-src">{{ a.meta.source_title }}</div>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">Скоро здесь появятся материалы.</p>{% endif %}
 {% endblock %}

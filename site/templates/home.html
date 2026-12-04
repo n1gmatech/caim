@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import period_ru %}
+{% from "_macros.html" import period_ru, stamp, date_ru %}
 {% block main %}
 {% set with_data = cards|selectattr('period')|list %}
 <section class="hero">
@@ -16,7 +16,7 @@
     <div class="tilemap" role="list" aria-label="{{ t.countries }}">
       {% for c in cards %}
       {% set closed = c.code == 'tm' and not c.period %}
-      <a role="listitem" class="tile t-{{ c.code }}{% if c.period %} has{% endif %}{% if closed %} closed{% endif %}{% if c.period and loop.first and with_data|length == 1 %} lead-tile{% endif %}" href="/{{ lang }}/{{ c.code }}/">
+      <a role="listitem" class="tile t-{{ c.code }}{% if c.period %} has{% endif %}{% if closed %} closed{% endif %}{% if c.period and with_data|length == 1 %} lead-tile{% endif %}" href="/{{ lang }}/{{ c.code }}/">
         <div class="t-head"><span class="t-name">{{ c.name }}</span><span class="t-code">{{ c.code }}</span></div>
         {% if c.period %}
           <div>
@@ -37,12 +37,101 @@
     </div>
   </div>
 </section>
+
+{% if keyfig and lang == 'ru' %}
+{% set k = keyfig %}{% set u = k.unit ~ ' ' ~ k.currency %}
+<section class="figs" aria-label="Ключевые цифры">
+  <div class="figs-head">
+    <h2>{{ k.name }}, {{ period_ru(k.period) }}</h2>
+    <span class="muted">Последний отчёт регулятора{{ stamp(k.source, k.period) }}</span>
+  </div>
+  <div class="figs-grid">
+    <div class="fig">
+      <div class="fig-label">Страховые премии</div>
+      <div class="fig-num">{{ k.premiums|fmt }}</div>
+      <div class="fig-sub">{{ u }}</div>
+    </div>
+    <div class="fig">
+      <div class="fig-label">Рост премий за год</div>
+      <div class="fig-num">{% if k.premiums_ch is not none %}{{ '+' if k.premiums_ch >= 0 else '−' }}{{ (k.premiums_ch|abs * 100)|round(1) }}%{% else %}—{% endif %}</div>
+      <div class="fig-sub">к {{ period_ru(k.period)|replace(k.period[:4], (k.period[:4]|int - 1)|string) }}</div>
+    </div>
+    <div class="fig">
+      <div class="fig-label">Уровень выплат</div>
+      <div class="fig-num">{{ k.payout|pct }}</div>
+      <div class="fig-sub">{% if k.payout_prev is not none %}годом ранее {{ k.payout_prev|pct }}{% else %}доля премий, вернувшаяся клиентам{% endif %}</div>
+    </div>
+    <div class="fig">
+      <div class="fig-label">Активы страховщиков</div>
+      <div class="fig-num">{{ k.assets|fmt }}</div>
+      <div class="fig-sub">{{ u }}{% if k.assets_ch is not none %} · {{ '+' if k.assets_ch >= 0 else '−' }}{{ (k.assets_ch|abs * 100)|round(1) }}% за год{% endif %}</div>
+    </div>
+  </div>
+  <a class="figs-more" href="/ru/{{ k.code }}/">Все показатели рынка: {{ k.name }} →</a>
+</section>
+{% endif %}
+
 {% if lang == 'ru' %}
-<section class="cols">
-  {% for kind, label, empty in [('reviews', t.reviews, 'Первый квартальный обзор выйдет после загрузки отчётов регуляторов'), ('news', t.news, 'Новости о страховании собираются из лент регуляторов и деловых СМИ'), ('guides', t.guides, 'Гайды появятся по самым частым вопросам читателей')] %}
-  <div><h2><a href="/ru/{{ kind }}/">{{ label }}</a></h2>
-    <ul>{% for a in latest[kind] %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted num">{{ a.meta.date }}</span></li>{% else %}<li class="empty">{{ empty }}</li>{% endfor %}</ul></div>
-  {% endfor %}
+{% set news = latest.news %}
+{% if news %}
+<section class="feed" aria-label="Лента новостей">
+  <div class="sec-head">
+    <h2><a href="/ru/news/">Лента</a></h2>
+    <div class="feed-ctl">
+      <span class="feed-count"><b class="feed-pos">01</b> / {{ '%02d'|format(news|length) }}</span>
+      <button class="feed-btn" type="button" data-dir="-1" aria-label="Предыдущие новости"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="feed-btn" type="button" data-dir="1" aria-label="Следующие новости"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div class="feed-track" tabindex="0" role="region" aria-label="Новости, листаются вбок">
+    {% for a in news %}
+    <article class="feed-card">
+      <div class="card-meta"><span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span><time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
+      <h3><a href="/ru/news/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
+      <p>{{ a.excerpt }}</p>
+      <div class="card-src">{{ a.meta.source_title }}</div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="feed-bar" aria-hidden="true"><i></i></div>
+</section>
+{% endif %}
+
+<section class="split">
+  <div>
+    <div class="sec-head"><h2><a href="/ru/reviews/">{{ t.reviews }}</a></h2></div>
+    {% set lead = latest.reviews[0] if latest.reviews else none %}
+    {% if lead %}
+    <article class="lead-story">
+      <div class="card-meta"><span class="chip chip-strong">{{ cnames.get(lead.meta.country, 'Регион') }}</span><time datetime="{{ lead.meta.date }}">{{ date_ru(lead.meta.date) }}</time>{% if lead.meta.verified %}<span class="ok">Цифры сверены с данными регулятора</span>{% endif %}</div>
+      <h3><a href="/ru/reviews/{{ lead.slug }}/">{{ lead.meta.title }}</a></h3>
+      <p>{{ lead.excerpt }}</p>
+      <a class="more" href="/ru/reviews/{{ lead.slug }}/">Читать обзор →</a>
+    </article>
+    {% for a in latest.reviews[1:4] %}<p class="row"><a href="/ru/reviews/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ date_ru(a.meta.date) }}</span></p>{% endfor %}
+    {% else %}
+    <p class="empty">Первый квартальный обзор выйдет после загрузки отчётов регуляторов</p>
+    {% endif %}
+  </div>
+  <div>
+    <div class="sec-head"><h2><a href="/ru/guides/">{{ t.guides }}</a></h2></div>
+    <ol class="guide-list">
+      {% for a in latest.guides[:5] %}
+      <li><a href="/ru/guides/{{ a.slug }}/"><span class="g-title">{{ a.meta.title }}</span><span class="g-ex">{{ a.excerpt|truncate(120, true, '…') }}</span></a></li>
+      {% else %}
+      <li class="empty">Гайды появятся по самым частым вопросам читателей</li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="sources-strip">
+  <div class="sec-head"><h2>Откуда данные</h2><a class="muted" href="/ru/about/">Редакционная политика →</a></div>
+  <div class="src-grid">
+    {% for s in regulators if s.parse == 'llm_tables' and s.country in cnames %}
+    <a class="src-card" href="{{ s.url|url }}" rel="nofollow"><span class="chip">{{ cnames[s.country] }}</span><span class="src-t">{{ s.title }}</span><span class="src-k">Уровень доверия {{ s.trust }}</span></a>
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 {% endblock %}
