@@ -19,11 +19,31 @@ def _num(x):
     return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
-def _reconcile_scale(a: dict, fa: dict, fb: dict) -> None:
+def _reconcile_scale(a: dict, b: dict, fa: dict, fb: dict) -> None:
     """Отчёты регуляторов часто смешивают единицы (таблицы в тыс. и в млн).
     Если проходы разошлись ровно в 1000 раз, верным считается значение, которое не больше
     итога по рынку из первого прохода; оно записывается в первый проход."""
-    totals = {k: _num(v) for k, v in (a.get("market") or {}).items()}
+    scale = (1000, 0.001, 1_000_000, 0.000001)
+    is_scaled = lambda r: any(abs(r - f) <= f * 0.001 for f in scale)
+    # 1) Итоги рынка: верна та версия, что соизмерима с премиями рынка (не больше чем в 60 раз)
+    mk = a.setdefault("market", {})
+    fixed = {}
+    prem = _num(mk.get("premiums")) or _num((b.get("market") or {}).get("premiums"))
+    for k in list(fa):
+        if k[0] != "__market__" or k[1] == "premiums" or k[1].endswith("_yoy"):
+            continue
+        x, y = _num(fa.get(k)), _num(fb.get(k))
+        if not x or not y or not prem or not is_scaled(x / y):
+            continue
+        fit = lambda v: 0.005 <= abs(v) / prem <= 60
+        if fit(y) and not fit(x):
+            fa[k] = mk[k[1]] = y
+            fixed[k[1]] = "b"  # таблица этого показателя в первом проходе в другой единице
+        elif fit(x) and not fit(y):
+            fb[k] = x
+            fixed[k[1]] = "a"
+    # 2) Компании: верна та версия, что не больше итога по рынку
+    totals = {k: _num(v) for k, v in mk.items()}
     by_key = {}
     for c in a.get("companies", []):
         key = c["name"].lower().replace("«", "").replace("»", "").replace('"', "").strip()
@@ -32,13 +52,15 @@ def _reconcile_scale(a: dict, fa: dict, fb: dict) -> None:
         x, y = _num(fa.get(k)), _num(fb.get(k))
         if not x or not y or k[0] == "__market__":
             continue
-        r = x / y
-        if not any(abs(r - f) <= f * 0.001 for f in (1000, 0.001, 1_000_000, 0.000001)):
+        if not is_scaled(x / y):
             continue
         total = totals.get(k[1])
         if not total:
             continue
         ok_x, ok_y = abs(x) <= abs(total) * 1.001, abs(y) <= abs(total) * 1.001
+        if ok_x and ok_y and k[1] in fixed:
+            # обе версии меньше итога: верит тому проходу, чья единица подтвердилась на итоге рынка
+            ok_x, ok_y = fixed[k[1]] == "a", fixed[k[1]] == "b"
         if ok_y and not ok_x:
             fa[k] = y
             by_key[k[0]].setdefault("metrics", {})[k[1]] = y
@@ -58,15 +80,15 @@ def agreement(a: dict, b: dict) -> dict:
                 out[(key, k)] = v
         return out
     fa, fb = flat(a), flat(b)
-    _reconcile_scale(a, fa, fb)
+    _reconcile_scale(a, b, fa, fb)
     keys = set(fa) | set(fb)
     if not keys:
         return {"ratio": 0.0, "mismatches": ["пустое извлечение"]}
     ok, bad = 0, []
     for k in keys:
         x, y = _num(fa.get(k)), _num(fb.get(k))
-        if x is None and y is None:
-            ok += 1
+        if (x is None or x == 0) and (y is None or y == 0):
+            ok += 1  # «0» и прочерк в таблице — одно и то же
         elif x is not None and y is not None and abs(x - y) <= max(abs(x), abs(y)) * 0.001:
             ok += 1
         else:
@@ -107,6 +129,8 @@ def check_facts(f: dict) -> dict:
             penalty += 0.05
     # 2. Сумма по компаниям против итога
     for k, total in (f.get("market") or {}).items():
+        if k.endswith("_yoy") or k.endswith("_ratio"):
+            continue  # проценты не складываются
         total = _num(total)
         vals = [_num((c.get("metrics") or {}).get(k)) for c in comps]
         vals = [v for v in vals if v is not None]
