@@ -1,0 +1,12 @@
+{# Период «2026-Q3» → «3 кв. 2026» #}
+{% macro period_ru(p) -%}
+{%- set s = (p or '').split('-') -%}
+{%- if s|length > 1 and s[1][:1] == 'Q' -%}{{ s[1][1:] }} кв. {{ s[0] }}
+{%- elif s|length > 1 and s[1][:1] == 'H' -%}{{ s[1][1:] }} пол. {{ s[0] }}
+{%- else -%}{{ s[0] }}{%- endif -%}
+{%- endmacro %}
+
+{# Фирменная деталь: штамп источника у каждой цифры — регулятор и период, ведёт на документ #}
+{% macro stamp(src, period) -%}
+<a class="stamp" href="{{ src.url|url }}" rel="nofollow" title="{{ src.title }}">{{ src.title.split(' — ')[0] }}{% if period %} · {{ period_ru(period) }}{% endif %}</a>
+{%- endmacro %}

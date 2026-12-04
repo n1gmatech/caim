@@ -1,3 +1,8 @@
+// Меню на телефоне
+(() => {
+  const b = document.querySelector(".burger"), n = document.getElementById("nav");
+  if (b && n) b.addEventListener("click", () => { const o = n.classList.toggle("open"); b.setAttribute("aria-expanded", o); });
+})();
 // «Спросить CAIM»: вопрос уходит на /api/ask (Cloudflare Worker), ответ — только по данным сайта, со ссылками.
 (() => {
   const f = document.getElementById("ask-form"), q = document.getElementById("ask-q"), out = document.getElementById("ask-a");

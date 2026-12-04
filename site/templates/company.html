@@ -1,17 +1,26 @@
 {% extends "base.html" %}
+{% from "_macros.html" import stamp, period_ru %}
 {% block main %}
-<nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> › <a href="/{{ lang }}/{{ code }}/">{{ name }}</a> › {{ row.name }}</nav>
+<nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / <a href="/{{ lang }}/{{ code }}/">{{ name }}</a> / {{ row.name }}</nav>
 <h1>{{ row.name }}</h1>
-<p class="summary">{{ description }}</p>
-<div class="score"><span class="big">{{ row.score }}</span><span>/100 · {{ row.grade }} — {{ row.grade_ru }}</span></div>
+<p class="summary">{{ description }}{{ stamp(r.facts.source, r.period) }}</p>
+<div class="score"><span class="big">{{ row.score }}</span><span class="grade">{{ 'из 100' if lang == 'ru' else 'of 100' }} · {{ row.grade }} · {{ row.rank }}-е место из {{ r.rows|length }}</span></div>
+
 <h2>{{ 'Из чего складывается индекс' if lang == 'ru' else 'Index breakdown' }}</h2>
-<table><tbody>
-{% for k, v in row.parts.items() %}<tr><td>{{ meth.indicators[k].title_ru }}</td><td>{{ v }}/100</td><td class="muted">{{ meth.indicators[k].why_ru }}</td></tr>{% endfor %}
-{% for k in row.missing %}<tr><td>{{ meth.indicators[k].title_ru }}</td><td>—</td><td class="muted">{{ 'нет данных в отчётности, вес перераспределён' if lang == 'ru' else 'not disclosed; weight redistributed' }}</td></tr>{% endfor %}
-</tbody></table>
-<h2>{{ 'Показатели по периодам' if lang == 'ru' else 'Figures by period' }} ({{ units[r.facts.unit] }} {{ c.currency }})</h2>
-<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<th>{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}</tr></thead>
-<tbody>{% for s in series|reverse %}<tr><td>{{ s.period }}</td>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<td>{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-<p class="src">{{ t.source }}: <a href="{{ r.facts.source.url|url }}" rel="nofollow">{{ r.facts.source.title }}</a> · {{ t.retrieved }} {{ r.facts.source.retrieved[:10] }}</p>
-<p class="muted">{{ 'Представитель компании? Право ответа и исправление данных:' if lang == 'ru' else 'Company representative? Right of reply:' }} {{ cfg.contact_email }}</p>
+<div class="parts">
+{% for k, v in row.parts.items() %}
+  <div class="part"><span>{{ meth.indicators[k].title_ru }}</span><span class="bar"><i style="width:{{ v }}%"></i></span><span class="num">{{ v }}</span>
+  <span class="why">{{ meth.indicators[k].why_ru }}</span></div>
+{% endfor %}
+{% for k in row.missing %}
+  <div class="part"><span>{{ meth.indicators[k].title_ru }}</span><span class="bar"></span><span class="num muted">—</span>
+  <span class="why">{{ 'Нет в отчётности, вес перераспределён на другие показатели' if lang == 'ru' else 'Not disclosed; weight redistributed' }}</span></div>
+{% endfor %}
+</div>
+
+<h2>{{ 'Показатели по периодам' if lang == 'ru' else 'Figures by period' }}</h2>
+<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}</tr></thead>
+<tbody>{% for s in series|reverse %}<tr><td class="num">{{ period_ru(s.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<td class="n">{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units[r.facts.unit] }} {{ c.currency }}</p>
+<p class="muted">{{ 'Представляете компанию? Право ответа и исправление данных' if lang == 'ru' else 'Company representative? Right of reply' }}: {{ cfg.contact_email }}</p>
 {% endblock %}

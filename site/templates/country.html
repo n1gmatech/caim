@@ -1,41 +1,68 @@
 {% extends "base.html" %}
+{% from "_macros.html" import stamp, period_ru %}
 {% block main %}
-<nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> › {{ name }}</nav>
+<nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / {{ name }}</nav>
 <h1>{{ title }}</h1>
 {% if not r %}
-<p class="muted">{{ 'Данные по этой стране собираются. Регулятор' if lang == 'ru' else 'Data is being collected. Regulator' }}: {{ c.regulator_ru }}.</p>
+<p class="summary">{{ 'Отчёты регулятора по этой стране ещё загружаются. Источник' if lang == 'ru' else 'Regulator reports for this country are still loading. Source' }}: {{ c.regulator_ru }}</p>
 {% else %}
-{% set f = r.facts %}{% set mk = f.market or {} %}
+{% set f = r.facts %}{% set mk = f.market or {} %}{% set u = units[f.unit] ~ ' ' ~ f.currency %}
 <p class="summary">
 {% if lang == 'ru' %}
-За {{ r.period }} страховые компании ({{ name }}) собрали {{ mk.premiums|fmt }} {{ units[f.unit] }} {{ f.currency }} премий
-{% if mk.claims_paid %}и выплатили {{ mk.claims_paid|fmt }} {{ units[f.unit] }} {{ f.currency }}{% endif %}.
-В индексе надёжности CAIM — {{ r.rows|length }} компаний{% if r.rows %}, первое место у {{ r.rows[0].name }} ({{ r.rows[0].score }} из 100){% endif %}.
+За {{ period_ru(r.period) }} страховые компании собрали <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} премий{{ stamp(f.source, r.period) }}
+{% if mk.claims_paid %} и выплатили <span class="num">{{ mk.claims_paid|fmt }}</span> {{ u }}{% endif %}.
+В индексе надёжности {{ r.rows|length }} компаний{% if r.rows %}, первая — {{ r.rows[0].name }} с баллом <span class="num">{{ r.rows[0].score }}</span> из 100{% endif %}.
 {% else %}
-In {{ r.period }}, insurers in {{ name }} wrote {{ mk.premiums|fmt }} {{ units[f.unit] }} {{ f.currency }} in premiums.
-{{ r.rows|length }} companies are rated{% if r.rows %}; #1 is {{ r.rows[0].name }} ({{ r.rows[0].score }}/100){% endif %}.
+In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} in premiums{{ stamp(f.source, r.period) }}.
+{{ r.rows|length }} companies are rated{% if r.rows %}; first is {{ r.rows[0].name }} at <span class="num">{{ r.rows[0].score }}</span>/100{% endif %}.
 {% endif %}
 </p>
-<p class="src">{{ t.source }}: <a href="{{ f.source.url|url }}" rel="nofollow">{{ f.source.title }}</a> · {{ t.retrieved }} {{ f.source.retrieved[:10] }}
-{% if f.confidence %} · {{ 'проверка данных' if lang == 'ru' else 'data check' }} {{ (f.confidence * 100)|round|int }}%{% endif %}</p>
 
-<h2>{{ t.ranking }}, {{ r.period }}</h2>
+{% if history|length > 0 %}
+<h2>{{ 'Премии и выплаты по периодам' if lang == 'ru' else 'Premiums and claims by period' }}</h2>
+{% set hs = history[-8:] %}
+{% set vals = [] %}{% for h in hs %}{% set _ = vals.append((h.market or {}).get('premiums') or 0) %}{% endfor %}
+{% set top = (vals|max) or 1 %}
+{% set W, H, pad, base = 1000, 240, 72, 200 %}
+{% set step = (W - pad) / (hs|length) %}
+<div class="chart">
+  <div class="legend"><span><i style="background:var(--lapis)"></i>{{ 'Премии' if lang == 'ru' else 'Premiums' }}</span><span><i style="background:var(--lapis-mid)"></i>{{ 'Выплаты' if lang == 'ru' else 'Claims' }}</span><span class="muted">{{ u }}</span></div>
+  <svg viewBox="0 0 {{ W }} {{ H }}" role="img" aria-label="{{ 'Премии и выплаты по периодам' if lang == 'ru' else 'Premiums and claims by period' }}">
+    {% for g in [0, 0.5, 1] %}<line x1="{{ pad }}" x2="{{ W }}" y1="{{ base - g * 176 }}" y2="{{ base - g * 176 }}" stroke="rgba(29,27,23,.08)"/>{% endfor %}
+    <text class="axis" x="0" y="{{ base - 176 + 4 }}">{{ top|fmt }}</text>
+    {% for h in hs %}
+      {% set m = h.market or {} %}{% set p = m.get('premiums') or 0 %}{% set cl = m.get('claims_paid') or 0 %}
+      {% set bw = [step * 0.28, 48]|min %}{% set x = pad + loop.index0 * step + (step - 2 * bw - 2) / 2 %}
+      <rect x="{{ x }}" y="{{ base - p / top * 176 }}" width="{{ bw }}" height="{{ p / top * 176 }}" rx="2" fill="var(--lapis)"><title>{{ period_ru(h.period) }}: {{ p|fmt }}</title></rect>
+      <rect x="{{ x + bw + 2 }}" y="{{ base - cl / top * 176 }}" width="{{ bw }}" height="{{ cl / top * 176 }}" rx="2" fill="var(--lapis-mid)"><title>{{ period_ru(h.period) }}: {{ cl|fmt }}</title></rect>
+      <text class="axis" x="{{ x }}" y="{{ H - 16 }}">{{ period_ru(h.period) }}</text>
+      {% if p %}<text class="axis" x="{{ x }}" y="{{ H - 2 }}">{{ (cl / p * 100)|round(1) }}%</text>{% endif %}
+    {% endfor %}
+  </svg>
+  <p class="muted" style="margin:8px 0 0">{{ 'Под столбцами — уровень выплат: доля премий, вернувшаяся клиентам' if lang == 'ru' else 'Below bars: payout ratio, share of premiums returned to clients' }}</p>
+</div>
+{% endif %}
+
+<h2>{{ t.ranking }}, {{ period_ru(r.period) }}</h2>
+{% set best = (r.rows|map(attribute='score')|max) if r.rows else 1 %}
 <div class="scroll"><table>
-<thead><tr><th>#</th><th>{{ t.company }}</th><th>{{ t.score }}</th><th>{{ t.grade }}</th>
-<th>{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th>{{ 'Доля рынка' if lang == 'ru' else 'Market share' }}</th><th>{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
+<thead><tr><th class="rank">#</th><th>{{ t.company }}</th><th>{{ t.score }}</th><th>{{ t.grade }}</th>
+<th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th class="n">{{ 'Доля рынка' if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
 <tbody>{% for x in r.rows %}
-<tr><td>{{ x.rank }}</td><td><a href="/{{ lang }}/{{ code }}/{{ x.id }}/">{{ x.name }}</a></td><td><b>{{ x.score }}</b></td><td>{{ x.grade }}</td>
-<td>{{ x.raw.payout_ratio|pct }}</td><td>{{ x.raw.scale|pct }}</td><td>{{ x.metrics.premiums|fmt }}</td></tr>
+<tr><td class="rank">{{ x.rank }}</td><td><a href="/{{ lang }}/{{ code }}/{{ x.id }}/">{{ x.name }}</a></td>
+<td><div class="meter"><i class="{{ 'top' if loop.first else '' }}" style="width:{{ (x.score / 100 * 96)|round|int }}px"></i><span>{{ x.score }}</span></div></td>
+<td>{{ x.grade }}</td>
+<td class="n">{{ x.raw.payout_ratio|pct }}</td><td class="n">{{ x.raw.scale|pct }}</td><td class="n">{{ x.metrics.premiums|fmt }}</td></tr>
 {% endfor %}</tbody></table></div>
-<p class="muted">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
+<p class="muted" style="margin-top:12px">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
 
 <h2>{{ t.market }}</h2>
-<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','contracts'] %}<th>{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
-<tbody>{% for h in history|reverse %}<tr><td>{{ h.period }}</td>{% for k in ['premiums','claims_paid','assets','contracts'] %}<td>{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td><a href="{{ h.source.url|url }}" rel="nofollow">↗</a></td></tr>{% endfor %}</tbody></table></div>
-<p class="muted">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units[f.unit] }} {{ f.currency }}. {{ f.notes }}</p>
+<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','contracts'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
+<tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','contracts'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}. {{ f.notes }}</p>
 
 <h2>{{ t.cite }}</h2>
-<pre class="cite">{{ cfg.brand }}. {{ title }}. {{ r.period }}. {{ url }} ({{ t.updated }} {{ f.source.retrieved[:10] }}). {{ 'Данные' if lang == 'ru' else 'Data' }}: {{ f.source.title }}.</pre>
-<p><a href="/data/{{ code }}.csv">{{ t.download }} CSV</a> · <a href="/data/{{ code }}.json">JSON</a></p>
+<pre class="cite">{{ cfg.brand }}. {{ title }}. {{ period_ru(r.period) }}. {{ url }} ({{ t.updated }} {{ f.source.retrieved[:10] }}). {{ 'Данные' if lang == 'ru' else 'Data' }}: {{ f.source.title }}</pre>
+<div class="actions"><a class="btn btn-quiet" href="/data/{{ code }}.csv">{{ t.download }} CSV</a><a class="btn btn-quiet" href="/data/{{ code }}.json">JSON</a></div>
 {% endif %}
 {% endblock %}

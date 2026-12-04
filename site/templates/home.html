@@ -1,26 +1,47 @@
 {% extends "base.html" %}
+{% from "_macros.html" import period_ru %}
 {% block main %}
+{% set with_data = cards|selectattr('period')|list %}
 <section class="hero">
-  <h1>{{ cfg['tagline_' ~ lang] }}</h1>
-  <p class="lead">{{ 'Официальная статистика регуляторов пяти стран в одном месте: каждая страховая компания, каждая цифра — со ссылкой на первоисточник.' if lang == 'ru' else 'Official regulator statistics for five countries in one place — every insurer, every figure linked to its primary source.' }}</p>
-</section>
-<section class="cards">
-{% for c in cards %}
-  <a class="card" href="/{{ lang }}/{{ c.code }}/">
-    <h3>{{ c.name }}</h3>
-    {% if c.period %}
-      <div class="big">{{ c.premiums|fmt }}</div>
-      <div class="muted">{{ 'премии' if lang == 'ru' else 'premiums' }}, {{ c.currency }} · {{ c.period }}</div>
-      {% if c.leader %}<div>{{ 'Лидер индекса' if lang == 'ru' else 'Index leader' }}: <b>{{ c.leader }}</b></div>{% endif %}
-    {% else %}<div class="muted">{{ 'данные готовятся' if lang == 'ru' else 'data coming soon' }}</div>{% endif %}
-  </a>
-{% endfor %}
+  <div>
+    <div class="eyebrow">{{ cfg.brand }}</div>
+    <h1>{{ 'Страховые рынки Центральной Азии в цифрах регуляторов' if lang == 'ru' else 'Central Asian insurance markets in regulator figures' }}</h1>
+    <p class="lead">{{ 'Премии, выплаты и надёжность каждой страховой компании пяти стран. Каждая цифра ведёт на отчёт регулятора, из которого она взята' if lang == 'ru' else 'Premiums, claims and reliability of every insurer in five countries. Every figure links to the regulator report it came from' }}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/ru/data/">{{ 'Открыть данные' if lang == 'ru' else 'Open the data' }}</a>
+      <a class="btn btn-quiet" href="/ru/methodology/">{{ 'Как считаем' if lang == 'ru' else 'Methodology' }}</a>
+    </div>
+  </div>
+  <div>
+    <div class="tilemap" role="list" aria-label="{{ t.countries }}">
+      {% for c in cards %}
+      {% set closed = c.code == 'tm' and not c.period %}
+      <a role="listitem" class="tile t-{{ c.code }}{% if c.period %} has{% endif %}{% if closed %} closed{% endif %}{% if c.period and loop.first and with_data|length == 1 %} lead-tile{% endif %}" href="/{{ lang }}/{{ c.code }}/">
+        <div class="t-head"><span class="t-name">{{ c.name }}</span><span class="t-code">{{ c.code }}</span></div>
+        {% if c.period %}
+          <div>
+            <div class="t-fig">{{ c.premiums|fmt }}</div>
+            <div class="t-meta">{{ 'премии' if lang == 'ru' else 'premiums' }}, {{ {'thousand':'тыс.','million':'млн','billion':'млрд'}.get(c.unit, '') }} {{ c.currency }} · {{ period_ru(c.period) }}</div>
+          </div>
+        {% elif closed %}
+          <div class="t-meta">{{ 'Нет открытой статистики по компаниям' if lang == 'ru' else 'No open company statistics' }}</div>
+        {% else %}
+          <div class="t-meta">{{ 'Отчёты регулятора загружаются' if lang == 'ru' else 'Regulator reports loading' }}</div>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    <div class="map-note">
+      <span>{{ 'Страховые премии по последнему отчёту регулятора' if lang == 'ru' else 'Gross premiums, latest regulator report' }}</span>
+      <span>{{ with_data|length }} / 5 {{ 'стран с данными' if lang == 'ru' else 'countries with data' }}</span>
+    </div>
+  </div>
 </section>
 {% if lang == 'ru' %}
 <section class="cols">
-  {% for kind, label in [('reviews', t.reviews), ('news', t.news), ('guides', t.guides)] %}
+  {% for kind, label, empty in [('reviews', t.reviews, 'Первый квартальный обзор выйдет после загрузки отчётов регуляторов'), ('news', t.news, 'Новости о страховании собираются из лент регуляторов и деловых СМИ'), ('guides', t.guides, 'Гайды появятся по самым частым вопросам читателей')] %}
   <div><h2><a href="/ru/{{ kind }}/">{{ label }}</a></h2>
-    <ul>{% for a in latest[kind] %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ a.meta.date }}</span></li>{% else %}<li class="muted">—</li>{% endfor %}</ul></div>
+    <ul>{% for a in latest[kind] %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted num">{{ a.meta.date }}</span></li>{% else %}<li class="empty">{{ empty }}</li>{% endfor %}</ul></div>
   {% endfor %}
 </section>
 {% endif %}
