@@ -13,7 +13,7 @@ from urllib.parse import urljoin
 
 import requests
 
-from .common import RAW, load_state, now_iso, save_state, sha256_bytes, sources
+from .common import RAW, load_state, now_iso, save_state, sha256_bytes, site_config, sources
 
 UA = "CAIMBot/1.0 (+https://centralasiainsurance.org/about#bot; editor@centralasiainsurance.org)"
 ASSET = re.compile(r"\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|mp4|zip)(\?|$)", re.I)
@@ -94,7 +94,9 @@ def run(only: str | None = None) -> dict:
     state = load_state()
     seen = state["seen"]
     new_docs, news, errors = [], [], []
-    for src in sources():
+    # Крупные рынки первыми: лимит документов за прогон тратится по порядку объёма рынка
+    order = list(site_config()["countries"])
+    for src in sorted(sources(), key=lambda s: order.index(s["country"]) if s.get("country") in order else len(order)):
         if only and src["id"] != only:
             continue
         try:

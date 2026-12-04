@@ -32,7 +32,7 @@
       {% endfor %}
     </div>
     <div class="map-note">
-      <span>{{ 'Страховые премии по последнему отчёту регулятора' if lang == 'ru' else 'Gross premiums, latest regulator report' }}</span>
+      <span>{{ 'Страны по объёму рынка: чем крупнее рынок, тем больше плитка' if lang == 'ru' else 'Countries by market size: larger market, larger tile' }}</span>
       <span>{{ with_data|length }} / 5 {{ 'стран с данными' if lang == 'ru' else 'countries with data' }}</span>
     </div>
   </div>

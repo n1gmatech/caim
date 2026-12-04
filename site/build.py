@@ -223,12 +223,18 @@ class Site:
         self.render("home.html", path, lang, title, self.cfg[f"tagline_{lang}"], ld,
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
                     latest={k: v[:16] for k, v in self.articles.items()},
-                    keyfig=self.key_figures(), regulators=_sources_public())
+                    keyfig=self.key_figures(),
+                    regulators=sorted(_sources_public(), key=lambda s: list(self.cfg["countries"]).index(s["country"])
+                                      if s["country"] in self.cfg["countries"] else 99))
 
     def key_figures(self) -> dict | None:
         """Полоса ключевых цифр: последний отчёт регулятора и сравнение с тем же периодом год назад."""
         facts = all_facts()
-        for code, r in self.ranks.items():
+        # Крупнейший рынок, по которому есть данные (порядок стран в конфиге = объём рынка)
+        for code in self.cfg["countries"]:
+            r = self.ranks.get(code)
+            if not r:
+                continue
             f = r["facts"]
             mk = f.get("market") or {}
             if not mk.get("premiums"):
