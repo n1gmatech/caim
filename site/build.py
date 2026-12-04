@@ -131,6 +131,10 @@ class Site:
         self.env = Environment(loader=FileSystemLoader(HERE / "templates"),
                                autoescape=select_autoescape(["html"]))
         self.env.filters.update(fmt=fmt, pct=pct, tojson_ld=json_ld, url=safe_url)
+        # Версия статики: /static/* кэшируется навсегда, поэтому меняем адрес при каждом изменении файлов.
+        import hashlib
+        self.env.globals["asset_v"] = hashlib.sha256(b"".join(
+            p.read_bytes() for p in sorted((HERE / "static").iterdir()) if p.is_file())).hexdigest()[:10]
         self.pages: list[dict] = []        # для sitemap / llms.txt
         self.chunks: list[dict] = []       # для search-index.json
 
