@@ -52,7 +52,7 @@ sources:
       - "https://napp.uz/storage/files/shares/opendata/{y}/{q}Q/Страх отчет({R} чорак {y} йил ) uz — filtr.pdf"
     frequency: quarterly
     parse: llm_tables
-    metrics: [premiums, claims_paid, liabilities, charter_capital, contracts, reinsurance_ceded]
+    metrics: [premiums, claims_paid, liabilities, charter_capital, contracts, reinsurance_ceded, premiums_yoy, claims_yoy]
 
   # ---------- Казахстан ----------
   - id: kz_ardfm_review
@@ -74,7 +74,7 @@ sources:
       - "https://www.gov.kz/org/ardfm/press/news/details/933519?lang=ru"
     frequency: monthly
     parse: llm_tables
-    metrics: [assets, liabilities, equity, premiums, claims_paid]
+    metrics: [assets, liabilities, equity, premiums, claims_paid, premiums_yoy, claims_yoy]
   - id: kz_ardfm_priorities
     country: kz
     trust: A

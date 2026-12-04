@@ -115,6 +115,14 @@ def read_md(folder: Path) -> list[dict]:
     return items
 
 
+def _rounded(v) -> bool:
+    """Итог, округлённый регулятором до сотен (например, «1,2 трлн» = 1200 млрд), не годится для расчёта роста."""
+    try:
+        return abs(v) >= 1000 and float(v) % 100 == 0
+    except (TypeError, ValueError):
+        return False
+
+
 def excerpt(md: str, limit: int = 220) -> str:
     """Первый содержательный абзац без разметки — для карточек и слайдера."""
     for block in re.split(r"\n\s*\n", md):
@@ -243,12 +251,15 @@ class Site:
             prev_p = f"{int(y) - 1}{'-' + rest if rest else ''}"
             prev = next((g for g in facts if g["country"] == code and g["period"] == prev_p), None)
             pm = (prev or {}).get("market") or {}
-            ch = lambda a, b: (a / b - 1) if a and b else None
+            ch = lambda a, b: (a / b - 1) if a and b and not _rounded(b) else None
             pr = lambda m: (m["claims_paid"] / m["premiums"]) if m.get("claims_paid") is not None and m.get("premiums") else None
             return {"code": code, "name": self.cfg["countries"][code]["name_ru"], "period": r["period"],
                     "unit": UNIT_RU.get(f.get("unit"), ""), "currency": f.get("currency"), "source": f["source"],
-                    "premiums": mk.get("premiums"), "premiums_ch": ch(mk.get("premiums"), pm.get("premiums")),
-                    "payout": pr(mk), "payout_prev": pr(pm) if pm else None,
+                    "premiums": mk.get("premiums"),
+                    # Рост, опубликованный регулятором, точнее нашего расчёта по округлённым итогам
+                    "premiums_ch": (mk["premiums_yoy"] / 100 if mk.get("premiums_yoy") is not None
+                                    else ch(mk.get("premiums"), pm.get("premiums"))),
+                    "payout": pr(mk), "payout_prev": pr(pm) if pm and not _rounded(pm.get("premiums")) else None,
                     "assets": mk.get("assets"), "assets_ch": ch(mk.get("assets"), pm.get("assets")),
                     "claims": mk.get("claims_paid"), "claims_ch": ch(mk.get("claims_paid"), pm.get("claims_paid"))}
         return None

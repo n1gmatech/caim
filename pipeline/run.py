@@ -45,7 +45,7 @@ def process_docs(docs: list[dict]) -> tuple[list[str], bool]:
     return log, needs_review
 
 
-def reextract() -> list[str]:
+def reextract(country: str | None = None) -> list[str]:
     """Повторно разбирает уже скачанные документы архива (после улучшения извлечения)."""
     from .common import RAW, sources
     by_id = {s["id"]: s for s in sources()}
@@ -53,7 +53,7 @@ def reextract() -> list[str]:
     for meta_path in sorted(RAW.glob("*/*.json")):
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         src = by_id.get(meta.get("source_id"))
-        if not src or src.get("parse") == "news":
+        if not src or src.get("parse") == "news" or (country and src.get("country") != country):
             continue
         docs.append({**meta, "path": str(meta_path.with_name(meta["file"])), "title": meta.get("title", ""), "source": src})
     log, needs_review = process_docs(docs)
@@ -99,8 +99,8 @@ def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "daily"
     if cmd == "daily":
         log = daily()
-    elif cmd == "reextract":
-        log = reextract()
+    elif cmd.startswith("reextract"):
+        log = reextract(cmd.partition("-")[2] or None)
     elif cmd == "quarterly":
         log = quarterly()
     elif cmd == "weekly":
