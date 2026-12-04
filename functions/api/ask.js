@@ -71,7 +71,10 @@ export async function onRequestPost(ctx) {
     body: JSON.stringify({model: MODEL, max_tokens: 600, system,
       messages: [{role: "user", content: `Материалы:\n${context}\n\nВопрос: ${q}`}]}),
   });
-  if (!r.ok) return json({error: "upstream"}, 502);
+  if (!r.ok) {
+    console.log("claude api error", r.status, (await r.text()).slice(0, 300)); // видно в логах Cloudflare, не посетителю
+    return json({error: "upstream", status: r.status}, 502);
+  }
   const data = await r.json();
   const answer = data.content.map(b => b.text || "").join("");
   return json({answer, sources: docs.map(d => ({url: d.url, title: d.title}))});

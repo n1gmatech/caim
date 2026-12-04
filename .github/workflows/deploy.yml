@@ -26,8 +26,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           npx -y wrangler@4 pages project create caim --production-branch=main || true
-          npx -y wrangler@4 pages deploy dist --project-name=caim --branch=main
+          # секрет задаётся ДО публикации: Pages применяет секреты только к новым развёртываниям
           printf '%s' "$ANTHROPIC_API_KEY" | npx -y wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=caim
+          npx -y wrangler@4 pages deploy dist --project-name=caim --branch=main
       - name: Индексация и Telegram
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
