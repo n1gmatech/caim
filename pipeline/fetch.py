@@ -60,6 +60,30 @@ def find_links(html: str, base: str, pattern: str | None, keywords: list[str] | 
     return out
 
 
+ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
+
+
+def template_links(src: dict) -> list[dict]:
+    """Адреса отчётов, которые регулятор публикует по постоянной схеме имени файла.
+    Проверяются последние кварталы; несуществующие адреса пропускаются без ошибки."""
+    from datetime import date
+    out, today = [], date.today()
+    for back in range(0, 6):
+        y, q = today.year, (today.month - 1) // 3 + 1 - back
+        while q < 1:
+            y, q = y - 1, q + 4
+        for t in src.get("url_templates", []):
+            url = t.format(y=y, q=q, R=ROMAN[q])
+            try:
+                h = requests.head(url, headers={"User-Agent": UA}, timeout=20, allow_redirects=True)
+                if h.status_code == 200:
+                    out.append({"url": url, "title": f"{src['title']} — {ROMAN[q]} кв. {y}"})
+                    break
+            except requests.RequestException:
+                continue
+    return out
+
+
 def parse_rss(xml_text: str, keywords: list[str] | None) -> list[dict]:
     items = []
     root = ET.fromstring(xml_text)
@@ -108,6 +132,12 @@ def run(only: str | None = None) -> dict:
                 continue
             if src["fetch"] == "file":
                 links = [{"url": src["url"], "title": src["title"]}]
+            elif src["fetch"] == "urls":
+                # Явный список документов (архив прошлых периодов) + шаблоны адресов будущих отчётов
+                links = [{"url": u, "title": src["title"]} for u in src.get("urls", [])]
+                links += [l for l in template_links(src) if l["url"] not in seen]
+                if src.get("link_pattern"):  # и свежие выпуски со страницы-списка
+                    links += find_links(get(src["url"]).text, src["url"], src["link_pattern"], src.get("keywords"))
             else:
                 page = get(src["url"])
                 links = find_links(page.text, src["url"], src.get("link_pattern"), src.get("keywords"))

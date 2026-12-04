@@ -35,21 +35,43 @@ sources:
     country: uz
     trust: A
     title: "НАПП — квартальный отчёт о страховом рынке (по компаниям и регионам)"
-    url: "https://napp.uz/ru/opendata"
-    fetch: page
-    link_pattern: "opendata/.*Страх.*\\.pdf"
+    # Страница «Открытые данные» на napp.uz собирается скриптом и ссылок не отдаёт, поэтому
+    # прошлые отчёты перечислены явно, а новые ищутся по постоянной схеме имени файла.
+    url: "https://napp.uz/ru/category/ochiq-ma-lumotlar"
+    fetch: urls
+    urls:
+      - "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/2025/4Q/Страх отчет(IV квартала 2025 год ) rus — filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/2025/3Q/Страх_отчетIII_квартала_2025_год_rus_filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/2025/2Q/Страх отчет(II квартала 2025 год ) rus — filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/2025/1Q/Страх отчет(I квартал 2025 год ) rus.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/2024/2Q/Страх отчет(II) rus — filtr.pdf"
+    url_templates:
+      - "https://napp.uz/storage/files/shares/opendata/{y}/{q}Q/Страх отчет({R} квартала {y} год ) rus — filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/{y}/{q}Q/Страх отчет({R} квартал {y} год ) rus — filtr.pdf"
+      - "https://napp.uz/storage/files/shares/opendata/{y}/{q}Q/Страх отчет({R} чорак {y} йил ) uz — filtr.pdf"
     frequency: quarterly
     parse: llm_tables
-    metrics: [premiums, claims_paid, liabilities, contracts, reinsurance_ceded]
+    metrics: [premiums, claims_paid, liabilities, charter_capital, contracts, reinsurance_ceded]
 
   # ---------- Казахстан ----------
   - id: kz_ardfm_review
     country: kz
     trust: A
-    title: "АРРФР — Текущее состояние страхового сектора"
-    url: "https://www.gov.kz/memleket/entities/ardfm/documents"
-    fetch: page
-    link_pattern: "(страхового сектора|insurance)"
+    title: "АРРФР — О состоянии страхового сектора Казахстана"
+    # Ежемесячный пресс-релиз с итогами рынка. Берём только квартальные даты (1 января/апреля/июля/октября).
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news?lang=ru"
+    fetch: urls
+    link_pattern: "состоянии страхового сектора Казахстана на 1 (января|апреля|июля|октября)"
+    urls:
+      - "https://www.gov.kz/org/ardfm/press/news/details/1321768?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/1267305?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/1215136?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/1155370?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/1097611?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/1042725?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/988333?lang=ru"
+      - "https://www.gov.kz/org/ardfm/press/news/details/933519?lang=ru"
     frequency: monthly
     parse: llm_tables
     metrics: [assets, liabilities, equity, premiums, claims_paid]
