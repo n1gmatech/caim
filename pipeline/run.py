@@ -1,6 +1,7 @@
 """Единая точка запуска. Используется GitHub Actions по расписанию.
 
   python -m pipeline.run daily      # сбор источников, извлечение цифр, новости
+  python -m pipeline.run reextract  # повторный разбор уже скачанных документов
   python -m pipeline.run quarterly  # рейтинги и аналитические обзоры
   python -m pipeline.run geo        # мониторинг цитирования в ИИ
   python -m pipeline.run demo       # демо-данные для локальной проверки сайта
@@ -18,24 +19,22 @@ from . import extract, fetch, geo_monitor, news, questions, rank, write
 from .common import DATA, site_config
 
 
-def daily() -> list[str]:
+def process_docs(docs: list[dict]) -> tuple[list[str], bool]:
+    """Извлекает цифры из документов, сохраняет факты, возвращает строки отчёта."""
     cfg = site_config()
-    res = fetch.run()
-    log = [f"# Ежедневный прогон", "",
-           f"- новых документов: {len(res['docs'])}",
-           f"- новостей-кандидатов: {len(res['news'])}",
-           f"- ошибок источников: {len(res['errors'])}", ""]
-    needs_review = False
-    for doc in res["docs"]:
+    log, needs_review = [], False
+    for doc in docs:
         try:
             facts = extract.extract(doc)
         except Exception as e:
             log.append(f"- ⚠️ {doc['url']}: ошибка извлечения: {e}")
             needs_review = True
             continue
-        if not facts.get("period") or not facts.get("companies"):
-            log.append(f"- ⏭ пропущен (не статистический отчёт или нет данных по компаниям): {doc['url']}")
+        has_market = bool((facts.get("market") or {}).get("premiums"))
+        if not facts.get("period") or not (facts.get("companies") or has_market):
+            log.append(f"- ⏭ пропущен (нет периода или цифр рынка/компаний): {doc['url']}")
             continue
+        facts.setdefault("companies", [])
         path = extract.save(facts)
         ok = facts["confidence"] >= cfg["auto_publish_confidence"]
         needs_review |= not ok
@@ -43,6 +42,33 @@ def daily() -> list[str]:
                    f"— уверенность {facts['confidence']:.0%} → `{path.name}`")
         for issue in facts["validation"]["issues"][:10] + facts["extraction"]["mismatches"][:10]:
             log.append(f"  - {issue}")
+    return log, needs_review
+
+
+def reextract() -> list[str]:
+    """Повторно разбирает уже скачанные документы архива (после улучшения извлечения)."""
+    from .common import RAW, sources
+    by_id = {s["id"]: s for s in sources()}
+    docs = []
+    for meta_path in sorted(RAW.glob("*/*.json")):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        src = by_id.get(meta.get("source_id"))
+        if not src or src.get("parse") == "news":
+            continue
+        docs.append({**meta, "path": str(meta_path.with_name(meta["file"])), "title": meta.get("title", ""), "source": src})
+    log, needs_review = process_docs(docs)
+    return ["# Повторный разбор архива", "", f"- документов: {len(docs)}", "", *log, "",
+            "REVIEW_REQUIRED" if needs_review else "AUTO_MERGE_OK"]
+
+
+def daily() -> list[str]:
+    res = fetch.run()
+    log = [f"# Ежедневный прогон", "",
+           f"- новых документов: {len(res['docs'])}",
+           f"- новостей-кандидатов: {len(res['news'])}",
+           f"- ошибок источников: {len(res['errors'])}", ""]
+    docs_log, needs_review = process_docs(res["docs"])
+    log += docs_log
     for path in news.process(res["news"]):
         log.append(f"- 📰 {path}")
     for e in res["errors"]:
@@ -73,6 +99,8 @@ def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "daily"
     if cmd == "daily":
         log = daily()
+    elif cmd == "reextract":
+        log = reextract()
     elif cmd == "quarterly":
         log = quarterly()
     elif cmd == "weekly":

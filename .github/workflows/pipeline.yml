@@ -10,7 +10,7 @@ on:
     - cron: "0 4 20 2,5,8,11 *" # квартальные обзоры (после публикации данных регуляторами)
   workflow_dispatch:
     inputs:
-      cmd: {description: "daily | weekly | quarterly", default: "daily"}
+      cmd: {description: "daily | weekly | quarterly | reextract", default: "daily"}
 
 permissions: {contents: write, pull-requests: write}
 concurrency: {group: pipeline, cancel-in-progress: false}
@@ -38,7 +38,7 @@ jobs:
               *) CMD=daily ;;
             esac
           fi
-          case "$CMD" in daily|weekly|quarterly) ;; *) echo "недопустимая команда: $CMD"; exit 1 ;; esac
+          case "$CMD" in daily|weekly|quarterly|reextract) ;; *) echo "недопустимая команда: $CMD"; exit 1 ;; esac
           echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
       - name: Прогон
         env:
