@@ -33,6 +33,9 @@ def daily() -> list[str]:
             log.append(f"- ⚠️ {doc['url']}: ошибка извлечения: {e}")
             needs_review = True
             continue
+        if not facts.get("period") or not facts.get("companies"):
+            log.append(f"- ⏭ пропущен (не статистический отчёт или нет данных по компаниям): {doc['url']}")
+            continue
         path = extract.save(facts)
         ok = facts["confidence"] >= cfg["auto_publish_confidence"]
         needs_review |= not ok

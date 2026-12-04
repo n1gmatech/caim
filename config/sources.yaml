@@ -12,10 +12,10 @@ sources:
   - id: tj_nbt_market
     country: tj
     trust: A
-    title: "НБТ — Страховой рынок (квартальные таблицы по компаниям)"
-    url: "https://www.nbt.tj/ru/sugurta/bozori-sugurtavi/"
+    title: "НБТ — Обзор развития страховой системы (квартальные PDF)"
+    url: "https://www.nbt.tj/ru/sugurta/market_of_the_city.php"
     fetch: page
-    link_pattern: "bozori.*sugurta"
+    link_pattern: "/files/.*\\.pdf"
     frequency: quarterly
     parse: llm_tables
     metrics: [assets, liabilities, charter_capital, premiums, claims_paid, contracts]
@@ -103,6 +103,7 @@ sources:
     title: "Банк России — регуляторные показатели страховщиков"
     url: "https://cbr.ru/insurance/standard_ratio_funds/standard_ratio_funds_data"
     fetch: page
+    link_pattern: "\\.xlsx?\\b"
     frequency: monthly
     parse: llm_tables
     metrics: [assets, solvency_ratio]

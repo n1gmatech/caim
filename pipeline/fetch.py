@@ -16,6 +16,8 @@ import requests
 from .common import RAW, load_state, now_iso, save_state, sha256_bytes, sources
 
 UA = "CAIMBot/1.0 (+https://centralasiainsurance.org/about#bot; editor@centralasiainsurance.org)"
+ASSET = re.compile(r"\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|mp4|zip)(\?|$)", re.I)
+MAX_DOCS_PER_RUN = 6  # новые отчёты за один прогон: архив догружается постепенно, расходы на ИИ ровные
 HREF = re.compile(r"""href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
 
@@ -44,6 +46,8 @@ def find_links(html: str, base: str, pattern: str | None, keywords: list[str] | 
     out, seen = [], set()
     for href, label in HREF.findall(html):
         url = urljoin(base, href.strip())
+        if ASSET.search(url) or not url.startswith(("http://", "https://")):
+            continue
         text = TAG.sub(" ", label).strip()
         hay = f"{url} {text}".lower()
         if pattern and not re.search(pattern, hay, re.I):
@@ -108,6 +112,8 @@ def run(only: str | None = None) -> dict:
             for link in links[:30]:
                 if link["url"] in seen:
                     continue
+                if src["parse"] != "news" and len(new_docs) >= MAX_DOCS_PER_RUN:
+                    break  # остальное заберём в следующие прогоны (ссылка не помечается просмотренной)
                 seen[link["url"]] = now_iso()
                 if src["parse"] == "news":
                     news.append({**link, "source": src})

@@ -75,6 +75,8 @@ def all_facts() -> list[dict]:
     out = []
     for p in sorted(FACTS.glob("*/*.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d.get("period"), str) or period_key(d["period"]) == (0, 0):
+            continue  # повреждённый или неполный файл фактов не должен ломать сайт
         d["_path"] = str(p.relative_to(ROOT))
         out.append(d)
     return out
