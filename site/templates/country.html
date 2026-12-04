@@ -9,12 +9,17 @@
 {% set f = r.facts %}{% set mk = f.market or {} %}{% set u = units[f.unit] ~ ' ' ~ f.currency %}
 <p class="summary">
 {% if lang == 'ru' %}
+{%- set ps = r.period.split('-') -%}
+{%- set prev_p = (ps[0]|int - 1)|string ~ ('-' ~ ps[1] if ps|length > 1 else '') -%}
+{%- set prev = (history|selectattr('period', 'equalto', prev_p)|list or [none])[0] -%}
+{%- set pp = prev and (prev.market or {}).get('premiums') -%}
 За {{ period_ru(r.period) }} страховые компании собрали <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} премий{{ stamp(f.source, r.period) }}
 {% if mk.claims_paid %} и выплатили <span class="num">{{ mk.claims_paid|fmt }}</span> {{ u }}{% endif %}.
-В индексе надёжности {{ r.rows|length }} компаний{% if r.rows %}, первая — {{ r.rows[0].name }} с баллом <span class="num">{{ r.rows[0].score }}</span> из 100{% endif %}.
+{% if pp and mk.premiums %}Премии {{ 'выросли' if mk.premiums >= pp else 'снизились' }} на <span class="num">{{ ((mk.premiums / pp - 1) * 100)|abs|round(1) }}%</span> к тому же периоду прошлого года.{% endif %}
+{% if r.rows %}В индексе надёжности {{ r.rows|length }} компаний, первая — {{ r.rows[0].name }} с баллом <span class="num">{{ r.rows[0].score }}</span> из 100.{% else %}В этом отчёте регулятор дал итоги рынка без разбивки по компаниям, поэтому индекса надёжности за период нет.{% endif %}
 {% else %}
 In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} in premiums{{ stamp(f.source, r.period) }}.
-{{ r.rows|length }} companies are rated{% if r.rows %}; first is {{ r.rows[0].name }} at <span class="num">{{ r.rows[0].score }}</span>/100{% endif %}.
+{% if r.rows %}{{ r.rows|length }} companies are rated; first is {{ r.rows[0].name }} at <span class="num">{{ r.rows[0].score }}</span>/100.{% else %}This regulator report gives market totals only, so there is no company index for the period.{% endif %}
 {% endif %}
 </p>
 
@@ -43,6 +48,7 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 </div>
 {% endif %}
 
+{% if r.rows %}
 <h2>{{ t.ranking }}, {{ period_ru(r.period) }}</h2>
 {% set best = (r.rows|map(attribute='score')|max) if r.rows else 1 %}
 <div class="scroll"><table>
@@ -56,9 +62,11 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 {% endfor %}</tbody></table></div>
 <p class="muted" style="margin-top:12px">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
 
+{% endif %}
+
 <h2>{{ t.market }}</h2>
-<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','contracts'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
-<tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','contracts'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
+<tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}. {{ f.notes }}</p>
 
 <h2>{{ t.cite }}</h2>

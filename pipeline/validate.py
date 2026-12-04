@@ -103,6 +103,16 @@ def check_facts(f: dict) -> dict:
                     issues.append(f"{c['name']}: {k} изменился в {b / a:.1f} раза — проверить")
                     penalty += 0.05
     if not comps:
-        issues.append("нет данных по компаниям")
-        penalty += 0.4
+        mk = f.get("market") or {}
+        p, cl = _num(mk.get("premiums")), _num(mk.get("claims_paid"))
+        if not p:
+            issues.append("нет данных ни по компаниям, ни по рынку")
+            penalty += 0.4
+        else:
+            # Обзор регулятора только с итогами рынка — нормальный документ, без штрафа,
+            # но с арифметическими проверками итогов.
+            issues.append("только итоги рынка, без разбивки по компаниям")
+            if p < 0 or (cl is not None and (cl < 0 or cl / p > 3)):
+                issues.append(f"рынок: невозможные итоги (премии {p}, выплаты {cl})")
+                penalty += 0.3
     return {"score": round(max(0.0, 1.0 - penalty), 3), "issues": issues}
