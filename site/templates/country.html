@@ -13,7 +13,7 @@
 {%- set prev_p = (ps[0]|int - 1)|string ~ ('-' ~ ps[1] if ps|length > 1 else '') -%}
 {%- set prev = (history|selectattr('period', 'equalto', prev_p)|list or [none])[0] -%}
 {%- set pp = prev and (prev.market or {}).get('premiums') -%}
-{%- if mk.premiums_yoy is not none -%}{%- set yoy = mk.premiums_yoy / 100 -%}
+{%- if mk.get('premiums_yoy') is not none -%}{%- set yoy = mk.get('premiums_yoy') / 100 -%}
 {%- elif pp and mk.premiums and not (pp >= 1000 and pp % 100 == 0) -%}{%- set yoy = mk.premiums / pp - 1 -%}
 {%- else -%}{%- set yoy = none -%}{%- endif -%}
 За {{ period_ru(r.period) }} страховые компании собрали <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} премий{{ stamp(f.source, r.period) }}
