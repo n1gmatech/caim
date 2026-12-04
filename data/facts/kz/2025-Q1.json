@@ -1,0 +1,38 @@
+{
+  "country": "kz",
+  "period": "2025-Q1",
+  "period_type": "cumulative",
+  "currency": "KZT",
+  "unit": "billion",
+  "market": {
+    "assets": 3200,
+    "liabilities": 2300,
+    "equity": 959,
+    "premiums": 391.0,
+    "claims_paid": 90.3,
+    "premiums_yoy": 21.9,
+    "claims_yoy": 39.2
+  },
+  "companies": [],
+  "notes": "Данные на 1 апреля 2025 года. Активы (3,2 трлн тенге) и обязательства (2,3 трлн тенге) приведены к млрд тенге (3200 и 2300). Страховые премии и выплаты указаны с начала 2025 года (нарастающим итогом). Данные по отдельным компаниям в документе отсутствуют. Страховой сектор представлен 25 страховыми организациями, из них 10 по страхованию жизни.",
+  "source": {
+    "id": "kz_ardfm_review",
+    "title": "АРРФР — О состоянии страхового сектора Казахстана",
+    "url": "https://www.gov.kz/org/ardfm/press/news/details/988333?lang=ru",
+    "trust": "A",
+    "sha256": "18991c516600db7ea6c4e7ca9c751838bb486e82a66bef09e1b96b2d198cab1b",
+    "retrieved": "2026-12-04T16:28:03+00:00",
+    "archive": "18991c516600db7e.html"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": [
+      "только итоги рынка, без разбивки по компаниям"
+    ]
+  },
+  "confidence": 1.0
+}

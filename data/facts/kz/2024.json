@@ -1,0 +1,38 @@
+{
+  "country": "kz",
+  "period": "2024",
+  "period_type": "cumulative",
+  "currency": "KZT",
+  "unit": "billion",
+  "market": {
+    "assets": 3100,
+    "liabilities": 2200,
+    "equity": 945,
+    "premiums": 1500,
+    "claims_paid": 334.2,
+    "premiums_yoy": 50.6,
+    "claims_yoy": 21.9
+  },
+  "companies": [],
+  "notes": "В документе нет таблиц по отдельным компаниям, только рыночные данные. Суммы в тексте даны в трлн и млрд тенге, приведены к млрд (3,1 трлн = 3100, 2,2 трлн = 2200, 1,5 трлн = 1500). Собственный капитал 945 млрд указан в документе. Данные на 1 января 2025 года, то есть итог за 2024 год. Рост активов за 2024 год составил 25,3%, обязательств 37,0%, собственного капитала 4,5%.",
+  "source": {
+    "id": "kz_ardfm_review",
+    "title": "АРРФР — О состоянии страхового сектора Казахстана",
+    "url": "https://www.gov.kz/org/ardfm/press/news/details/933519?lang=ru",
+    "trust": "A",
+    "sha256": "eb3202169c48e28845fa8ab114fd81e4321d26254ae7fa19ed4967aefef678c4",
+    "retrieved": "2026-12-04T16:28:05+00:00",
+    "archive": "eb3202169c48e288.html"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": [
+      "только итоги рынка, без разбивки по компаниям"
+    ]
+  },
+  "confidence": 1.0
+}

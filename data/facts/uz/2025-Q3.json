@@ -1,0 +1,557 @@
+{
+  "country": "uz",
+  "period": "2025-Q3",
+  "period_type": "cumulative",
+  "currency": "UZS",
+  "unit": "million",
+  "market": {
+    "premiums": 9793707,
+    "claims_paid": 1912324,
+    "liabilities": 3577243128,
+    "charter_capital": 3624046,
+    "contracts": 11915548,
+    "reinsurance_ceded": null,
+    "premiums_yoy": 39.6,
+    "claims_yoy": 17.0
+  },
+  "companies": [
+    {
+      "name": "АO \"APEX INSURANCE\"",
+      "metrics": {
+        "premiums": 2814556,
+        "claims_paid": 468804,
+        "liabilities": 748086943,
+        "charter_capital": null,
+        "contracts": 1404548,
+        "reinsurance_ceded": 1805101,
+        "premiums_yoy": 21.9,
+        "claims_yoy": -14.9
+      },
+      "id": "apex-insurance"
+    },
+    {
+      "name": "АО \"MY-INSURANCE\"",
+      "metrics": {
+        "premiums": 572190,
+        "claims_paid": 217973,
+        "liabilities": 103765966,
+        "charter_capital": null,
+        "contracts": 1395087,
+        "reinsurance_ceded": 91936,
+        "premiums_yoy": 82.3,
+        "claims_yoy": 50.0
+      },
+      "id": "my-insurance"
+    },
+    {
+      "name": "АО \"GROSS SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 626057,
+        "claims_paid": 145671,
+        "liabilities": 347038663,
+        "charter_capital": null,
+        "contracts": 1220994,
+        "reinsurance_ceded": 222136,
+        "premiums_yoy": 58.5,
+        "claims_yoy": 71.7
+      },
+      "id": "gross-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"KAPITAL SUG‘URTA\"",
+      "metrics": {
+        "premiums": 456185,
+        "claims_paid": 85222,
+        "liabilities": 93332962,
+        "charter_capital": null,
+        "contracts": 758482,
+        "reinsurance_ceded": 102131,
+        "premiums_yoy": 72.2,
+        "claims_yoy": -20.5
+      },
+      "id": "kapital-sug-urta"
+    },
+    {
+      "name": "АО ЭИСК \"O‘ZBEKINVEST\"",
+      "metrics": {
+        "premiums": 1201238,
+        "claims_paid": 97242,
+        "liabilities": 562672845,
+        "charter_capital": null,
+        "contracts": 1182864,
+        "reinsurance_ceded": 871323,
+        "premiums_yoy": 48.2,
+        "claims_yoy": -31.6
+      },
+      "id": "eisk-o-zbekinvest"
+    },
+    {
+      "name": "АО \"KAFOLAT SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 460146,
+        "claims_paid": 102782,
+        "liabilities": 206710852,
+        "charter_capital": null,
+        "contracts": 538616,
+        "reinsurance_ceded": 179019,
+        "premiums_yoy": -12.6,
+        "claims_yoy": 23.5
+      },
+      "id": "kafolat-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "СП АO \"EUROASIA INSURANCE\"",
+      "metrics": {
+        "premiums": 230123,
+        "claims_paid": 17665,
+        "liabilities": 21944293,
+        "charter_capital": null,
+        "contracts": 29114,
+        "reinsurance_ceded": 14006,
+        "premiums_yoy": 229.2,
+        "claims_yoy": 61.8
+      },
+      "id": "sp-euroasia-insurance"
+    },
+    {
+      "name": "АО \"KAFIL SUG’URTA\"",
+      "metrics": {
+        "premiums": 219373,
+        "claims_paid": 54524,
+        "liabilities": 100898802,
+        "charter_capital": null,
+        "contracts": 570897,
+        "reinsurance_ceded": 11767,
+        "premiums_yoy": 2.8,
+        "claims_yoy": 42.8
+      },
+      "id": "kafil-sug-urta"
+    },
+    {
+      "name": "АО \"TRUST-INSURANCE\"",
+      "metrics": {
+        "premiums": 204630,
+        "claims_paid": 136290,
+        "liabilities": 56841096,
+        "charter_capital": null,
+        "contracts": 192855,
+        "reinsurance_ceded": 1340,
+        "premiums_yoy": 90.4,
+        "claims_yoy": null
+      },
+      "id": "trust-insurance"
+    },
+    {
+      "name": "АО \"ALSKOM\"",
+      "metrics": {
+        "premiums": 217898,
+        "claims_paid": 72789,
+        "liabilities": 63832045,
+        "charter_capital": null,
+        "contracts": 648209,
+        "reinsurance_ceded": 19001,
+        "premiums_yoy": 70.1,
+        "claims_yoy": 87.3
+      },
+      "id": "alskom"
+    },
+    {
+      "name": "АО \"IMPEX-INSURANCE\"",
+      "metrics": {
+        "premiums": 207005,
+        "claims_paid": 43869,
+        "liabilities": 109834524,
+        "charter_capital": null,
+        "contracts": 118697,
+        "reinsurance_ceded": 33369,
+        "premiums_yoy": 86.8,
+        "claims_yoy": 55.5
+      },
+      "id": "impex-insurance"
+    },
+    {
+      "name": "АО \"ALFA INVEST SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 313053,
+        "claims_paid": 32978,
+        "liabilities": 110157347,
+        "charter_capital": null,
+        "contracts": 310574,
+        "reinsurance_ceded": 162205,
+        "premiums_yoy": 62.5,
+        "claims_yoy": -27.8
+      },
+      "id": "alfa-invest-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"INSON\"",
+      "metrics": {
+        "premiums": 144456,
+        "claims_paid": 32949,
+        "liabilities": 60495984,
+        "charter_capital": null,
+        "contracts": 247729,
+        "reinsurance_ceded": 7251,
+        "premiums_yoy": -29.7,
+        "claims_yoy": -7.9
+      },
+      "id": "inson"
+    },
+    {
+      "name": "АО \"ASIA INSURANCE SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 186612,
+        "claims_paid": 21156,
+        "liabilities": 281619485,
+        "charter_capital": null,
+        "contracts": 189879,
+        "reinsurance_ceded": 65099,
+        "premiums_yoy": 312.9,
+        "claims_yoy": 36.6
+      },
+      "id": "asia-insurance-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АO \"SQB INSURANCE SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 148437,
+        "claims_paid": 61631,
+        "liabilities": 136582703,
+        "charter_capital": null,
+        "contracts": 260885,
+        "reinsurance_ceded": 38747,
+        "premiums_yoy": -20.6,
+        "claims_yoy": 98.0
+      },
+      "id": "sqb-insurance-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"TEMIRYO‘L SUG‘URTA\"",
+      "metrics": {
+        "premiums": 215891,
+        "claims_paid": 55102,
+        "liabilities": 94390070,
+        "charter_capital": null,
+        "contracts": 75239,
+        "reinsurance_ceded": 111679,
+        "premiums_yoy": -3.8,
+        "claims_yoy": 36.2
+      },
+      "id": "temiryo-l-sug-urta"
+    },
+    {
+      "name": "АО \"O‘ZAGROSUG‘URTA\"",
+      "metrics": {
+        "premiums": 377697,
+        "claims_paid": 30407,
+        "liabilities": 156346845,
+        "charter_capital": null,
+        "contracts": 345674,
+        "reinsurance_ceded": 287595,
+        "premiums_yoy": 79.6,
+        "claims_yoy": -14.2
+      },
+      "id": "o-zagrosug-urta"
+    },
+    {
+      "name": "АО \"NEO INSURANCE CORP\"",
+      "metrics": {
+        "premiums": 82737,
+        "claims_paid": 23524,
+        "liabilities": 41682348,
+        "charter_capital": null,
+        "contracts": 383168,
+        "reinsurance_ceded": 16291,
+        "premiums_yoy": 54.5,
+        "claims_yoy": 237.9
+      },
+      "id": "neo-insurance-corp"
+    },
+    {
+      "name": "АО \"MOSAIC INSURANCE GROUP\"",
+      "metrics": {
+        "premiums": 104265,
+        "claims_paid": 9042,
+        "liabilities": 61516225,
+        "charter_capital": null,
+        "contracts": 1482,
+        "reinsurance_ceded": 43813,
+        "premiums_yoy": 35.8,
+        "claims_yoy": -10.9
+      },
+      "id": "mosaic-insurance-group"
+    },
+    {
+      "name": "АО \"ISHONCH SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 59677,
+        "claims_paid": 11573,
+        "liabilities": 13474746,
+        "charter_capital": null,
+        "contracts": 79515,
+        "reinsurance_ceded": 249,
+        "premiums_yoy": 31.9,
+        "claims_yoy": 155.3
+      },
+      "id": "ishonch-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"GLOBAL INSURANCE GROUP\"",
+      "metrics": {
+        "premiums": 48108,
+        "claims_paid": 24058,
+        "liabilities": 7977790,
+        "charter_capital": null,
+        "contracts": 35933,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 34.8,
+        "claims_yoy": 53.2
+      },
+      "id": "global-insurance-group"
+    },
+    {
+      "name": "АО \"INFINITY INSURANCE\"",
+      "metrics": {
+        "premiums": 47760,
+        "claims_paid": 9851,
+        "liabilities": 38412351,
+        "charter_capital": null,
+        "contracts": 87419,
+        "reinsurance_ceded": 3068,
+        "premiums_yoy": -30.9,
+        "claims_yoy": 340.7
+      },
+      "id": "infinity-insurance"
+    },
+    {
+      "name": "АО \"SEMURG SUG‘URTA\"",
+      "metrics": {
+        "premiums": 65009,
+        "claims_paid": 5353,
+        "liabilities": 24673450,
+        "charter_capital": null,
+        "contracts": 154595,
+        "reinsurance_ceded": 23329,
+        "premiums_yoy": 83.5,
+        "claims_yoy": -11.7
+      },
+      "id": "semurg-sug-urta"
+    },
+    {
+      "name": "АО \"XALQ SUG‘URTA\"",
+      "metrics": {
+        "premiums": 40815,
+        "claims_paid": 17709,
+        "liabilities": 29763686,
+        "charter_capital": null,
+        "contracts": 760122,
+        "reinsurance_ceded": 15,
+        "premiums_yoy": -36.5,
+        "claims_yoy": 36.0
+      },
+      "id": "xalq-sug-urta"
+    },
+    {
+      "name": "АО \"IMKON SUG’URTA\"",
+      "metrics": {
+        "premiums": 42395,
+        "claims_paid": 15581,
+        "liabilities": 15644981,
+        "charter_capital": null,
+        "contracts": 378059,
+        "reinsurance_ceded": 2337,
+        "premiums_yoy": 68.2,
+        "claims_yoy": -10.5
+      },
+      "id": "imkon-sug-urta"
+    },
+    {
+      "name": "АО \"ARIA SUG‘URTA TASHKILOTI\"",
+      "metrics": {
+        "premiums": 38996,
+        "claims_paid": 2439,
+        "liabilities": 11671241,
+        "charter_capital": null,
+        "contracts": 9390,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 76.4,
+        "claims_yoy": 61.4
+      },
+      "id": "aria-sug-urta-tashkiloti"
+    },
+    {
+      "name": "АО \"INGO-UZBEKISTON\"",
+      "metrics": {
+        "premiums": 87947,
+        "claims_paid": 13573,
+        "liabilities": 47511814,
+        "charter_capital": null,
+        "contracts": 77465,
+        "reinsurance_ceded": 52151,
+        "premiums_yoy": 31.9,
+        "claims_yoy": 13.4
+      },
+      "id": "ingo-uzbekiston"
+    },
+    {
+      "name": "АО \"HAMKOR SUG’URTA\"",
+      "metrics": {
+        "premiums": 16749,
+        "claims_paid": 3064,
+        "liabilities": 4053810,
+        "charter_capital": null,
+        "contracts": 24942,
+        "reinsurance_ceded": 96,
+        "premiums_yoy": -21.6,
+        "claims_yoy": -15.9
+      },
+      "id": "hamkor-sug-urta"
+    },
+    {
+      "name": "АО НПК \"O‘ZBEKISTON QAYTA SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 20,
+        "claims_paid": null,
+        "liabilities": 48000,
+        "charter_capital": null,
+        "contracts": 3,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 0.0,
+        "claims_yoy": 0.0
+      },
+      "id": "npk-o-zbekiston-qayta-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"OMAD SUG‘URTA\"",
+      "metrics": {
+        "premiums": null,
+        "claims_paid": null,
+        "liabilities": null,
+        "charter_capital": null,
+        "contracts": null,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -100.0,
+        "claims_yoy": -100.0
+      },
+      "id": "omad-sug-urta"
+    },
+    {
+      "name": "АО \"APEX LIFE INSURANCE\"",
+      "metrics": {
+        "premiums": 384699,
+        "claims_paid": 73072,
+        "liabilities": 22652659,
+        "charter_capital": null,
+        "contracts": 275590,
+        "reinsurance_ceded": 62528,
+        "premiums_yoy": 235.9,
+        "claims_yoy": 55.3
+      },
+      "id": "apex-life-insurance"
+    },
+    {
+      "name": "АО \"TBC SUG‘URTA\"",
+      "metrics": {
+        "premiums": 124401,
+        "claims_paid": 59,
+        "liabilities": 1448688,
+        "charter_capital": null,
+        "contracts": 139001,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 0.0,
+        "claims_yoy": 0.0
+      },
+      "id": "tbc-sug-urta"
+    },
+    {
+      "name": "АO \"ALFA LIFE INSURANCE\"",
+      "metrics": {
+        "premiums": 29305,
+        "claims_paid": 12995,
+        "liabilities": 1722571,
+        "charter_capital": null,
+        "contracts": 9185,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 39.5,
+        "claims_yoy": -19.7
+      },
+      "id": "alfa-life-insurance"
+    },
+    {
+      "name": "АO \"KAFOLAT HAYOT INSURANCE\"",
+      "metrics": {
+        "premiums": 14239,
+        "claims_paid": 3482,
+        "liabilities": 285072,
+        "charter_capital": null,
+        "contracts": 423,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -0.1,
+        "claims_yoy": -25.7
+      },
+      "id": "kafolat-hayot-insurance"
+    },
+    {
+      "name": "АO \"O’ZBEKINVEST HAYOT SUG‘URTA KOMPANIYASI\"",
+      "metrics": {
+        "premiums": 6215,
+        "claims_paid": 7804,
+        "liabilities": 147394,
+        "charter_capital": null,
+        "contracts": 861,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -14.2,
+        "claims_yoy": -54.6
+      },
+      "id": "o-zbekinvest-hayot-sug-urta-kompaniyasi"
+    },
+    {
+      "name": "АО \"AGROS HAYOT\"",
+      "metrics": {
+        "premiums": 4822,
+        "claims_paid": 2091,
+        "liabilities": 4878,
+        "charter_capital": null,
+        "contracts": 8052,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -52.4,
+        "claims_yoy": -83.3
+      },
+      "id": "agros-hayot"
+    }
+  ],
+  "notes": "Данные на 01.10.2025, нарастающим итогом, сравнение с 01.10.2024. Суммы премий, выплат и уставного капитала — в млн сум. Страховые обязательства (liabilities) приведены в документе в заголовке «в млн. сум», но числа (напр. 3 577 243 128) по масштабу похожи на тыс. сум; переписаны без изменений. Премии — всего страховых премий (брутто); рэнкинг в документе по чистым премиям. contracts — количество действующих договоров. Рыночный итог reinsurance_ceded не указан одной строкой (общее страхование 4 165 053 и страхование жизни 62 528 в таблицах 2.1 и 2.2), поэтому null. АО \"OMAD SUG‘URTA\" — лицензия аннулирована, данных за 2025 нет. Значения роста «>+1000%» (напр. выплаты АО \"TRUST-INSURANCE\") и рост от нулевой базы (0%) переданы как null или 0.0 соответственно. Уставный капитал дан только по рынку в целом.",
+  "source": {
+    "id": "uz_napp_opendata",
+    "title": "НАПП — квартальный отчёт о страховом рынке (по компаниям и регионам)",
+    "url": "https://napp.uz/storage/files/shares/opendata/2025/3Q/Страх_отчетIII_квартала_2025_год_rus_filtr.pdf",
+    "trust": "A",
+    "sha256": "e708bbc1e26248e0e2239640472e6109a90c83d6bbe342bd109ea86b76905a1e",
+    "retrieved": "2026-12-04T16:28:30+00:00",
+    "archive": "e708bbc1e26248e0.pdf"
+  },
+  "extraction": {
+    "agreement": 0.954,
+    "mismatches": [
+      "ао apex insurance / liabilities: None vs 748086943",
+      "ао apex insurance / premiums_yoy: None vs 21.9",
+      "ао apex insurance / contracts: None vs 1404548",
+      "ао apex insurance / reinsurance_ceded: None vs 1805101",
+      "аo apex insurance / claims_paid: 468804 vs None",
+      "ао apex insurance / claims_paid: None vs 468804",
+      "аo apex insurance / premiums: 2814556 vs None",
+      "аo apex insurance / claims_yoy: -14.9 vs None",
+      "ао apex insurance / premiums: None vs 2814556",
+      "ао apex insurance / claims_yoy: None vs -14.9",
+      "аo apex insurance / liabilities: 748086943 vs None",
+      "аo apex insurance / premiums_yoy: 21.9 vs None",
+      "аo apex insurance / contracts: 1404548 vs None",
+      "аo apex insurance / reinsurance_ceded: 1805101 vs None"
+    ]
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": []
+  },
+  "confidence": 0.954
+}

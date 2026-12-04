@@ -1,0 +1,556 @@
+{
+  "country": "uz",
+  "period": "2026-Q1",
+  "period_type": "cumulative",
+  "currency": "UZS",
+  "unit": "million",
+  "market": {
+    "premiums": 4016993,
+    "claims_paid": 838184,
+    "liabilities": 4411618.637,
+    "charter_capital": 3997671,
+    "contracts": 12338030,
+    "reinsurance_ceded": 886012,
+    "premiums_yoy": 52.7,
+    "claims_yoy": 30.2
+  },
+  "companies": [
+    {
+      "name": "\"APEX INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 1031002,
+        "claims_paid": 326984,
+        "liabilities": 942305.893,
+        "charter_capital": null,
+        "contracts": 1628095,
+        "reinsurance_ceded": 163017,
+        "premiums_yoy": 42.9,
+        "claims_yoy": 324.7
+      },
+      "id": "apex-insurance-aj"
+    },
+    {
+      "name": "\"MY-INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 334239,
+        "claims_paid": 54116,
+        "liabilities": 132962.051,
+        "charter_capital": null,
+        "contracts": 1591152,
+        "reinsurance_ceded": 344,
+        "premiums_yoy": 122.3,
+        "claims_yoy": -62.9
+      },
+      "id": "my-insurance-aj"
+    },
+    {
+      "name": "\"O‘ZBEKINVEST\" EISK AJ",
+      "metrics": {
+        "premiums": 412541,
+        "claims_paid": 78449,
+        "liabilities": 711994.369,
+        "charter_capital": null,
+        "contracts": 1313809,
+        "reinsurance_ceded": 158442,
+        "premiums_yoy": 41.8,
+        "claims_yoy": 90.1
+      },
+      "id": "o-zbekinvest-eisk-aj"
+    },
+    {
+      "name": "\"KAPITAL SUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": 215744,
+        "claims_paid": 10811,
+        "liabilities": 70369.969,
+        "charter_capital": null,
+        "contracts": 582756,
+        "reinsurance_ceded": 4631,
+        "premiums_yoy": 95.0,
+        "claims_yoy": -48.2
+      },
+      "id": "kapital-sug-urta-aj"
+    },
+    {
+      "name": "\"GROSS SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 230928,
+        "claims_paid": 66715,
+        "liabilities": 258759.811,
+        "charter_capital": null,
+        "contracts": 1069934,
+        "reinsurance_ceded": 47869,
+        "premiums_yoy": 11.8,
+        "claims_yoy": 64.9
+      },
+      "id": "gross-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"EUROASIA INSURANCE\" AJ QK",
+      "metrics": {
+        "premiums": 146688,
+        "claims_paid": 1862,
+        "liabilities": 33122.003,
+        "charter_capital": null,
+        "contracts": 17021,
+        "reinsurance_ceded": 14619,
+        "premiums_yoy": 240.2,
+        "claims_yoy": -64.6
+      },
+      "id": "euroasia-insurance-aj-qk"
+    },
+    {
+      "name": "\"KAFOLAT SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 406585,
+        "claims_paid": 39640,
+        "liabilities": 181773.146,
+        "charter_capital": null,
+        "contracts": 704884,
+        "reinsurance_ceded": 280975,
+        "premiums_yoy": 185.4,
+        "claims_yoy": -25.3
+      },
+      "id": "kafolat-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"TRUST-INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 90604,
+        "claims_paid": 27827,
+        "liabilities": 64947.863,
+        "charter_capital": null,
+        "contracts": 227564,
+        "reinsurance_ceded": 444,
+        "premiums_yoy": 30.8,
+        "claims_yoy": -8.5
+      },
+      "id": "trust-insurance-aj"
+    },
+    {
+      "name": "\"KAFIL SUG’URTA\" AJ",
+      "metrics": {
+        "premiums": 77194,
+        "claims_paid": 16643,
+        "liabilities": 111523.807,
+        "charter_capital": null,
+        "contracts": 580151,
+        "reinsurance_ceded": 5475,
+        "premiums_yoy": -1.1,
+        "claims_yoy": -16.5
+      },
+      "id": "kafil-sug-urta-aj"
+    },
+    {
+      "name": "\"ALFA INVEST SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 120491,
+        "claims_paid": 15412,
+        "liabilities": 131458.078,
+        "charter_capital": null,
+        "contracts": 374493,
+        "reinsurance_ceded": 58913,
+        "premiums_yoy": 58.2,
+        "claims_yoy": 34.6
+      },
+      "id": "alfa-invest-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"IMPEX-INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 60040,
+        "claims_paid": 22303,
+        "liabilities": 122227.377,
+        "charter_capital": null,
+        "contracts": 113558,
+        "reinsurance_ceded": 2398,
+        "premiums_yoy": 16.2,
+        "claims_yoy": 23.1
+      },
+      "id": "impex-insurance-aj"
+    },
+    {
+      "name": "\"INSON\" AJ",
+      "metrics": {
+        "premiums": 51539,
+        "claims_paid": 10559,
+        "liabilities": 51485.343,
+        "charter_capital": null,
+        "contracts": 376580,
+        "reinsurance_ceded": 2199,
+        "premiums_yoy": 24.5,
+        "claims_yoy": 4.7
+      },
+      "id": "inson-aj"
+    },
+    {
+      "name": "\"NEO INSURANCE CORP\" AJ",
+      "metrics": {
+        "premiums": 50108,
+        "claims_paid": 10298,
+        "liabilities": 62396.015,
+        "charter_capital": null,
+        "contracts": 412954,
+        "reinsurance_ceded": 6048,
+        "premiums_yoy": 209.9,
+        "claims_yoy": 101.4
+      },
+      "id": "neo-insurance-corp-aj"
+    },
+    {
+      "name": "\"ASIA INSURANCE SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 93739,
+        "claims_paid": 8302,
+        "liabilities": 301211.271,
+        "charter_capital": null,
+        "contracts": 194356,
+        "reinsurance_ceded": 50783,
+        "premiums_yoy": 159.4,
+        "claims_yoy": 51.6
+      },
+      "id": "asia-insurance-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"O‘ZAGROSUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": 43433,
+        "claims_paid": 5404,
+        "liabilities": 168340.875,
+        "charter_capital": null,
+        "contracts": 337029,
+        "reinsurance_ceded": 888,
+        "premiums_yoy": -22.5,
+        "claims_yoy": -60.3
+      },
+      "id": "o-zagrosug-urta-aj"
+    },
+    {
+      "name": "\"SQB INSURANCE SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 63971,
+        "claims_paid": 25267,
+        "liabilities": 156820.139,
+        "charter_capital": null,
+        "contracts": 344644,
+        "reinsurance_ceded": 25178,
+        "premiums_yoy": 75.7,
+        "claims_yoy": 42.1
+      },
+      "id": "sqb-insurance-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"ALSKOM\" AJ",
+      "metrics": {
+        "premiums": 37384,
+        "claims_paid": 25657,
+        "liabilities": 63691.057,
+        "charter_capital": null,
+        "contracts": 469517,
+        "reinsurance_ceded": 154,
+        "premiums_yoy": -47.5,
+        "claims_yoy": 21.0
+      },
+      "id": "alskom-aj"
+    },
+    {
+      "name": "\"TEMIRYO‘L SUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": 38663,
+        "claims_paid": 9409,
+        "liabilities": 42280.223,
+        "charter_capital": null,
+        "contracts": 48658,
+        "reinsurance_ceded": 2993,
+        "premiums_yoy": -43.4,
+        "claims_yoy": -55.7
+      },
+      "id": "temiryo-l-sug-urta-aj"
+    },
+    {
+      "name": "\"INFINITY INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 35806,
+        "claims_paid": 3349,
+        "liabilities": 53225.291,
+        "charter_capital": null,
+        "contracts": 149366,
+        "reinsurance_ceded": 502,
+        "premiums_yoy": 144.5,
+        "claims_yoy": -26.0
+      },
+      "id": "infinity-insurance-aj"
+    },
+    {
+      "name": "\"IMKON SUG’URTA\" AJ",
+      "metrics": {
+        "premiums": 29917,
+        "claims_paid": 5532,
+        "liabilities": 16570.743,
+        "charter_capital": null,
+        "contracts": 379685,
+        "reinsurance_ceded": 43,
+        "premiums_yoy": 325.9,
+        "claims_yoy": 14.4
+      },
+      "id": "imkon-sug-urta-aj"
+    },
+    {
+      "name": "\"MOSAIC INSURANCE COMPANY\" AJ QK",
+      "metrics": {
+        "premiums": 64053,
+        "claims_paid": 4078,
+        "liabilities": 74276.119,
+        "charter_capital": null,
+        "contracts": 1377,
+        "reinsurance_ceded": 34647,
+        "premiums_yoy": 440.0,
+        "claims_yoy": 185.3
+      },
+      "id": "mosaic-insurance-company-aj-qk"
+    },
+    {
+      "name": "\"INGO-UZBEKISTON\" AJ",
+      "metrics": {
+        "premiums": 45619,
+        "claims_paid": 5474,
+        "liabilities": 51962.157,
+        "charter_capital": null,
+        "contracts": 89374,
+        "reinsurance_ceded": 23688,
+        "premiums_yoy": -4.1,
+        "claims_yoy": 75.3
+      },
+      "id": "ingo-uzbekiston-aj"
+    },
+    {
+      "name": "\"ARIA SUG‘URTA TASHKILOTI\" AJ",
+      "metrics": {
+        "premiums": 18888,
+        "claims_paid": 956,
+        "liabilities": 12797.122,
+        "charter_capital": null,
+        "contracts": 15559,
+        "reinsurance_ceded": 198,
+        "premiums_yoy": 159.6,
+        "claims_yoy": 71.3
+      },
+      "id": "aria-sug-urta-tashkiloti-aj"
+    },
+    {
+      "name": "\"XALQ SUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": 14061,
+        "claims_paid": 3923,
+        "liabilities": 31153.443,
+        "charter_capital": null,
+        "contracts": 709319,
+        "reinsurance_ceded": 5,
+        "premiums_yoy": -1.4,
+        "claims_yoy": -47.0
+      },
+      "id": "xalq-sug-urta-aj"
+    },
+    {
+      "name": "\"ISHONCH SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 12838,
+        "claims_paid": 4206,
+        "liabilities": 16639.381,
+        "charter_capital": null,
+        "contracts": 84716,
+        "reinsurance_ceded": 69,
+        "premiums_yoy": -34.8,
+        "claims_yoy": 3.9
+      },
+      "id": "ishonch-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"HAMKOR SUG’URTA\" AJ",
+      "metrics": {
+        "premiums": 7731,
+        "claims_paid": 1216,
+        "liabilities": 1573.679,
+        "charter_capital": null,
+        "contracts": 66858,
+        "reinsurance_ceded": 37,
+        "premiums_yoy": 83.0,
+        "claims_yoy": 30.6
+      },
+      "id": "hamkor-sug-urta-aj"
+    },
+    {
+      "name": "\"SEMURG SUG‘URTA\" AJ QK",
+      "metrics": {
+        "premiums": 3552,
+        "claims_paid": 1379,
+        "liabilities": 13770.375,
+        "charter_capital": null,
+        "contracts": 94375,
+        "reinsurance_ceded": 256,
+        "premiums_yoy": -86.7,
+        "claims_yoy": -41.7
+      },
+      "id": "semurg-sug-urta-aj-qk"
+    },
+    {
+      "name": "\"O‘ZBEKISTON QAYTA SUG‘URTA KOMPANIYASI\" MQST AJ",
+      "metrics": {
+        "premiums": 3279,
+        "claims_paid": null,
+        "liabilities": 1413.473,
+        "charter_capital": null,
+        "contracts": 13,
+        "reinsurance_ceded": 1197,
+        "premiums_yoy": null,
+        "claims_yoy": null
+      },
+      "id": "o-zbekiston-qayta-sug-urta-kompaniyasi-mqst-aj"
+    },
+    {
+      "name": "\"GLOBAL INSURANCE GROUP\" AJ",
+      "metrics": {
+        "premiums": null,
+        "claims_paid": 3676,
+        "liabilities": 11810.114,
+        "charter_capital": null,
+        "contracts": 61827,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -100.0,
+        "claims_yoy": -41.9
+      },
+      "id": "global-insurance-group-aj"
+    },
+    {
+      "name": "\"OMAD SUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": null,
+        "claims_paid": null,
+        "liabilities": null,
+        "charter_capital": null,
+        "contracts": null,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -100.0,
+        "claims_yoy": -100.0
+      },
+      "id": "omad-sug-urta-aj"
+    },
+    {
+      "name": "\"APEX LIFE INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 238338,
+        "claims_paid": 39322,
+        "liabilities": 514728.336,
+        "charter_capital": null,
+        "contracts": 118585,
+        "reinsurance_ceded": 1,
+        "premiums_yoy": 41.3,
+        "claims_yoy": 63.3
+      },
+      "id": "apex-life-insurance-aj"
+    },
+    {
+      "name": "\"ALFA LIFE INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 15226,
+        "claims_paid": 5345,
+        "liabilities": 1949.92,
+        "charter_capital": null,
+        "contracts": 15004,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 102.3,
+        "claims_yoy": 21.5
+      },
+      "id": "alfa-life-insurance-aj"
+    },
+    {
+      "name": "\"TBC SUG‘URTA\" AJ",
+      "metrics": {
+        "premiums": 7419,
+        "claims_paid": 237,
+        "liabilities": 1545.193,
+        "charter_capital": null,
+        "contracts": 153974,
+        "reinsurance_ceded": null,
+        "premiums_yoy": null,
+        "claims_yoy": null
+      },
+      "id": "tbc-sug-urta-aj"
+    },
+    {
+      "name": "\"KAFOLAT HAYOT INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 4423,
+        "claims_paid": 1498,
+        "liabilities": 209.736,
+        "charter_capital": null,
+        "contracts": 413,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -15.3,
+        "claims_yoy": 25.7
+      },
+      "id": "kafolat-hayot-insurance-aj"
+    },
+    {
+      "name": "\"O’ZBEKINVEST HAYOT SUG‘URTA KOMPANIYASI\" AJ",
+      "metrics": {
+        "premiums": 2271,
+        "claims_paid": 1719,
+        "liabilities": 103.886,
+        "charter_capital": null,
+        "contracts": 816,
+        "reinsurance_ceded": null,
+        "premiums_yoy": 7.1,
+        "claims_yoy": -60.7
+      },
+      "id": "o-zbekinvest-hayot-sug-urta-kompaniyasi-aj"
+    },
+    {
+      "name": "\"AGROS HAYOT\" AJ",
+      "metrics": {
+        "premiums": 498,
+        "claims_paid": 617,
+        "liabilities": 0.498,
+        "charter_capital": null,
+        "contracts": 8298,
+        "reinsurance_ceded": null,
+        "premiums_yoy": -95.9,
+        "claims_yoy": -95.3
+      },
+      "id": "agros-hayot-aj"
+    },
+    {
+      "name": "\"PRESTIGE INSURANCE\" AJ",
+      "metrics": {
+        "premiums": 8181,
+        "claims_paid": null,
+        "liabilities": 219.882,
+        "charter_capital": null,
+        "contracts": 1316,
+        "reinsurance_ceded": null,
+        "premiums_yoy": null,
+        "claims_yoy": null
+      },
+      "id": "prestige-insurance-aj"
+    }
+  ],
+  "notes": "Данные на 01.04.2026, нарастающим итогом. Премии по компаниям — валовые (умумий) из таблиц 2.1/2.2; рейтинг в документе построен по чистым премиям. Рыночные премии, выплаты и перестрахование — по таблицам 1.3 и 2.1. Перестрахование рынка (886012) — только общее страхование, как в строке «Umumiy» таблицы 2.1; у life-компаний только у APEX LIFE указано 1. Обязательства в документе подписаны «mln. so‘m», но числа явно в тыс. so‘m (например 4 411 618 637); приведены к млн делением на 1000. Договоры — число действующих договоров на 01.04.2026. Уставный капитал по компаниям в документе не приведён. Прочерки в документе записаны как null. Для компаний, у которых в документе нет данных за прошлый период, yoy = null. «Global Insurance Group» — деятельность временно приостановлена, «Omad Sug‘urta» — лицензия аннулирована.",
+  "source": {
+    "id": "uz_napp_opendata",
+    "title": "НАПП — квартальный отчёт о страховом рынке (по компаниям и регионам)",
+    "url": "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf",
+    "trust": "A",
+    "sha256": "ad071f92dd12faf636581319581bc78ded0786352651cec6df2ce4a5620e1b9b",
+    "retrieved": "2026-12-04T16:28:26+00:00",
+    "archive": "ad071f92dd12faf6.pdf"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": []
+  },
+  "confidence": 1.0
+}
