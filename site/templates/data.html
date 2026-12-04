@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ title }}</h1>
+<p class="summary">Все данные CAIM открыты по лицензии CC BY 4.0: используйте свободно, указывая источник.
+Каждая строка содержит ссылку на исходный документ регулятора, дату получения и его контрольную сумму SHA-256.</p>
+<ul>{% for c in codes %}<li>{{ countries.get(c, {}).get('name_ru', c) }}: <a href="/data/{{ c }}.csv">CSV</a> · <a href="/data/{{ c }}.json">JSON</a></li>{% endfor %}
+<li>Все страны: <a href="/data/all.json">JSON</a></li></ul>
+<h2>{{ t.cite }}</h2>
+<pre class="cite">{{ cfg.brand }} ({{ cfg.base_url }}). Insurance market data, Central Asia. Accessed &lt;дата&gt;.</pre>
+{% endblock %}

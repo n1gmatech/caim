@@ -1,0 +1,19 @@
+:root{--ink:#14202b;--muted:#5d6b78;--line:#e3e8ee;--bg:#fff;--soft:#f5f7fa;--accent:#0b6e4f}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.brand{font-weight:800;font-size:20px;color:var(--ink)}.top nav{display:flex;gap:14px;flex-wrap:wrap;flex:1;font-size:14px}.lang{font-weight:700}
+main,.ask,footer{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:30px;line-height:1.25;margin:.4em 0}h2{font-size:21px;margin-top:1.8em}
+.lead,.summary{font-size:18px}.muted{color:var(--muted);font-size:14px}.src{font-size:14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);background:var(--soft)}.card h3{margin:0 0 6px}
+.big{font-size:28px;font-weight:800}.score{display:flex;gap:10px;align-items:baseline;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}td:nth-child(n+3){font-variant-numeric:tabular-nums}
+.crumbs{font-size:14px;color:var(--muted)}pre.cite{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:8px;font-size:14px}
+.ask{border-top:1px solid var(--line)}#ask-form{display:flex;gap:8px}#ask-q{flex:1;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+#ask-form button{padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
+#ask-a{margin-top:12px;white-space:pre-wrap}footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){h1{font-size:24px}.top nav{font-size:13px;gap:10px}}

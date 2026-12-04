@@ -1,0 +1,25 @@
+# Проверка безопасности каждого Pull Request (anthropics/claude-code-security-review, MIT).
+# Важно: инструмент не защищён от prompt injection — его вердикт рекомендация, а не единственный барьер.
+# PR от ботов и агентов дополнительно проходят тесты и (для кода) ваше одобрение.
+name: security-review
+on:
+  pull_request:
+    paths: ["pipeline/**", "site/**", "functions/**", ".github/**", "scripts/**", "requirements.txt", "config/**"]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - uses: anthropics/claude-code-security-review@main
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          exclude-directories: data,content,dist
+          custom-security-scan-instructions: .github/security/scan-instructions.txt
+          false-positive-filtering-instructions: .github/security/false-positive-filtering.txt

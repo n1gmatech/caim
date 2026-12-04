@@ -1,0 +1,31 @@
+# Публикация: каждое изменение в main → сборка → Cloudflare Pages (CDN, ~300 городов мира)
+# → мгновенная индексация (IndexNow) → пост в Telegram о новых материалах.
+name: deploy
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python site/build.py
+      - name: Ключ IndexNow
+        run: echo "${{ secrets.INDEXNOW_KEY }}" > "dist/${{ secrets.INDEXNOW_KEY }}.txt"
+      - name: Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=caim --branch=main
+      - name: Индексация и Telegram
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python -m pipeline.announce

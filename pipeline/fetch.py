@@ -1,0 +1,121 @@
+"""Сбор первоисточников.
+
+Каждый скачанный файл архивируется навсегда (data/raw/<source>/<sha256>.<ext>) вместе
+с метаданными: откуда, когда, контрольная сумма. Это даёт проверяемость каждой цифры:
+на сайте у каждого показателя есть ссылка на исходный документ и дату получения.
+"""
+from __future__ import annotations
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from urllib.parse import urljoin
+
+import requests
+
+from .common import RAW, load_state, now_iso, save_state, sha256_bytes, sources
+
+UA = "CAIMBot/1.0 (+https://centralasiainsurance.org/about#bot; editor@centralasiainsurance.org)"
+HREF = re.compile(r"""href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
+TAG = re.compile(r"<[^>]+>")
+
+
+MAX_BYTES = 60 * 1024 * 1024  # отчёт больше 60 МБ — подозрительно, не скачиваем
+
+
+def get(url: str) -> requests.Response:
+    if not url.lower().startswith(("https://", "http://")):
+        raise ValueError(f"недопустимая схема адреса: {url[:80]}")
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=60, stream=True)
+    r.raise_for_status()
+    size = int(r.headers.get("content-length") or 0)
+    if size > MAX_BYTES:
+        raise ValueError(f"файл слишком большой: {size} байт")
+    body = b""
+    for chunk in r.iter_content(1 << 20):
+        body += chunk
+        if len(body) > MAX_BYTES:
+            raise ValueError("файл слишком большой")
+    r._content = body
+    return r
+
+
+def find_links(html: str, base: str, pattern: str | None, keywords: list[str] | None) -> list[dict]:
+    out, seen = [], set()
+    for href, label in HREF.findall(html):
+        url = urljoin(base, href.strip())
+        text = TAG.sub(" ", label).strip()
+        hay = f"{url} {text}".lower()
+        if pattern and not re.search(pattern, hay, re.I):
+            continue
+        if keywords and not any(k.lower() in hay for k in keywords):
+            continue
+        if url not in seen:
+            seen.add(url)
+            out.append({"url": url, "title": text[:300]})
+    return out
+
+
+def parse_rss(xml_text: str, keywords: list[str] | None) -> list[dict]:
+    items = []
+    root = ET.fromstring(xml_text)
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        desc = TAG.sub(" ", it.findtext("description") or "")
+        hay = f"{title} {desc}".lower()
+        if keywords and not any(k.lower() in hay for k in keywords):
+            continue
+        items.append({"url": link, "title": title, "summary": desc[:1000],
+                      "published": it.findtext("pubDate")})
+    return items
+
+
+def archive(source_id: str, url: str, content: bytes, ctype: str) -> dict:
+    ext = "pdf" if "pdf" in ctype or url.lower().endswith(".pdf") else \
+          "xlsx" if "sheet" in ctype or re.search(r"\.xlsx?$", url, re.I) else "html"
+    h = sha256_bytes(content)
+    folder = RAW / source_id
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{h[:16]}.{ext}"
+    path.write_bytes(content)
+    meta = {"source_id": source_id, "url": url, "sha256": h, "retrieved": now_iso(),
+            "content_type": ctype, "file": str(path.name)}
+    (folder / f"{h[:16]}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {**meta, "path": str(path)}
+
+
+def run(only: str | None = None) -> dict:
+    """Проходит по всем источникам, возвращает новые документы и новости."""
+    state = load_state()
+    seen = state["seen"]
+    new_docs, news, errors = [], [], []
+    for src in sources():
+        if only and src["id"] != only:
+            continue
+        try:
+            if src["fetch"] == "rss":
+                for item in parse_rss(get(src["url"]).text, src.get("keywords")):
+                    if item["url"] not in seen:
+                        seen[item["url"]] = now_iso()
+                        news.append({**item, "source": src})
+                continue
+            if src["fetch"] == "file":
+                links = [{"url": src["url"], "title": src["title"]}]
+            else:
+                page = get(src["url"])
+                links = find_links(page.text, src["url"], src.get("link_pattern"), src.get("keywords"))
+            for link in links[:30]:
+                if link["url"] in seen:
+                    continue
+                seen[link["url"]] = now_iso()
+                if src["parse"] == "news":
+                    news.append({**link, "source": src})
+                    continue
+                r = get(link["url"])
+                doc = archive(src["id"], link["url"], r.content, r.headers.get("content-type", ""))
+                new_docs.append({**doc, "title": link["title"], "source": src})
+        except Exception as e:  # один сломанный сайт не должен останавливать остальные
+            errors.append({"source": src["id"], "error": str(e)[:300]})
+    save_state(state)
+    return {"docs": new_docs, "news": news, "errors": errors}

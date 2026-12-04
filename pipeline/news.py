@@ -1,0 +1,54 @@
+"""Новостная лента: отбор, проверка, короткая заметка со ссылкой на первоисточник.
+
+СМИ (уровень C) используются только как сигнал: заметка обязательно ссылается на источник,
+а цифры из СМИ не попадают в базу фактов и рейтинги.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+
+from . import llm
+from .common import site_config, slugify
+from .write import save_article
+
+TRIAGE = """Ниже список новостей. Отбери только те, что действительно про страхование в странах
+Центральной Азии (рынок, законы, регулятор, крупные выплаты, новые продукты, лицензии).
+Для каждой отобранной верни объект:
+{{"i": номер, "importance": 1-5, "country": "tj|uz|kz|kg|tm|all", "title_ru": "заголовок до 90 знаков"}}
+Верни JSON-массив. Реклама, ДТП без страховой темы, дубли — не отбирать.
+
+{items}"""
+
+WRITE = """Напиши новостную заметку на 80–150 слов по материалу ниже. Только факты из материала,
+без домыслов. Первая фраза — суть новости. Укажи источник в конце в формате
+«Источник: [название](ссылка)». Если в материале мало данных — коротко, но точно.
+
+Название источника: {source}
+Ссылка: {url}
+Заголовок: {title}
+Текст: {summary}"""
+
+
+def process(news: list[dict], limit: int = 10) -> list[str]:
+    if not news:
+        return []
+    cfg = site_config()["llm"]
+    listing = "\n".join(f"{i}. [{n['source']['title']}] {n['title']} — {n.get('summary', '')[:300]}"
+                        for i, n in enumerate(news))
+    picked = llm.ask_json(TRIAGE.format(items=listing), model=cfg["bulk_model"])
+    picked = sorted([p for p in picked if p.get("importance", 0) >= 3], key=lambda p: -p["importance"])[:limit]
+    saved = []
+    for p in picked:
+        n = news[p["i"]]
+        body = llm.ask(WRITE.format(source=n["source"]["title"], url=n["url"], title=n["title"],
+                                    summary=n.get("summary", "")), model=cfg["bulk_model"], max_tokens=800)
+        slug = f"{dt.date.today().isoformat()}-{slugify(p['title_ru'])[:60]}"
+        saved.append(save_article("news", slug, p["title_ru"], body,
+                                  {"country": p["country"], "source_url": n["url"],
+                                   "source_title": n["source"]["title"], "importance": p["importance"]}))
+    return saved
+
+
+def dump_pending(news: list[dict], path) -> None:
+    path.write_text(json.dumps(news, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

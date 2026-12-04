@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <h1>{{ cfg['tagline_' ~ lang] }}</h1>
+  <p class="lead">{{ 'Официальная статистика регуляторов пяти стран в одном месте: каждая страховая компания, каждая цифра — со ссылкой на первоисточник.' if lang == 'ru' else 'Official regulator statistics for five countries in one place — every insurer, every figure linked to its primary source.' }}</p>
+</section>
+<section class="cards">
+{% for c in cards %}
+  <a class="card" href="/{{ lang }}/{{ c.code }}/">
+    <h3>{{ c.name }}</h3>
+    {% if c.period %}
+      <div class="big">{{ c.premiums|fmt }}</div>
+      <div class="muted">{{ 'премии' if lang == 'ru' else 'premiums' }}, {{ c.currency }} · {{ c.period }}</div>
+      {% if c.leader %}<div>{{ 'Лидер индекса' if lang == 'ru' else 'Index leader' }}: <b>{{ c.leader }}</b></div>{% endif %}
+    {% else %}<div class="muted">{{ 'данные готовятся' if lang == 'ru' else 'data coming soon' }}</div>{% endif %}
+  </a>
+{% endfor %}
+</section>
+{% if lang == 'ru' %}
+<section class="cols">
+  {% for kind, label in [('reviews', t.reviews), ('news', t.news), ('guides', t.guides)] %}
+  <div><h2><a href="/ru/{{ kind }}/">{{ label }}</a></h2>
+    <ul>{% for a in latest[kind] %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ a.meta.date }}</span></li>{% else %}<li class="muted">—</li>{% endfor %}</ul></div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

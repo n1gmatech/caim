@@ -1,0 +1,92 @@
+"""Общие пути, загрузка конфигов, работа с фактами."""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config"
+DATA = ROOT / "data"
+RAW = DATA / "raw"
+FACTS = DATA / "facts"
+COMPANIES = DATA / "companies"
+CONTENT = ROOT / "content"
+STATE = DATA / "state.json"
+
+
+def load_yaml(path: Path):
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def site_config() -> dict:
+    return load_yaml(CONFIG / "site.yaml")
+
+
+def sources() -> list[dict]:
+    return load_yaml(CONFIG / "sources.yaml")["sources"]
+
+
+def methodology() -> dict:
+    return load_yaml(CONFIG / "methodology.yaml")
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def now_iso() -> str:
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def slugify(text: str) -> str:
+    table = str.maketrans({
+        "а": "a", "б": "b", "в": "v", "г": "g", "ғ": "g", "д": "d", "е": "e", "ё": "e",
+        "ж": "zh", "з": "z", "и": "i", "ӣ": "i", "й": "y", "к": "k", "қ": "q", "л": "l",
+        "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+        "ӯ": "u", "ф": "f", "х": "kh", "ҳ": "h", "ц": "ts", "ч": "ch", "ҷ": "j", "ш": "sh",
+        "щ": "sch", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+        "ә": "a", "ө": "o", "ү": "u", "ң": "n", "і": "i",
+    })
+    s = text.lower().translate(table)
+    s = re.sub(r"[«»\"'“”]", "", s)
+    s = re.sub(r"\b(ooo|zao|oao|ao|ojsc|llc|jsc|gup|ao|so|sk|ск|со)\b", " ", s)
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s or "company"
+
+
+def load_state() -> dict:
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    return {"seen": {}, "spend_usd": {}, "news_seen": []}
+
+
+def save_state(state: dict) -> None:
+    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def all_facts() -> list[dict]:
+    """Все нормализованные факты, отсортированные по стране и периоду."""
+    out = []
+    for p in sorted(FACTS.glob("*/*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["_path"] = str(p.relative_to(ROOT))
+        out.append(d)
+    return out
+
+
+def period_key(period: str) -> tuple:
+    """'2026-Q3' -> (2026, 3); '2026' -> (2026, 4); '2026-H1' -> (2026, 2)."""
+    m = re.match(r"(\d{4})(?:-(Q|H)(\d))?", period)
+    if not m:
+        return (0, 0)
+    y = int(m.group(1))
+    if not m.group(2):
+        return (y, 4)
+    n = int(m.group(3))
+    return (y, n * 2 if m.group(2) == "H" else n)

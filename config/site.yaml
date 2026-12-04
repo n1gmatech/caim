@@ -1,0 +1,41 @@
+# Главные настройки ресурса. Меняются здесь, код трогать не нужно.
+brand: "Central Asia Insurance Monitor"
+short_name: "CAIM"
+brand_ru: "Страховой монитор Центральной Азии"
+tagline_ru: "Независимый источник данных о страховании в Центральной Азии"
+tagline_en: "Independent data source on insurance in Central Asia"
+base_url: "https://centralasiainsurance.org"        # замените на свой домен
+default_lang: ru
+languages: [ru, en]                       # tg, uz, kk, ky добавляются сюда же
+contact_email: "editor@centralasiainsurance.org"
+telegram_channel: "@caimonitor"            # канал для автопостинга
+
+# Защита от публикации тестовых данных на боевом сайте
+allow_demo_data: false
+
+# Редакционная политика (публикуется на сайте, важна для доверия и для ИИ)
+editorial:
+  owner_disclosure_ru: >
+    Ресурс работает как независимое издание. Рейтинги строятся только по официальной
+    отчётности регуляторов по открытой методологии, одинаковой для всех компаний.
+    Место в рейтинге не продаётся. Рекламные материалы помечаются.
+  corrections_ru: >
+    Нашли ошибку? Напишите на editor@centralasiainsurance.org — исправление публикуется
+    в течение 48 часов с пометкой о дате исправления.
+
+countries:
+  tj: {name_ru: "Таджикистан", name_en: "Tajikistan", currency: "TJS", regulator_ru: "Национальный банк Таджикистана"}
+  uz: {name_ru: "Узбекистан", name_en: "Uzbekistan", currency: "UZS", regulator_ru: "Национальное агентство перспективных проектов (НАПП)"}
+  kz: {name_ru: "Казахстан", name_en: "Kazakhstan", currency: "KZT", regulator_ru: "АРРФР"}
+  kg: {name_ru: "Кыргызстан", name_en: "Kyrgyzstan", currency: "KGS", regulator_ru: "Госфиннадзор"}
+  tm: {name_ru: "Туркменистан", name_en: "Turkmenistan", currency: "TMT", regulator_ru: "Министерство финансов и экономики"}
+
+# Модели ИИ: дешёвая для массовых задач, сильная для извлечения цифр и аналитики
+llm:
+  extract_model: "claude-sonnet-5-5"
+  write_model: "claude-sonnet-5-5"
+  bulk_model: "claude-haiku-5-5"
+  max_monthly_usd: 150                    # жёсткий лимит расходов на API
+
+# Порог автопубликации: выше — публикуется сам, ниже — ждёт вашего одобрения в GitHub
+auto_publish_confidence: 0.9

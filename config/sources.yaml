@@ -1,0 +1,122 @@
+# Реестр источников. Каждый источник: что это, где лежит, как часто обновляется,
+# чем разбирать. Уровень доверия: A — официальный регулятор, B — официальная
+# отчётность компании / ассоциация, C — СМИ (только как сигнал, не как цифры).
+#
+# fetch:   page  — HTML-страница, ищем на ней ссылки на новые отчёты по шаблону
+#          file  — прямая ссылка на файл
+#          rss   — лента новостей
+# parse:   llm_tables — универсальный ИИ-извлекатель (PDF/XLSX/HTML -> таблицы -> схема)
+
+sources:
+  # ---------- Таджикистан ----------
+  - id: tj_nbt_market
+    country: tj
+    trust: A
+    title: "НБТ — Страховой рынок (квартальные таблицы по компаниям)"
+    url: "https://www.nbt.tj/ru/sugurta/bozori-sugurtavi/"
+    fetch: page
+    link_pattern: "bozori.*sugurta"
+    frequency: quarterly
+    parse: llm_tables
+    metrics: [assets, liabilities, charter_capital, premiums, claims_paid, contracts]
+  - id: tj_nbt_news
+    country: tj
+    trust: A
+    title: "НБТ — пресс-релизы и итоги года по страховой системе"
+    url: "https://www.nbt.tj/ru/news/"
+    fetch: page
+    link_pattern: "/news/\\d+"
+    keywords: ["страхов", "суғурта"]
+    frequency: weekly
+    parse: news
+
+  # ---------- Узбекистан ----------
+  - id: uz_napp_opendata
+    country: uz
+    trust: A
+    title: "НАПП — квартальный отчёт о страховом рынке (по компаниям и регионам)"
+    url: "https://napp.uz/ru/opendata"
+    fetch: page
+    link_pattern: "opendata/.*Страх.*\\.pdf"
+    frequency: quarterly
+    parse: llm_tables
+    metrics: [premiums, claims_paid, liabilities, contracts, reinsurance_ceded]
+
+  # ---------- Казахстан ----------
+  - id: kz_ardfm_review
+    country: kz
+    trust: A
+    title: "АРРФР — Текущее состояние страхового сектора"
+    url: "https://www.gov.kz/memleket/entities/ardfm/documents"
+    fetch: page
+    link_pattern: "(страхового сектора|insurance)"
+    frequency: monthly
+    parse: llm_tables
+    metrics: [assets, liabilities, equity, premiums, claims_paid]
+  - id: kz_ardfm_priorities
+    country: kz
+    trust: A
+    title: "АРРФР — приоритеты надзорной политики (регуляторика, Solvency II)"
+    url: "https://www.gov.kz/memleket/entities/ardfm/documents"
+    fetch: page
+    link_pattern: "ПРИОРИТЕТЫ"
+    frequency: yearly
+    parse: news
+
+  # ---------- Кыргызстан ----------
+  - id: kg_fsa
+    country: kg
+    trust: A
+    title: "Госфиннадзор — статистика и отчёты небанковского рынка"
+    url: "https://fsa.gov.kg/"
+    fetch: page
+    link_pattern: "wp-content/uploads/.*\\.(pdf|xlsx?)"
+    frequency: quarterly
+    parse: llm_tables
+    metrics: [premiums, claims_paid, assets, charter_capital]
+  - id: kg_stat
+    country: kg
+    trust: A
+    title: "Нацстатком КР — доходы и договоры страховых организаций"
+    url: "https://www.stat.gov.kg/ru/"
+    fetch: page
+    link_pattern: "страхов"
+    frequency: quarterly
+    parse: llm_tables
+    metrics: [revenue, contracts, sum_insured, claims_count]
+
+  # ---------- Туркменистан ----------
+  - id: tm_gosstrakh
+    country: tm
+    trust: B
+    title: "Туркменгосстрах (единственный страховщик, госкомпания) + рейтинг Fitch"
+    url: "https://www.tds.gov.tm/"
+    fetch: page
+    frequency: yearly
+    parse: news
+    note: "Рынок монопольный, официальной статистики почти нет — только профиль компании."
+
+  # ---------- Россия (только раздел для мигрантов) ----------
+  - id: ru_cbr_ratios
+    country: ru
+    trust: A
+    title: "Банк России — регуляторные показатели страховщиков"
+    url: "https://cbr.ru/insurance/standard_ratio_funds/standard_ratio_funds_data"
+    fetch: page
+    frequency: monthly
+    parse: llm_tables
+    metrics: [assets, solvency_ratio]
+
+  # ---------- Законодательство (сигналы для раздела «Законы») ----------
+  - {id: law_uz, country: uz, trust: A, title: "Lex.uz — законодательство Узбекистана", url: "https://lex.uz/", fetch: page, keywords: ["страхов", "sug'urta"], frequency: weekly, parse: news}
+  - {id: law_kz, country: kz, trust: A, title: "Adilet — законодательство Казахстана", url: "https://adilet.zan.kz/rus", fetch: page, keywords: ["страхов"], frequency: weekly, parse: news}
+  - {id: law_kg, country: kg, trust: A, title: "ЦБД Минюста КР", url: "https://cbd.minjust.gov.kg/", fetch: page, keywords: ["страхов"], frequency: weekly, parse: news}
+
+  # ---------- СМИ (только сигналы о событиях, цифры берём из первоисточника) ----------
+  - {id: media_economist_kg, country: kg, trust: C, title: "Economist.kg", url: "https://economist.kg/rss/", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_24kg, country: kg, trust: C, title: "24.kg", url: "https://24.kg/rss/", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_asiaplus, country: tj, trust: C, title: "Азия-Плюс", url: "https://asiaplustj.info/ru/rss", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_avesta, country: tj, trust: C, title: "Avesta.tj", url: "https://avesta.tj/feed/", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_uzdaily, country: uz, trust: C, title: "UzDaily", url: "https://www.uzdaily.uz/ru/rss", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_kursiv, country: kz, trust: C, title: "Kursiv", url: "https://kz.kursiv.media/feed/", fetch: rss, keywords: ["страхов"], frequency: daily, parse: news}
+  - {id: media_xprimm, country: all, trust: C, title: "XPRIMM — страховые новости СНГ/ЦА", url: "https://www.xprimm.com/", fetch: page, keywords: ["Kazakhstan", "Uzbekistan", "Kyrgyzstan", "Tajikistan", "Turkmenistan"], frequency: daily, parse: news}

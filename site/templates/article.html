@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> › <a href="/ru/{{ kind }}/">{{ label }}</a></nav>
+<article>
+<h1>{{ a.meta.title }}</h1>
+<p class="muted">{{ a.meta.date }}{% if a.meta.updated %} · {{ t.updated }} {{ a.meta.updated }}{% endif %}{% if a.meta.verified %} · ✓ все цифры сверены с данными регулятора{% endif %}</p>
+{{ a.html|safe }}
+{% if a.meta.source_url %}<p class="src">{{ t.source }}: <a href="{{ a.meta.source_url|url }}" rel="nofollow">{{ a.meta.source_title }}</a></p>{% endif %}
+</article>
+{% endblock %}

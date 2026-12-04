@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ url }}">
+{% for l, u in alt.items() %}<link rel="alternate" hreflang="{{ l }}" href="{{ cfg.base_url }}{{ u }}">
+{% endfor %}<link rel="alternate" type="application/rss+xml" href="/rss.xml">
+<meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ url }}"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/static/style.css">
+<script type="application/ld+json">{{ ld|tojson_ld|safe }}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ '/' if lang == 'ru' else '/en/' }}">{{ cfg.brand }}</a>
+  <nav>
+    {% for code, c in countries.items() %}<a href="/{{ lang }}/{{ code }}/">{{ c['name_' ~ lang] }}</a>{% endfor %}
+    <a href="/ru/reviews/">{{ t.reviews }}</a><a href="/ru/news/">{{ t.news }}</a>
+    <a href="/ru/data/">{{ t.data }}</a><a href="/ru/methodology/">{{ t.methodology }}</a>
+  </nav>
+  <a class="lang" href="{{ alt.get('en' if lang == 'ru' else 'ru', '/') }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>
+</header>
+<main>{% block main %}{% endblock %}</main>
+<section class="ask" id="ask">
+  <h2>{{ t.ask }}</h2>
+  <form id="ask-form"><input id="ask-q" name="q" maxlength="400" required
+    placeholder="{{ 'Например: какая страховая в Узбекистане больше всего платит?' if lang == 'ru' else 'e.g. Which insurer in Kazakhstan pays the most claims?' }}">
+    <button>→</button></form>
+  <div id="ask-a" aria-live="polite"></div>
+</section>
+<footer>
+  <p>{{ cfg.editorial.owner_disclosure_ru if lang == 'ru' else 'Independent data publication. Rankings are based solely on official regulator data. Placement is not for sale.' }}</p>
+  <p><a href="/ru/about/">{{ t.about }}</a> · <a href="/ru/methodology/">{{ t.methodology }}</a> · <a href="/ru/data/">{{ t.data }}</a> · <a href="/llms.txt">llms.txt</a> · <a href="/rss.xml">RSS</a> · {{ cfg.contact_email }}</p>
+</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

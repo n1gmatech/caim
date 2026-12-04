@@ -1,0 +1,108 @@
+"""Автоматический контроль качества данных — замена живого редактора-аналитика.
+
+Проверки:
+  - совпадение двух независимых извлечений (agreement)
+  - сумма по компаниям ≈ итог по рынку
+  - отрицательные и невозможные значения
+  - уровень выплат в разумных пределах
+  - резкие скачки относительно прошлого периода той же компании
+Итог: score 0..1. Ниже порога из config — публикация ждёт ручного одобрения.
+"""
+from __future__ import annotations
+
+import json
+
+from .common import FACTS, period_key
+
+
+def _num(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def agreement(a: dict, b: dict) -> dict:
+    """Доля чисел, совпавших в двух проходах (по компании и показателю)."""
+    def flat(d):
+        out = {}
+        for k, v in (d.get("market") or {}).items():
+            out[("__market__", k)] = v
+        for c in d.get("companies", []):
+            key = c["name"].lower().replace("«", "").replace("»", "").replace('"', "").strip()
+            for k, v in (c.get("metrics") or {}).items():
+                out[(key, k)] = v
+        return out
+    fa, fb = flat(a), flat(b)
+    keys = set(fa) | set(fb)
+    if not keys:
+        return {"ratio": 0.0, "mismatches": ["пустое извлечение"]}
+    ok, bad = 0, []
+    for k in keys:
+        x, y = _num(fa.get(k)), _num(fb.get(k))
+        if x is None and y is None:
+            ok += 1
+        elif x is not None and y is not None and abs(x - y) <= max(abs(x), abs(y)) * 0.001:
+            ok += 1
+        else:
+            bad.append(f"{k[0]} / {k[1]}: {fa.get(k)} vs {fb.get(k)}")
+    if a.get("period") != b.get("period"):
+        bad.append(f"период: {a.get('period')} vs {b.get('period')}")
+    return {"ratio": round(ok / len(keys), 3) * (0.5 if a.get("period") != b.get("period") else 1),
+            "mismatches": bad}
+
+
+def previous(country: str, period: str) -> dict | None:
+    folder = FACTS / country
+    if not folder.exists():
+        return None
+    older = [p for p in folder.glob("*.json") if period_key(p.stem) < period_key(period)]
+    if not older:
+        return None
+    return json.loads(max(older, key=lambda p: period_key(p.stem)).read_text(encoding="utf-8"))
+
+
+def check_facts(f: dict) -> dict:
+    issues, penalty = [], 0.0
+    comps = f.get("companies", [])
+    if not f.get("period"):
+        issues.append("не определён период")
+        penalty += 0.5
+    # 1. Невозможные значения
+    for c in comps:
+        for k, v in (c.get("metrics") or {}).items():
+            v = _num(v)
+            if v is not None and v < 0 and k not in ("equity",):
+                issues.append(f"{c['name']}: отрицательное {k}={v}")
+                penalty += 0.1
+        m = c.get("metrics") or {}
+        p, cl = _num(m.get("premiums")), _num(m.get("claims_paid"))
+        if p and cl is not None and cl / p > 3:
+            issues.append(f"{c['name']}: выплаты в {cl / p:.1f} раза больше премий — проверить")
+            penalty += 0.05
+    # 2. Сумма по компаниям против итога
+    for k, total in (f.get("market") or {}).items():
+        total = _num(total)
+        vals = [_num((c.get("metrics") or {}).get(k)) for c in comps]
+        vals = [v for v in vals if v is not None]
+        if total and len(vals) >= 3:
+            s = sum(vals)
+            diff = abs(s - total) / total
+            if diff > 0.02:
+                issues.append(f"сумма по компаниям ({s:,.1f}) отличается от итога ({total:,.1f}) "
+                              f"по '{k}' на {diff:.1%}")
+                penalty += min(0.3, diff)
+    # 3. Скачки против прошлого периода
+    prev = previous(f.get("country", ""), f.get("period") or "0000")
+    if prev and prev.get("unit") == f.get("unit"):
+        prev_by_id = {c.get("id"): c for c in prev.get("companies", [])}
+        for c in comps:
+            pc = prev_by_id.get(c.get("id"))
+            if not pc:
+                continue
+            for k in ("assets", "charter_capital"):
+                a, b = _num((pc.get("metrics") or {}).get(k)), _num((c.get("metrics") or {}).get(k))
+                if a and b and (b / a > 4 or b / a < 0.25):
+                    issues.append(f"{c['name']}: {k} изменился в {b / a:.1f} раза — проверить")
+                    penalty += 0.05
+    if not comps:
+        issues.append("нет данных по компаниям")
+        penalty += 0.4
+    return {"score": round(max(0.0, 1.0 - penalty), 3), "issues": issues}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ label }}</h1>
+<ul class="list">{% for a in items %}<li><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ a.meta.date }}</span></li>{% else %}<li class="muted">Скоро здесь появятся материалы.</li>{% endfor %}</ul>
+{% endblock %}

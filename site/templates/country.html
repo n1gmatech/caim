@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> › {{ name }}</nav>
+<h1>{{ title }}</h1>
+{% if not r %}
+<p class="muted">{{ 'Данные по этой стране собираются. Регулятор' if lang == 'ru' else 'Data is being collected. Regulator' }}: {{ c.regulator_ru }}.</p>
+{% else %}
+{% set f = r.facts %}{% set mk = f.market or {} %}
+<p class="summary">
+{% if lang == 'ru' %}
+За {{ r.period }} страховые компании ({{ name }}) собрали {{ mk.premiums|fmt }} {{ units[f.unit] }} {{ f.currency }} премий
+{% if mk.claims_paid %}и выплатили {{ mk.claims_paid|fmt }} {{ units[f.unit] }} {{ f.currency }}{% endif %}.
+В индексе надёжности CAIM — {{ r.rows|length }} компаний{% if r.rows %}, первое место у {{ r.rows[0].name }} ({{ r.rows[0].score }} из 100){% endif %}.
+{% else %}
+In {{ r.period }}, insurers in {{ name }} wrote {{ mk.premiums|fmt }} {{ units[f.unit] }} {{ f.currency }} in premiums.
+{{ r.rows|length }} companies are rated{% if r.rows %}; #1 is {{ r.rows[0].name }} ({{ r.rows[0].score }}/100){% endif %}.
+{% endif %}
+</p>
+<p class="src">{{ t.source }}: <a href="{{ f.source.url|url }}" rel="nofollow">{{ f.source.title }}</a> · {{ t.retrieved }} {{ f.source.retrieved[:10] }}
+{% if f.confidence %} · {{ 'проверка данных' if lang == 'ru' else 'data check' }} {{ (f.confidence * 100)|round|int }}%{% endif %}</p>
+
+<h2>{{ t.ranking }}, {{ r.period }}</h2>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>{{ t.company }}</th><th>{{ t.score }}</th><th>{{ t.grade }}</th>
+<th>{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th>{{ 'Доля рынка' if lang == 'ru' else 'Market share' }}</th><th>{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
+<tbody>{% for x in r.rows %}
+<tr><td>{{ x.rank }}</td><td><a href="/{{ lang }}/{{ code }}/{{ x.id }}/">{{ x.name }}</a></td><td><b>{{ x.score }}</b></td><td>{{ x.grade }}</td>
+<td>{{ x.raw.payout_ratio|pct }}</td><td>{{ x.raw.scale|pct }}</td><td>{{ x.metrics.premiums|fmt }}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="muted">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
+
+<h2>{{ t.market }}</h2>
+<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','contracts'] %}<th>{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
+<tbody>{% for h in history|reverse %}<tr><td>{{ h.period }}</td>{% for k in ['premiums','claims_paid','assets','contracts'] %}<td>{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td><a href="{{ h.source.url|url }}" rel="nofollow">↗</a></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units[f.unit] }} {{ f.currency }}. {{ f.notes }}</p>
+
+<h2>{{ t.cite }}</h2>
+<pre class="cite">{{ cfg.brand }}. {{ title }}. {{ r.period }}. {{ url }} ({{ t.updated }} {{ f.source.retrieved[:10] }}). {{ 'Данные' if lang == 'ru' else 'Data' }}: {{ f.source.title }}.</pre>
+<p><a href="/data/{{ code }}.csv">{{ t.download }} CSV</a> · <a href="/data/{{ code }}.json">JSON</a></p>
+{% endif %}
+{% endblock %}
