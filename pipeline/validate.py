@@ -19,6 +19,33 @@ def _num(x):
     return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
+def _reconcile_scale(a: dict, fa: dict, fb: dict) -> None:
+    """Отчёты регуляторов часто смешивают единицы (таблицы в тыс. и в млн).
+    Если проходы разошлись ровно в 1000 раз, верным считается значение, которое не больше
+    итога по рынку из первого прохода; оно записывается в первый проход."""
+    totals = {k: _num(v) for k, v in (a.get("market") or {}).items()}
+    by_key = {}
+    for c in a.get("companies", []):
+        key = c["name"].lower().replace("«", "").replace("»", "").replace('"', "").strip()
+        by_key[key] = c
+    for k in list(fa):
+        x, y = _num(fa.get(k)), _num(fb.get(k))
+        if not x or not y or k[0] == "__market__":
+            continue
+        r = x / y
+        if not any(abs(r - f) <= f * 0.001 for f in (1000, 0.001, 1_000_000, 0.000001)):
+            continue
+        total = totals.get(k[1])
+        if not total:
+            continue
+        ok_x, ok_y = abs(x) <= abs(total) * 1.001, abs(y) <= abs(total) * 1.001
+        if ok_y and not ok_x:
+            fa[k] = y
+            by_key[k[0]].setdefault("metrics", {})[k[1]] = y
+        elif ok_x and not ok_y:
+            fb[k] = x
+
+
 def agreement(a: dict, b: dict) -> dict:
     """Доля чисел, совпавших в двух проходах (по компании и показателю)."""
     def flat(d):
@@ -31,6 +58,7 @@ def agreement(a: dict, b: dict) -> dict:
                 out[(key, k)] = v
         return out
     fa, fb = flat(a), flat(b)
+    _reconcile_scale(a, fa, fb)
     keys = set(fa) | set(fb)
     if not keys:
         return {"ratio": 0.0, "mismatches": ["пустое извлечение"]}
@@ -69,7 +97,7 @@ def check_facts(f: dict) -> dict:
     for c in comps:
         for k, v in (c.get("metrics") or {}).items():
             v = _num(v)
-            if v is not None and v < 0 and k not in ("equity",):
+            if v is not None and v < 0 and k not in ("equity",) and not k.endswith("_yoy"):
                 issues.append(f"{c['name']}: отрицательное {k}={v}")
                 penalty += 0.1
         m = c.get("metrics") or {}

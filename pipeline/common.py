@@ -70,6 +70,9 @@ def save_state(state: dict) -> None:
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+MIN_CONFIDENCE = 0.5  # ниже — цифры не показываются на сайте и не участвуют в расчётах
+
+
 def all_facts() -> list[dict]:
     """Все нормализованные факты, отсортированные по стране и периоду."""
     out = []
@@ -77,6 +80,8 @@ def all_facts() -> list[dict]:
         d = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(d.get("period"), str) or period_key(d["period"]) == (0, 0):
             continue  # повреждённый или неполный файл фактов не должен ломать сайт
+        if (d.get("confidence") or 0) < MIN_CONFIDENCE:
+            continue  # проходы не сошлись или проверки не пройдены: файл ждёт проверки и не публикуется
         d["_path"] = str(p.relative_to(ROOT))
         out.append(d)
     return out
