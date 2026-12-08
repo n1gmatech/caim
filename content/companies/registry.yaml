@@ -1,0 +1,935 @@
+as_of: "2026-12-08"
+companies:
+  # ---------------- Kazakhstan (ARDFM / АРРФР) ----------------
+  - id: kz-halyk-life
+    name: "АО \"Дочерняя компания Народного Банка Казахстана по страхованию жизни \"Халык-Life\""
+    short_name: "Halyk Life"
+    country: kz
+    type: life
+    website: "https://www.halyklife.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-sk-halyk
+    name: "АО \"Дочерняя организация Народного Банка Казахстана \"Страховая компания \"Халык\""
+    short_name: "СК Халык"
+    country: kz
+    type: nonlife
+    website: "https://skhalyk.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-interteach
+    name: "АО \"КК ЗиМС \"ИНТЕРТИЧ\""
+    short_name: "Interteach"
+    country: kz
+    type: nonlife
+    website: "https://www.interteach.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-euroins-life
+    name: "АО \"Компания по Страхованию Жизни \"Европейская Страховая Компания\""
+    short_name: "Европейская Страховая Компания"
+    country: kz
+    type: life
+    website: "https://www.euroins.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-bcc-life
+    name: "АО \"Компания по страхованию жизни \"BCC Life\""
+    short_name: "BCC Life"
+    country: kz
+    type: life
+    website: "https://bcclife.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-centras-life
+    name: "АО \"Компания по страхованию жизни \"Centras Life\""
+    short_name: "Centras Life"
+    country: kz
+    type: life
+    website: "https://www.kommesk.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-freedom-life
+    name: "АО \"Компания по страхованию жизни \"Freedom Life\""
+    short_name: "Freedom Life"
+    country: kz
+    type: life
+    website: "https://ffin.life"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-nomad-life
+    name: "АО \"Компания по страхованию жизни \"Nomad Life\""
+    short_name: "Nomad Life"
+    country: kz
+    type: life
+    website: "https://www.nomadlife.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-standard-life
+    name: "АО \"Компания по страхованию жизни \"Standard Life\""
+    short_name: "Standard Life"
+    country: kz
+    type: life
+    website: "https://standardlife.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-gak
+    name: "АО \"Компания по страхованию жизни \"Государственная аннуитетная компания\""
+    short_name: "ГАК"
+    country: kz
+    type: life
+    website: null
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-eurasia-life
+    name: "АО \"Компания по страхованию жизни \"Евразия\""
+    short_name: "КСЖ Евразия"
+    country: kz
+    type: life
+    website: null
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-km-life
+    name: "АО \"Компания по страхованию жизни \"КМ Life\""
+    short_name: "KM Life"
+    country: kz
+    type: life
+    website: "https://www.kmlife.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-nsk
+    name: "АО \"Нефтяная страховая компания\""
+    short_name: "НСК"
+    country: kz
+    type: nonlife
+    website: "https://www.nsk.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-victoria
+    name: "АО \"СК \"Виктория\""
+    short_name: "Виктория"
+    country: kz
+    type: nonlife
+    website: "https://www.vic.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-centras-insurance
+    name: "АО \"Страховая Компания \"Сентрас Иншуранс\""
+    short_name: "Centras Insurance"
+    country: kz
+    type: nonlife
+    website: "https://cic.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-alatau-city-garant
+    name: "АО \"Страховая компания \"Alatau City Garant\""
+    short_name: "Alatau City Garant"
+    country: kz
+    type: nonlife
+    website: "https://acgarant.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-amanat
+    name: "АО \"Страховая компания \"Amanat\""
+    short_name: "Amanat"
+    country: kz
+    type: nonlife
+    website: "http://amanat24.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-basel
+    name: "АО \"Страховая компания \"Basel\""
+    short_name: "Basel"
+    country: kz
+    type: nonlife
+    website: "https://basel.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-freedom-finance-insurance
+    name: "АО \"Страховая компания \"Freedom Finance Insurance\""
+    short_name: "Freedom Finance Insurance"
+    country: kz
+    type: nonlife
+    website: "https://www.ffins.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-sinoasia-br
+    name: "АО \"Страховая компания \"Sinoasia B&R (Синоазия БиЭндАр)\""
+    short_name: "Sinoasia B&R"
+    country: kz
+    type: nonlife
+    website: "https://www.sinoasia.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-tauran-insurance
+    name: "АО \"Страховая компания \"Tauran Insurance\""
+    short_name: "Tauran Insurance"
+    country: kz
+    type: nonlife
+    website: "https://www.ictransoil.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-asko
+    name: "АО \"Страховая компания \"АСКО\""
+    short_name: "АСКО"
+    country: kz
+    type: nonlife
+    website: "https://asko.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-eurasia
+    name: "АО \"Страховая компания \"Евразия\""
+    short_name: "Евразия"
+    country: kz
+    type: nonlife
+    website: "https://theeurasia.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-kazakhmys
+    name: "АО \"Страховая компания \"Казахмыс\""
+    short_name: "Казахмыс"
+    country: kz
+    type: nonlife
+    website: "https://www.kmic.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  - id: kz-nomad-insurance
+    name: "АО \"Страховая компания \"НОМАД Иншуранс\""
+    short_name: "Nomad Insurance"
+    country: kz
+    type: nonlife
+    website: "https://www.nomad.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  # Kazakhstan insurance brokers
+  - id: kz-moi-broker
+    name: "ТОО \"MOI\" (МОЙ) страховой брокер\""
+    short_name: "MOI Broker"
+    country: kz
+    type: broker
+    website: "https://www.moibroker.com"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-marsh
+    name: "ТОО \"Марш (страховые брокеры)\""
+    short_name: "Marsh Kazakhstan"
+    country: kz
+    type: broker
+    website: "https://www.marsh.com/kz/ru/about/about-marsh/governance.html"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-uib-kazakhstan
+    name: "ТОО \"Страховая брокерская компания \"UIB Kazakhstan\""
+    short_name: "UIB Kazakhstan"
+    country: kz
+    type: broker
+    website: "https://www.uib-broker.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-kompetenz
+    name: "ТОО \"Страховой брокер \"Kompetenz\""
+    short_name: "Kompetenz"
+    country: kz
+    type: broker
+    website: "https://kompetenz.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-one-broker
+    name: "ТОО \"Страховой брокер \"One\""
+    short_name: "One Broker"
+    country: kz
+    type: broker
+    website: "https://onebroker.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-sp-malakut
+    name: "ТОО \"Страховой брокер \"SP Malakut\""
+    short_name: "SP Malakut"
+    country: kz
+    type: broker
+    website: "https://sp-malakut.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-axiom
+    name: "ТОО \"Страховой брокер \"Аксиом\""
+    short_name: "Axiom"
+    country: kz
+    type: broker
+    website: "https://www.axiom-team.com"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-aon-kazakhstan
+    name: "ТОО \"Страховой брокер \"Аоn Kazakhstan (Аон Казахстан)\""
+    short_name: "Aon Kazakhstan"
+    country: kz
+    type: broker
+    website: "https://www.aon.com/kazakhstan/"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-verny
+    name: "ТОО \"Страховой брокер \"Верный\""
+    short_name: "Верный"
+    country: kz
+    type: broker
+    website: "http://www.vernybroker.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-wtw-kazakhstan
+    name: "ТОО \"Страховой брокер Уиллис Тауэрс Уатсон (Казахстан)\""
+    short_name: "WTW Kazakhstan"
+    country: kz
+    type: broker
+    website: "https://www.wtwco.com/ru-kz/notices/general-information"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-toyota-insurance-management
+    name: "ТОО \"Тойота Иншуранс Менеджмент (страховые брокеры)\""
+    short_name: "Toyota Insurance Management"
+    country: kz
+    type: broker
+    website: "https://kz.toyota-im.com/ru/home.cfm"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-senim
+    name: "ТОО «Страховой брокер «Senim»"
+    short_name: "Senim"
+    country: kz
+    type: broker
+    website: "https://senimbroker.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-tumar
+    name: "ТОО «Страховой брокер «Tumar»"
+    short_name: "Tumar"
+    country: kz
+    type: broker
+    website: "https://tumar.finance"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  - id: kz-dionis
+    name: "ТОО «Страховой брокер Дионис»"
+    short_name: "Дионис"
+    country: kz
+    type: broker
+    website: "https://dionis-insurance.kz"
+    status: active
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+
+  # ---------------- Uzbekistan (NAPP) ----------------
+  - id: uz-apex-life-insurance
+    name: "APEX LIFE INSURANCE AJ"
+    short_name: "Apex Life"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-alfa-life-insurance
+    name: "ALFA LIFE INSURANCE AJ"
+    short_name: "Alfa Life"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-tbc-sugurta
+    name: "TBC SUG'URTA AJ"
+    short_name: "TBC Sug'urta"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-kafolat-hayot-insurance
+    name: "KAFOLAT HAYOT INSURANCE AJ"
+    short_name: "Kafolat Hayot"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ozbekinvest-hayot
+    name: "O'ZBEKINVEST HAYOT SUG'URTA KOMPANIYASI AJ"
+    short_name: "O'zbekinvest Hayot"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-agros-hayot
+    name: "AGROS HAYOT AJ"
+    short_name: "Agros Hayot"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-prestige-insurance
+    name: "PRESTIGE INSURANCE AJ"
+    short_name: "Prestige Insurance"
+    country: uz
+    type: life
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-apex-insurance
+    name: "APEX INSURANCE AJ"
+    short_name: "Apex Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-my-insurance
+    name: "MY-INSURANCE AJ"
+    short_name: "My Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ozbekinvest
+    name: "O'ZBEKINVEST EISK AJ"
+    short_name: "O'zbekinvest"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-kapital-sugurta
+    name: "KAPITAL SUG'URTA AJ"
+    short_name: "Kapital Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-gross-sugurta
+    name: "GROSS SUG'URTA KOMPANIYASI AJ"
+    short_name: "Gross Insurance"
+    country: uz
+    type: nonlife
+    website: "https://gross.uz"
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-euroasia-insurance
+    name: "EUROASIA INSURANCE AJ QK"
+    short_name: "Euroasia Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-kafolat-sugurta
+    name: "KAFOLAT SUG'URTA KOMPANIYASI AJ"
+    short_name: "Kafolat"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-trust-insurance
+    name: "TRUST-INSURANCE AJ"
+    short_name: "Trust Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-kafil-sugurta
+    name: "KAFIL SUG'URTA AJ"
+    short_name: "Kafil Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-alfa-invest
+    name: "ALFA INVEST SUG'URTA KOMPANIYASI AJ"
+    short_name: "Alfa Invest"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-impex-insurance
+    name: "IMPEX-INSURANCE AJ"
+    short_name: "Impex Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-inson
+    name: "INSON AJ"
+    short_name: "Inson"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-neo-insurance
+    name: "NEO INSURANCE CORP AJ"
+    short_name: "Neo Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-asia-insurance
+    name: "ASIA INSURANCE SUG'URTA KOMPANIYASI AJ"
+    short_name: "Asia Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ozagrosugurta
+    name: "O'ZAGROSUG'URTA AJ"
+    short_name: "O'zagrosug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-sqb-insurance
+    name: "SQB INSURANCE SUG'URTA KOMPANIYASI AJ"
+    short_name: "SQB Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-alskom
+    name: "ALSKOM AJ"
+    short_name: "Alskom"
+    country: uz
+    type: nonlife
+    website: "https://alskom.uz"
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-temiryol-sugurta
+    name: "TEMIRYO'L SUG'URTA AJ"
+    short_name: "Temiryo'l Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-infinity-insurance
+    name: "INFINITY INSURANCE AJ"
+    short_name: "Infinity Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-imkon-sugurta
+    name: "IMKON SUG'URTA AJ"
+    short_name: "Imkon Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-mosaic-insurance
+    name: "MOSAIC INSURANCE COMPANY AJ QK"
+    short_name: "Mosaic Insurance"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ingo-uzbekistan
+    name: "INGO-UZBEKISTON AJ"
+    short_name: "INGO Uzbekistan"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-aria-sugurta
+    name: "ARIA SUG'URTA TASHKILOTI AJ"
+    short_name: "Aria Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-xalq-sugurta
+    name: "XALQ SUG'URTA AJ"
+    short_name: "Xalq Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ishonch-sugurta
+    name: "ISHONCH SUG'URTA KOMPANIYASI AJ"
+    short_name: "Ishonch"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-hamkor-sugurta
+    name: "HAMKOR SUG'URTA AJ"
+    short_name: "Hamkor Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-semurg-sugurta
+    name: "SEMURG SUG'URTA AJ QK"
+    short_name: "Semurg Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-global-insurance-group
+    name: "GLOBAL INSURANCE GROUP AJ"
+    short_name: "Global Insurance Group"
+    country: uz
+    type: nonlife
+    website: null
+    status: revoked
+    source_url: "https://www.spot.uz/ru/2026/05/11/global-insurance-revoke/"
+  - id: uz-omad-sugurta
+    name: "OMAD SUG'URTA AJ"
+    short_name: "Omad Sug'urta"
+    country: uz
+    type: nonlife
+    website: null
+    status: revoked
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  - id: uz-ozbekiston-qayta-sugurta
+    name: "O'ZBEKISTON QAYTA SUG'URTA KOMPANIYASI MQST AJ"
+    short_name: "Uzbekistan Re"
+    country: uz
+    type: reinsurer
+    website: null
+    status: active
+    source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+
+  # ---------------- Kyrgyzstan (Госфиннадзор, fsa.gov.kg) ----------------
+  - id: kg-alfa-strakhovanie
+    name: "Закрытое акционерное общество «Альфа-Страхование»"
+    short_name: "Альфа-Страхование"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-amanat
+    name: "Закрытое акционерное общество «Страховая компания «Аманат»"
+    short_name: "Аманат"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-bakai-strakhovanie
+    name: "Закрытое акционерное общество «Бакай Страхование»"
+    short_name: "Бакай Страхование"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-nsk
+    name: "Закрытое акционерное общество «НСК»"
+    short_name: "НСК"
+    country: kg
+    type: nonlife
+    website: null
+    status: suspended
+    source_url: "https://economist.kg/biznes/2026/11/27/gosfinnadzor-priostanovil-deistvie-litsenzii-odnogo-iz-krupnykh-strakhovshchikov-kr/"
+  - id: kg-zdorovye
+    name: "Закрытое акционерное общество «Страховая компания «Здоровье»"
+    short_name: "Здоровье"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-sakbol
+    name: "Закрытое акционерное общество «САКБОЛ»"
+    short_name: "Сакбол"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-amanatpolis
+    name: "Закрытое акционерное общество Страховая компания «Аманатполис»"
+    short_name: "Аманатполис"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-a-plus
+    name: "Закрытое акционерное общество «Страховая компания «А Плюс»"
+    short_name: "А Плюс"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-ayu-garant
+    name: "Закрытое акционерное общество Страховая компания «АЮ Гарант»"
+    short_name: "АЮ Гарант"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-aksai
+    name: "Закрытое акционерное общество «Страховая компания Аксай»"
+    short_name: "Аксай"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-dordoi-strakhovanie
+    name: "Закрытое акционерное общество «Дордой страхование»"
+    short_name: "Дордой страхование"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-jubilee-kyrgyzstan
+    name: "Закрытое акционерное общество «Jubilee Kyrgyzstan Insurance Compsny»"
+    short_name: "Jubilee Kyrgyzstan"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-gosstrakh
+    name: "Открытое акционерное общество «Государственная страховая Организация»"
+    short_name: "Государственная страховая организация"
+    country: kg
+    type: state
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-ali-garant
+    name: "Закрытое Акционерное Общество Страховая Компания «Али Гарант»"
+    short_name: "Али Гарант"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-kyrgyzstan
+    name: "Закрытое акционерное общество «Страховая компания «Кыргызстан»"
+    short_name: "СК Кыргызстан"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-atn-polis
+    name: "Закрытое акционерное общество Страховая компания «АТН Полис»"
+    short_name: "АТН Полис"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-alma-insurance
+    name: "Закрытое акционерное общество «Страховая компания «Алма-Иншуренс»"
+    short_name: "Алма-Иншуренс"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-arsenal-kyrgyzstan
+    name: "Закрытое акционерное общество «Страховая компания «Арсеналъ-Кыргызстан»"
+    short_name: "Арсеналъ-Кыргызстан"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+  - id: kg-kvantum-insurance
+    name: "Закрытое акционерное общество «СК «Квантум Иншуренс»"
+    short_name: "Квантум Иншуренс"
+    country: kg
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+
+  # ---------------- Tajikistan (National Bank of Tajikistan) ----------------
+  - id: tj-tojiksugurta
+    name: "ГУП «Точиксугурта»"
+    short_name: "Tojiksughurta"
+    country: tj
+    type: state
+    website: "https://www.tojiksugurta.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-muin
+    name: "ООО «СО «Муин»"
+    short_name: "Muin"
+    country: tj
+    type: nonlife
+    website: "https://www.muin.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-mehnat
+    name: "ООО «СО «Меҳнат»"
+    short_name: "Mehnat"
+    country: tj
+    type: nonlife
+    website: "https://www.trud.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-eskhata-sugurta
+    name: "ООО «СО Эсхата Сугурта»"
+    short_name: "Eskhata Sugurta"
+    country: tj
+    type: nonlife
+    website: "https://www.eskhata-ins.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-spitamen-insurance
+    name: "ООО СПО «Спитамен Иншуренс»"
+    short_name: "Spitamen Insurance"
+    country: tj
+    type: nonlife
+    website: "https://spitameninsurance.com"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-itminon
+    name: "ООО «СО Итминон»"
+    short_name: "Itminon"
+    country: tj
+    type: nonlife
+    website: "https://www.itminon.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-bima
+    name: "ООО «СПО Бима»"
+    short_name: "Bima"
+    country: tj
+    type: nonlife
+    website: "https://www.bima.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-bima-life
+    name: "ООО «СО Бима Жизнь»"
+    short_name: "Bima Life"
+    country: tj
+    type: life
+    website: "https://www.bimalife.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-tajik-china-insurance
+    name: "ООО «Таджикско – Китайское Страхование»"
+    short_name: "Tajik-China Insurance"
+    country: tj
+    type: nonlife
+    website: "https://www.tci.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-sam
+    name: "ЗАО «СО «Сугуртаи аввалини милли»"
+    short_name: "SAM"
+    country: tj
+    type: nonlife
+    website: "https://www.sam.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-asri-21
+    name: "ООО «Страхование 21 века»"
+    short_name: "Asri 21"
+    country: tj
+    type: nonlife
+    website: "https://www.asri21.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-sipahr
+    name: "ООО «СО Сипахр»"
+    short_name: "Sipahr"
+    country: tj
+    type: nonlife
+    website: "http://tj.brcic.cn"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-takafful
+    name: "ООО «СО Такаффул»"
+    short_name: "Takafful"
+    country: tj
+    type: nonlife
+    website: "https://takafful.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-dc-insurance
+    name: "ООО «ДС Страхование»"
+    short_name: "DC Insurance"
+    country: tj
+    type: nonlife
+    website: "https://www.dcs.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-paymon-insurance
+    name: "ЗАО СО «Паймон Иншуренс»"
+    short_name: "Paymon Insurance"
+    country: tj
+    type: nonlife
+    website: "https://www.paymoninsurance.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-bokhtar-insurance
+    name: "ООО «СО Бохтар Иншуренс»"
+    short_name: "Bokhtar Insurance"
+    country: tj
+    type: nonlife
+    website: "https://www.bokhtarinsurance.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  - id: tj-broker-oriyo
+    name: "ООО «Страховой брокер Ориё»"
+    short_name: "Oriyo"
+    country: tj
+    type: broker
+    website: "https://brokeroriyo.tj"
+    status: active
+    source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+
+  # ---------------- Turkmenistan ----------------
+  - id: tm-state-insurance-organization
+    name: "Türkmenistanyň Döwlet ätiýaçlandyryş guramasy (State Insurance Organization of Turkmenistan)"
+    short_name: "Türkmengosstrakh"
+    country: tm
+    type: state
+    website: "https://insurance.gov.tm"
+    status: active
+    source_url: "https://insurance.gov.tm/index.php/langswitch/switchLanguage/en/about"
+  - id: tm-hazar-atiyaclandyrys
+    name: "Hazar Ätiýaçlandyryş"
+    short_name: "Hazar"
+    country: tm
+    type: nonlife
+    website: null
+    status: active
+    source_url: "https://www.xprimm.com/TURKMENISTAN-One-of-the-leading-insurance-companies-presented-its-stand-at-the-XXIII-International-Exhibition-%E2%80%9CWhite-City--Ashgabat%E2%80%9D-articol-48-21817.htm"
+
+sources:
+  kz: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+  kz_brokers: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+  uz: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
+  uz_registry: "https://license.gov.uz/registry?filter%5Bdocument_id%5D=5066&filter%5Bdocument_type%5D=LICENSE"
+  uz_global_insurance_revocation: "https://www.spot.uz/ru/2026/05/11/global-insurance-revoke/"
+  kg: "https://fsa.gov.kg/реестры/?category_id=90"
+  kg_nsk_suspension: "https://economist.kg/biznes/2026/11/27/gosfinnadzor-priostanovil-deistvie-litsenzii-odnogo-iz-krupnykh-strakhovshchikov-kr/"
+  tj: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+  tm: "https://insurance.gov.tm/index.php/langswitch/switchLanguage/en/about"

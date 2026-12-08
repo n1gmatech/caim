@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_ru %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / {{ t.companies }}</nav>
+<div class="page-head">
+  <div>
+    <h1>Страховые компании Центральной Азии</h1>
+    <p class="lead">Каталог по официальным реестрам регуляторов. У каждой компании своя карточка: лицензия, показатели из отчётности, новости</p>
+  </div>
+  <div class="dir-tally">
+    {% for c in counts %}<a href="#{{ c.code }}"><span class="num">{{ c.n if c.n else '—' }}</span><span>{{ c.name }}</span></a>{% endfor %}
+  </div>
+</div>
+
+<div class="filter" role="search">
+  <input id="dir-q" type="search" placeholder="Поиск компании" aria-label="Поиск компании">
+  <div class="seg" role="group" aria-label="Тип">
+    <button type="button" class="on" data-type="">Все</button>
+    <button type="button" data-type="nonlife">Общее</button>
+    <button type="button" data-type="life">Жизнь</button>
+    <button type="button" data-type="reinsurer">Перестрахование</button>
+    <button type="button" data-type="broker">Брокеры</button>
+  </div>
+</div>
+
+{% for code, c in countries.items() %}
+{% set list = rows|selectattr('country', 'equalto', code)|list %}
+<section class="dir-sec" id="{{ code }}">
+  <div class="sec-head"><h2>{{ c.name_ru }}</h2><span class="muted">{{ list|length }} · реестр: {{ c.regulator_ru }}</span></div>
+  {% if list %}
+  <div class="scroll">
+  <table class="dir">
+    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Индекс CAIM</th><th>Статус</th></tr></thead>
+    <tbody>
+    {% for r in list %}
+      <tr data-type="{{ r.type or '' }}" data-name="{{ (r.name ~ ' ' ~ (r.short_name or ''))|lower }}">
+        <td><a class="co" href="/ru/companies/{{ r.id }}/">{{ r.short_name or r.name }}</a>{% if r.featured %} <span class="tag-partner">Карточка компании</span>{% endif %}{% if r.short_name and r.short_name != r.name %}<div class="co-legal">{{ r.name }}</div>{% endif %}</td>
+        <td class="muted">{{ types.get(r.type, '—') if r.type else '—' }}</td>
+        <td class="n num">{{ r.ranked.score|fmt if r.ranked else '—' }}</td>
+        <td>{% if r.status == 'active' %}<span class="st st-ok">Действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Отозвана</span>{% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% elif code == 'tm' %}
+  <p class="empty">Рынок закрыт: страхование ведут государственные компании, открытой статистики по ним нет</p>
+  {% else %}
+  <p class="empty">Реестр загружается</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+<aside class="note-box">
+  <div>
+    <h3>Расширенная карточка компании</h3>
+    <p>Компания может дополнить свою карточку описанием, руководством, продуктами и контактами. Цифры из отчётности регулятора и индекс от этого не меняются</p>
+  </div>
+  <a class="btn btn-quiet" href="/ru/partners/#cards">Условия</a>
+</aside>
+{% endblock %}

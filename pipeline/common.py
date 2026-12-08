@@ -70,6 +70,31 @@ def save_state(state: dict) -> None:
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+BALANCE_METRICS = ("assets", "liabilities", "equity", "charter_capital")
+
+
+def normalize_units(d: dict) -> None:
+    """Регуляторы печатают балансовые таблицы в тысячах, а премии — в миллионах. Если итог
+    по рынку больше премий в 60+ раз и ровно в 1000 раз меньшее значение правдоподобно, показатель
+    приводится к единице премий — и у рынка, и у каждой компании."""
+    mk = d.get("market") or {}
+    prem = mk.get("premiums")
+    if not isinstance(prem, (int, float)) or prem <= 0:
+        return
+    for k in BALANCE_METRICS:
+        v = mk.get(k)
+        if not isinstance(v, (int, float)) or v <= 0:
+            continue
+        for f in (1000, 1_000_000):
+            if v / prem > 60 and 0.005 <= v / f / prem <= 60:
+                mk[k] = v / f
+                for c in d.get("companies", []):
+                    m = c.get("metrics") or {}
+                    if isinstance(m.get(k), (int, float)):
+                        m[k] = m[k] / f
+                break
+
+
 MIN_CONFIDENCE = 0.5  # ниже — цифры не показываются на сайте и не участвуют в расчётах
 
 
@@ -82,6 +107,7 @@ def all_facts() -> list[dict]:
             continue  # повреждённый или неполный файл фактов не должен ломать сайт
         if (d.get("confidence") or 0) < MIN_CONFIDENCE:
             continue  # проходы не сошлись или проверки не пройдены: файл ждёт проверки и не публикуется
+        normalize_units(d)
         d["_path"] = str(p.relative_to(ROOT))
         out.append(d)
     return out

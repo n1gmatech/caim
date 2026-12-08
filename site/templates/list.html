@@ -3,16 +3,18 @@
 {% block main %}
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / {{ label }}</nav>
 <h1>{{ label }}</h1>
+{% if kind == 'posts' %}<p class="lead">Новости, исследования и мнения, которые подготовили сами компании рынка. Каждый материал помечен, редакция за него не отвечает</p>{% endif %}
 {% if items %}
 <div class="card-grid">
   {% for a in items %}
   <article class="card{% if loop.first and kind != 'guides' %} card-wide{% endif %}">
-    <div class="card-meta">{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
+    <div class="card-meta">{% if kind == 'posts' %}<span class="tag-partner">Материал компании</span>{% endif %}{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
     <h3><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
     <p>{{ a.excerpt }}</p>
     {% if a.meta.source_title %}<div class="card-src">{{ a.meta.source_title }}</div>{% endif %}
   </article>
   {% endfor %}
 </div>
-{% else %}<p class="muted">Скоро здесь появятся материалы.</p>{% endif %}
+{% elif kind == 'posts' %}<aside class="note-box"><div><h3>Здесь будут статьи компаний</h3><p>Компании с расширенной карточкой публикуют здесь свои новости и исследования</p></div><a class="btn btn-quiet" href="/ru/partners/#cards">Условия</a></aside>
+{% else %}<p class="empty">Скоро здесь появятся материалы</p>{% endif %}
 {% endblock %}

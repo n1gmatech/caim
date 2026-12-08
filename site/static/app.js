@@ -56,3 +56,20 @@
     update();
   });
 })();
+
+// Каталог компаний: поиск по названию и фильтр по виду деятельности, без перезагрузки.
+(() => {
+  const q = document.getElementById("dir-q");
+  if (!q) return;
+  const rows = [...document.querySelectorAll("table.dir tbody tr")];
+  const btns = [...document.querySelectorAll(".seg button")];
+  let type = "";
+  const apply = () => {
+    const v = q.value.trim().toLowerCase();
+    rows.forEach(r => r.classList.toggle("hide", (v && !r.dataset.name.includes(v)) || (type && r.dataset.type !== type)));
+  };
+  q.addEventListener("input", apply);
+  btns.forEach(b => b.addEventListener("click", () => {
+    btns.forEach(x => x.classList.toggle("on", x === b)); type = b.dataset.type; apply();
+  }));
+})();

@@ -20,9 +20,11 @@ import json
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 import markdown
+import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -48,26 +50,48 @@ T = {
     "ru": {"home": "Главная", "countries": "Страны", "ranking": "Индекс надёжности", "company": "Компания",
            "market": "Рынок в цифрах", "source": "Источник", "retrieved": "Получено", "methodology": "Методология",
            "data": "Открытые данные", "news": "Новости", "reviews": "Аналитика", "guides": "Гайды",
-           "about": "О проекте", "ask": "Спросить CAIM", "score": "Балл", "grade": "Класс",
+           "about": "О проекте", "ask": "Спросить CAIM", "markets": "Рынки", "companies": "Компании",
+           "events": "Мероприятия", "partners": "Партнёрам", "company_posts": "Статьи компаний", "score": "Балл", "grade": "Класс",
            "period": "Период", "cite": "Как цитировать", "download": "Скачать", "updated": "Обновлено"},
     "en": {"home": "Home", "countries": "Countries", "ranking": "Reliability index", "company": "Company",
            "market": "Market in numbers", "source": "Source", "retrieved": "Retrieved", "methodology": "Methodology",
            "data": "Open data", "news": "News", "reviews": "Analysis", "guides": "Guides",
-           "about": "About", "ask": "Ask CAIM", "score": "Score", "grade": "Grade",
+           "about": "About", "ask": "Ask CAIM", "markets": "Markets", "companies": "Companies",
+           "events": "Events", "partners": "Partners", "company_posts": "Company articles", "score": "Score", "grade": "Grade",
            "period": "Period", "cite": "How to cite", "download": "Download", "updated": "Updated"},
 }
 
 
+NBSP = "\u00a0"
+
+
 def fmt(v, digits=1):
+    """Русский формат: пробел между разрядами, запятая перед дробной частью."""
     if v is None:
         return "—"
     if isinstance(v, float) and not v.is_integer():
-        return f"{v:,.{digits}f}".replace(",", " ")
-    return f"{int(v):,}".replace(",", " ")
+        return f"{v:,.{digits}f}".replace(",", NBSP).replace(".", ",")
+    return f"{int(v):,}".replace(",", NBSP)
 
 
 def pct(v):
-    return "—" if v is None else f"{v * 100:.1f}%"
+    return "—" if v is None else f"{v * 100:.1f}%".replace(".", ",")
+
+
+SCALE = {"one": 1, "thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+
+def compact(v, unit):
+    """Крупная сумма в читаемом виде: 4 016 993 млн → «4,02 трлн». Возвращает (число, подпись разряда)."""
+    if v is None:
+        return "—", UNIT_RU.get(unit or "", "")
+    x = float(v) * SCALE.get(unit or "one", 1)
+    for lim, lab in ((1e12, "трлн"), (1e9, "млрд"), (1e6, "млн"), (1e3, "тыс.")):
+        if abs(x) >= lim:
+            y = x / lim
+            d = 2 if y < 10 else 1 if y < 100 else 0
+            return f"{y:,.{d}f}".replace(",", NBSP).replace(".", ","), lab
+    return fmt(x), ""
 
 
 SAFE_HREF = re.compile(r'(href|src)="(?!https?://|/|#|mailto:)[^"]*"', re.I)
@@ -156,7 +180,7 @@ class Site:
         self.demo = demo
         self.env = Environment(loader=FileSystemLoader(HERE / "templates"),
                                autoescape=select_autoescape(["html"]))
-        self.env.filters.update(fmt=fmt, pct=pct, tojson_ld=json_ld, url=safe_url)
+        self.env.filters.update(fmt=fmt, pct=pct, tojson_ld=json_ld, url=safe_url, compact=lambda v, u: compact(v, u))
         # Версия статики: /static/* кэшируется навсегда, поэтому меняем адрес при каждом изменении файлов.
         import hashlib
         self.env.globals["asset_v"] = hashlib.sha256(b"".join(
@@ -198,7 +222,10 @@ class Site:
         shutil.copytree(HERE / "static", OUT / "static")
         self.ranks = rank.compute()
         self.meth = methodology()
-        self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides")}
+        self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides", "posts")}
+        self.events = load_events()
+        self.registry = load_registry()
+        self.directory = self.build_directory()
         for lang in self.cfg["languages"]:
             self.home(lang)
             for code in self.cfg["countries"]:
@@ -206,6 +233,9 @@ class Site:
         self.methodology_page()
         self.articles_pages()
         self.about_page()
+        self.companies_pages()
+        self.events_page()
+        self.partners_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -231,7 +261,8 @@ class Site:
         self.render("home.html", path, lang, title, self.cfg[f"tagline_{lang}"], ld,
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
                     latest={k: v[:16] for k, v in self.articles.items()},
-                    keyfig=self.key_figures(),
+                    keyfig=self.key_figures(), events=self.upcoming_events()[:4],
+                    dir_counts=self.directory_counts(),
                     regulators=sorted(_sources_public(), key=lambda s: list(self.cfg["countries"]).index(s["country"])
                                       if s["country"] in self.cfg["countries"] else 99))
 
@@ -332,7 +363,8 @@ class Site:
                     [], alt={"ru": "/ru/methodology/", "en": "/ru/methodology/"}, text_for_ai=text, m=md)
 
     def articles_pages(self):
-        kinds = {"reviews": ("Article", "Аналитика"), "news": ("NewsArticle", "Новости"), "guides": ("Article", "Гайды")}
+        kinds = {"reviews": ("Article", "Аналитика"), "news": ("NewsArticle", "Новости"), "guides": ("Article", "Гайды"),
+                 "posts": ("Article", "Статьи компаний")}
         for kind, (schema, label) in kinds.items():
             items = self.articles[kind]
             for a in items:
@@ -351,6 +383,95 @@ class Site:
                             alt={"ru": p, "en": p}, text_for_ai=a["md"], a=a, kind=kind, label=label)
             self.render("list.html", f"/ru/{kind}/", "ru", label, f"{label} CAIM", [],
                         alt={"ru": f"/ru/{kind}/", "en": f"/ru/{kind}/"}, items=items, kind=kind, label=label)
+
+
+    # ---------- каталог компаний ----------
+    def build_directory(self) -> list[dict]:
+        """Реестр регуляторов + данные индекса. Каждая лицензированная компания получает карточку."""
+        rows = []
+        ranked = {code: r["rows"] for code, r in self.ranks.items() if r}
+        profiles = {a["slug"]: a for a in read_md(CONTENT / "companies" / "profiles")}
+        matches = {}
+        for code in {c["country"] for c in self.registry}:
+            matches.update(match_rows([c for c in self.registry if c["country"] == code], ranked.get(code, [])))
+        for c in self.registry:
+            match = matches.get(c["id"])
+            prof = profiles.get(c["id"])
+            rows.append({**c, "ranked": match, "profile": prof,
+                         "featured": bool(prof and prof["meta"].get("paid")),
+                         "news": [a for a in self.articles["news"] if mentions(a, c)][:6]})
+        # Компании из отчётов регулятора, которых нет в реестре (реестр ещё не загружен) — тоже в каталог
+        known = {(r["country"], r["ranked"]["id"]) for r in rows if r["ranked"]}
+        for code, rs in ranked.items():
+            for x in rs:
+                if (code, x["id"]) not in known:
+                    rows.append({"id": f"{code}-{x['id']}", "name": x["name"], "short_name": x["name"], "country": code,
+                                 "type": None, "website": None, "status": "active", "source_url": None,
+                                 "ranked": x, "profile": None, "featured": False,
+                                 "news": [a for a in self.articles["news"] if mentions(a, {"name": x["name"], "short_name": x["name"]})][:6]})
+        order = list(self.cfg["countries"])
+        rows.sort(key=lambda r: (order.index(r["country"]) if r["country"] in order else 99, not r["featured"],
+                                 (r.get("short_name") or r["name"]).lower()))
+        return rows
+
+    def directory_counts(self) -> list[dict]:
+        out = []
+        for code, c in self.cfg["countries"].items():
+            n = sum(1 for r in self.directory if r["country"] == code and r.get("status") != "revoked")
+            out.append({"code": code, "name": c["name_ru"], "n": n})
+        return out
+
+    def companies_pages(self):
+        title = "Страховые компании Центральной Азии: каталог по реестрам регуляторов"
+        desc = "Все лицензированные страховщики, перестраховщики и брокеры Казахстана, Узбекистана, Кыргызстана, Таджикистана и Туркменистана."
+        text = " ".join(f"{r['name']} ({self.cfg['countries'].get(r['country'], {}).get('name_ru', '')})." for r in self.directory)
+        self.render("companies.html", "/ru/companies/", "ru", title, desc,
+                    [{"@type": "ItemList", "numberOfItems": len(self.directory)}],
+                    alt={"ru": "/ru/companies/", "en": "/ru/companies/"}, text_for_ai=text,
+                    rows=self.directory, counts=self.directory_counts(), types=TYPE_RU)
+        for r in self.directory:
+            p = f"/ru/companies/{r['id']}/"
+            cname = self.cfg["countries"].get(r["country"], {}).get("name_ru", "")
+            d = f"{r['name']} — {TYPE_RU.get(r.get('type'), 'страховая компания')}, {cname}. Лицензия, показатели по данным регулятора, новости."
+            ld = [{"@type": "Organization", "name": r["name"], **({"url": r["website"]} if r.get("website") else {}),
+                   "address": {"@type": "PostalAddress", "addressCountry": r["country"].upper()}}]
+            rk = self.ranks.get(r["country"])
+            self.render("company_card.html", p, "ru", f"{r.get('short_name') or r['name']} — карточка компании", d, ld,
+                        alt={"ru": p, "en": p}, text_for_ai=d + (r["profile"]["md"] if r["profile"] else ""),
+                        r=r, cname=cname, rk=rk, types=TYPE_RU)
+
+    # ---------- мероприятия ----------
+    def upcoming_events(self) -> list[dict]:
+        today = date.today().isoformat()
+        return [e for e in self.events if e.get("status") != "past" and (e.get("date_end") or e["sort"]) >= today[:7]]
+
+    def events_page(self):
+        today = date.today().isoformat()
+        up = self.upcoming_events()
+        past = [e for e in self.events if e not in up]
+        past.sort(key=lambda e: e["sort"], reverse=True)
+        months: dict[str, list] = {}
+        for e in up:
+            key = e["sort"][:7] if e["sort"] != "9999" else "later"
+            months.setdefault(key, []).append(e)
+        ld = [{"@type": "Event", "name": e["title_ru"], "startDate": e["date_start"],
+               **({"endDate": e["date_end"]} if e.get("date_end") else {}),
+               "location": {"@type": "Place", "name": e.get("city_ru") or "", "address": e.get("city_ru") or ""},
+               "organizer": {"@type": "Organization", "name": e.get("organizer_ru") or ""},
+               **({"url": e["url"]} if e.get("url") else {})}
+              for e in up if e.get("date_start") and e.get("status") == "confirmed"]
+        text = " ".join(f"{e['title_ru']}: {e.get('date_text_ru') or e.get('date_start')}, {e.get('city_ru') or ''}. {e.get('summary_ru') or ''}"
+                        for e in self.events)
+        self.render("events.html", "/ru/events/", "ru", "Страховые мероприятия Центральной Азии: календарь форумов и конференций",
+                    "Форумы, конференции и вебинары страхового рынка Казахстана, Узбекистана, Кыргызстана, Таджикистана и Туркменистана.",
+                    ld, alt={"ru": "/ru/events/", "en": "/ru/events/"}, text_for_ai=text,
+                    months=months, past=past, today=today, month_ru=MONTH_RU)
+
+    def partners_page(self):
+        self.render("partners.html", "/ru/partners/", "ru", "Партнёрам: вебинары, спонсорские отчёты, карточки компаний",
+                    "Форматы сотрудничества с Central Asia Insurance Market и правила, которые защищают независимость данных.",
+                    [], alt={"ru": "/ru/partners/", "en": "/ru/partners/"},
+                    text_for_ai="Форматы: вебинары, спонсорские отчёты, расширенные карточки компаний, конференции.")
 
     def about_page(self):
         self.render("about.html", "/ru/about/", "ru", "О проекте CAIM: редакционная политика и источники",
@@ -427,6 +548,84 @@ class Site:
         (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
                                       "/static/*\n  Cache-Control: public, max-age=31536000, immutable\n"
                                       "/data/*\n  Access-Control-Allow-Origin: *\n", encoding="utf-8")
+
+
+TYPE_RU = {"life": "страхование жизни", "nonlife": "общее страхование", "reinsurer": "перестраховщик",
+           "broker": "страховой брокер", "state": "государственный страховщик", None: "страховая компания"}
+MONTH_RU = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
+_STOP = re.compile(r"\b(ао|оао|зао|ооо|чсп|чск|сп|ск|стк|страховая|страховой|компания|компании|страхования|"
+                   r"jsc|llc|insurance|company|corp|ic|группа|акционерное|общество|aj|qk|mqst|eisk|"
+                   r"sugurta|kompaniyasi|tashkiloti|ojsc|cjsc)\b")
+
+
+def _norm(name: str) -> str:
+    n = re.sub(r"[‘’ʻʼ`']", "", (name or "").lower())
+    n = re.sub(r"[«»\"“”.,()\-–]", " ", n)
+    return re.sub(r"\s+", " ", _STOP.sub(" ", n)).strip()
+
+
+def match_rows(regs: list[dict], ranked: list[dict]) -> dict:
+    """Сопоставляет записи реестра с компаниями из отчётности: сначала точное совпадение имени,
+    затем вхождение. Каждая компания отчётности достаётся одной записи реестра."""
+    out, used = {}, set()
+    names = lambda r: {_norm(r.get("short_name") or ""), _norm(r.get("name") or "")} - {""}
+    for exact in (True, False):
+        for r in regs:
+            if r["id"] in out:
+                continue
+            best = None
+            for x in ranked:
+                if x["id"] in used:
+                    continue
+                a = _norm(x["name"])
+                for b in names(r):
+                    ok = a == b if exact else (len(b) >= 4 and (b in a.split() or b == a or a.startswith(b + " ")) or
+                                               (len(a) >= 4 and (a in b.split() or b.startswith(a + " "))))
+                    if ok and (best is None or abs(len(a) - len(b)) < best[0]):
+                        best = (abs(len(a) - len(b)), x)
+            if best:
+                out[r["id"]] = best[1]
+                used.add(best[1]["id"])
+    return out
+
+
+def mentions(article: dict, reg: dict) -> bool:
+    b = _norm(reg.get("short_name") or reg.get("name") or "")
+    if len(b) < 4:
+        return False
+    return b in _norm(article["meta"].get("title", "") + " " + article["md"][:4000])
+
+
+def load_events() -> list[dict]:
+    p = CONTENT / "events" / "events.yaml"
+    if not p.exists():
+        return []
+    ev = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("events") or []
+    stems = ["январ", "феврал", "март", "апрел", "ма[йя]", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"]
+    for e in ev:
+        for k in ("date_start", "date_end"):
+            if e.get(k) is not None:
+                e[k] = str(e[k])[:10]
+        txt = (e.get("date_text_ru") or "").lower()
+        # Короткая подпись без пояснений в скобках: «июнь 2027, ожидается (…)» → «июнь 2027»
+        e["when_ru"] = re.split(r"[,(]", e.get("date_text_ru") or "")[0].strip()
+        if e.get("date_start"):
+            e["year"], e["m"] = int(e["date_start"][:4]), int(e["date_start"][5:7])
+        else:
+            mi = next((i for i, st in enumerate(stems) if re.search(st, txt.split("(")[0])), None)
+            yr = re.search(r"20\d\d", txt)
+            e["m"] = mi + 1 if mi is not None else None
+            e["year"] = int(yr.group()) if yr else None
+        e["sort"] = e.get("date_start") or (f"{e['year']}-{e['m']:02d}-99" if e["year"] and e["m"] else "9999")
+    ev.sort(key=lambda e: e["sort"])
+    return ev
+
+
+def load_registry() -> list[dict]:
+    p = CONTENT / "companies" / "registry.yaml"
+    if not p.exists():
+        return []
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("companies") or []
 
 
 def _sources_public():

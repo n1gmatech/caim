@@ -4,12 +4,11 @@
 {% set with_data = cards|selectattr('period')|list %}
 <section class="hero">
   <div>
-    <div class="eyebrow">{{ cfg.brand }}</div>
-    <h1>{{ 'Страховые рынки Центральной Азии в цифрах регуляторов' if lang == 'ru' else 'Central Asian insurance markets in regulator figures' }}</h1>
-    <p class="lead">{{ 'Премии, выплаты и надёжность каждой страховой компании пяти стран. Каждая цифра ведёт на отчёт регулятора, из которого она взята' if lang == 'ru' else 'Premiums, claims and reliability of every insurer in five countries. Every figure links to the regulator report it came from' }}</p>
+    <h1>{{ 'Страховой рынок Центральной Азии в одном месте' if lang == 'ru' else 'The Central Asian insurance market in one place' }}</h1>
+    <p class="lead">{{ 'Статистика регуляторов пяти стран, каталог страховых компаний, новости и мероприятия региона. Каждая цифра ведёт на отчёт, из которого она взята' if lang == 'ru' else 'Regulator statistics for five countries, a directory of insurers, regional news and events. Every figure links to its source report' }}</p>
     <div class="actions">
       <a class="btn btn-primary" href="/ru/data/">{{ 'Открыть данные' if lang == 'ru' else 'Open the data' }}</a>
-      <a class="btn btn-quiet" href="/ru/methodology/">{{ 'Как считаем' if lang == 'ru' else 'Methodology' }}</a>
+      <a class="btn btn-quiet" href="/ru/companies/">{{ 'Каталог компаний' if lang == 'ru' else 'Company directory' }}</a>
     </div>
   </div>
   <div>
@@ -20,13 +19,14 @@
         <div class="t-head"><span class="t-name">{{ c.name }}</span><span class="t-code">{{ c.code }}</span></div>
         {% if c.period %}
           <div>
-            <div class="t-fig">{{ c.premiums|fmt }}</div>
-            <div class="t-meta">{{ 'премии' if lang == 'ru' else 'premiums' }}, {{ {'thousand':'тыс.','million':'млн','billion':'млрд'}.get(c.unit, '') }} {{ c.currency }} · {{ period_ru(c.period) }}</div>
+            {% set cv = c.premiums|compact(c.unit) %}
+            <div class="t-fig">{{ cv[0] }}<span class="t-unit">{{ cv[1] }} {{ c.currency }}</span></div>
+            <div class="t-meta">{{ 'премии' if lang == 'ru' else 'premiums' }} · {{ period_ru(c.period) }}</div>
           </div>
         {% elif closed %}
           <div class="t-meta">{{ 'Нет открытой статистики по компаниям' if lang == 'ru' else 'No open company statistics' }}</div>
         {% else %}
-          <div class="t-meta">{{ 'Отчёты регулятора загружаются' if lang == 'ru' else 'Regulator reports loading' }}</div>
+          <div class="t-meta">{{ 'Сводные цифры — в новостях, данные по компаниям готовятся' if lang == 'ru' else 'Market totals in news; company data in progress' }}</div>
         {% endif %}
       </a>
       {% endfor %}
@@ -53,7 +53,7 @@
     </div>
     <div class="fig">
       <div class="fig-label">Рост премий за год</div>
-      <div class="fig-num">{% if k.premiums_ch is not none %}{{ '+' if k.premiums_ch >= 0 else '−' }}{{ (k.premiums_ch|abs * 100)|round(1) }}%{% else %}—{% endif %}</div>
+      <div class="fig-num">{% if k.premiums_ch is not none %}{{ '+' if k.premiums_ch >= 0 else '−' }}{{ ((k.premiums_ch|abs * 100)|round(1))|string|replace('.', ',') }}%{% else %}—{% endif %}</div>
       <div class="fig-sub">к {{ period_ru(k.period)|replace(k.period[:4], (k.period[:4]|int - 1)|string) }}</div>
     </div>
     <div class="fig">
@@ -64,7 +64,7 @@
     <div class="fig">
       <div class="fig-label">Активы страховщиков</div>
       <div class="fig-num">{{ k.assets|fmt }}</div>
-      <div class="fig-sub">{{ u }}{% if k.assets_ch is not none %} · {{ '+' if k.assets_ch >= 0 else '−' }}{{ (k.assets_ch|abs * 100)|round(1) }}% за год{% endif %}</div>
+      <div class="fig-sub">{{ u }}{% if k.assets_ch is not none %} · {{ '+' if k.assets_ch >= 0 else '−' }}{{ ((k.assets_ch|abs * 100)|round(1))|string|replace('.', ',') }}% за год{% endif %}</div>
     </div>
   </div>
   <a class="figs-more" href="/ru/{{ k.code }}/">Все показатели рынка: {{ k.name }} →</a>
@@ -122,6 +122,29 @@
       <li class="empty">Гайды появятся по самым частым вопросам читателей</li>
       {% endfor %}
     </ol>
+  </div>
+</section>
+
+<section class="split split-ev">
+  <div>
+    <div class="sec-head"><h2><a href="/ru/events/">Мероприятия</a></h2><a class="muted" href="/ru/events/">Весь календарь →</a></div>
+    {% if events %}
+    <ol class="ev-list">
+      {% for e in events %}
+      <li class="ev-row">
+        <div class="ev-date">{% if e.date_start %}<b>{{ e.date_start[8:10]|int }}{% if e.date_end and e.date_end != e.date_start %}–{{ e.date_end[8:10]|int }}{% endif %}</b><span>{{ ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }} {{ e.year }}</span>{% elif e.m %}<b class="ev-mon">{{ ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }}</b><span>{{ e.year }}{% if e.status == 'expected' %} · ожид.{% endif %}</span>{% else %}<span>{{ e.when_ru }}</span>{% endif %}</div>
+        <div>{% if e.url %}<a class="ev-t" href="{{ e.url|url }}" rel="nofollow">{{ e.title_ru }}</a>{% else %}<span class="ev-t">{{ e.title_ru }}</span>{% endif %}<div class="ev-m">{{ e.city_ru }} · {{ e.organizer_ru }}</div></div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="empty">Календарь мероприятий обновляется</p>{% endif %}
+  </div>
+  <div>
+    <div class="sec-head"><h2><a href="/ru/companies/">Компании</a></h2><a class="muted" href="/ru/companies/">Каталог →</a></div>
+    <p class="dir-lead">Все лицензированные страховщики, перестраховщики и брокеры региона — по реестрам регуляторов, с показателями и новостями каждой компании</p>
+    <ul class="dir-counts">
+      {% for d in dir_counts %}<li><a href="/ru/companies/#{{ d.code }}"><span>{{ d.name }}</span><span class="num">{{ d.n if d.n else '—' }}</span></a></li>{% endfor %}
+    </ul>
   </div>
 </section>
 

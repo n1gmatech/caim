@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / {{ t.events }}</nav>
+<div class="page-head">
+  <div>
+    <h1>Мероприятия страхового рынка</h1>
+    <p class="lead">Форумы, конференции и вебинары, где встречается рынок Центральной Азии. Каждое событие — со ссылкой на организатора</p>
+  </div>
+  <a class="btn btn-quiet" href="mailto:{{ cfg.contact_email }}?subject=Мероприятие для календаря">Предложить мероприятие</a>
+</div>
+
+{% if months %}
+{% for key, items in months.items() %}
+<section class="ev-month">
+  <h2>{% if key == 'later' %}Дата уточняется{% else %}{{ month_ru[key[5:7]|int - 1]|capitalize }} {{ key[:4] }}{% endif %}</h2>
+  <ol class="ev-list ev-list-lg">
+    {% for e in items %}
+    <li class="ev-row">
+      <div class="ev-date">{% if e.date_start %}<b>{{ e.date_start[8:10]|int }}{% if e.date_end and e.date_end != e.date_start %}–{{ e.date_end[8:10]|int }}{% endif %}</b><span>{{ ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }} {{ e.year }}</span>{% elif e.m %}<b class="ev-mon">{{ ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }}</b><span>{{ e.year }}{% if e.status == 'expected' %} · ожид.{% endif %}</span>{% else %}<span>{{ e.when_ru }}</span>{% endif %}</div>
+      <div class="ev-body">
+        <div class="card-meta"><span class="chip">{{ cnames.get(e.country, 'Регион') if e.country != 'other' else 'Международное' }}</span><span>{{ e.format_ru }}</span>{% if e.status == 'expected' %}<span>дата ожидается по прошлым годам</span>{% elif e.status == 'planned' %}<span>дата уточняется</span>{% endif %}</div>
+        {% if e.url %}<a class="ev-t" href="{{ e.url|url }}" rel="nofollow">{{ e.title_ru }}</a>{% else %}<span class="ev-t">{{ e.title_ru }}</span>{% endif %}
+        <p>{{ e.summary_ru }}</p>
+        <div class="ev-m">{{ e.city_ru }} · {{ e.organizer_ru }}</div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% else %}
+<p class="empty">Календарь обновляется</p>
+{% endif %}
+
+{% if past %}
+<section class="ev-month ev-past">
+  <h2>Прошедшие</h2>
+  <ul class="news-list">
+    {% for e in past %}<li>{% if e.url %}<a href="{{ e.url|url }}" rel="nofollow">{{ e.title_ru }}</a>{% else %}<span>{{ e.title_ru }}</span>{% endif %}<time>{{ e.when_ru or e.date_start }}{% if e.city_ru %} · {{ e.city_ru }}{% endif %}</time></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<aside class="note-box">
+  <div>
+    <h3>Вебинары Central Asia Insurance Market</h3>
+    <p>Разборы квартальной отчётности регуляторов и открытые дискуссии с участниками рынка. Компании могут стать партнёром выпуска</p>
+  </div>
+  <a class="btn btn-quiet" href="/ru/partners/#webinars">Подробнее</a>
+</aside>
+{% endblock %}

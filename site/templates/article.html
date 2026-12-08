@@ -3,7 +3,7 @@
 {% block main %}
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/{{ kind }}/">{{ label }}</a></nav>
 <article class="prose">
-<div class="card-meta">{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time>{% if a.meta.updated %}<span>{{ t.updated }} {{ date_ru(a.meta.updated) }}</span>{% endif %}{% if a.meta.verified %}<span class="ok">Цифры сверены с данными регулятора</span>{% endif %}</div>
+<div class="card-meta">{% if kind == 'posts' %}<span class="tag-partner">Материал компании{% if a.meta.company %}: {{ a.meta.company }}{% endif %}</span>{% endif %}{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time>{% if a.meta.updated %}<span>{{ t.updated }} {{ date_ru(a.meta.updated) }}</span>{% endif %}{% if a.meta.verified %}<span class="ok">Цифры сверены с данными регулятора</span>{% endif %}</div>
 <h1>{{ a.meta.title }}</h1>
 {{ a.html|safe }}
 {% if a.meta.source_url and 'Источник:' not in a.md %}<p class="src">{{ t.source }}: <a href="{{ a.meta.source_url|url }}" rel="nofollow">{{ a.meta.source_title }}</a></p>{% endif %}

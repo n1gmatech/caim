@@ -48,3 +48,15 @@ def test_company_follows_market_unit_fix():
          "companies": [{"name": "TBC", "metrics": {"liabilities": 542.628}}]}
     assert agreement(a, b)["ratio"] == 1.0
     assert a["companies"][0]["metrics"]["liabilities"] == 542.628
+
+
+def test_balance_table_in_thousands_is_normalized():
+    from pipeline.common import normalize_units
+    d = {"market": {"premiums": 13463491.0, "liabilities": 3813112659.0},
+         "companies": [{"name": "A", "metrics": {"liabilities": 542628.0}}]}
+    normalize_units(d)
+    assert round(d["market"]["liabilities"], 3) == 3813112.659
+    assert round(d["companies"][0]["metrics"]["liabilities"], 3) == 542.628
+    ok = {"market": {"premiums": 349.9, "assets": 1332.9}}
+    normalize_units(ok)
+    assert ok["market"]["assets"] == 1332.9

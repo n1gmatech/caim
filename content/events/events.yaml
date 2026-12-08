@@ -1,0 +1,159 @@
+# Календарь страховых событий, связанных с Центральной Азией
+# Период: 2026-09-01 — 2027-12-31. Составлено 2026-12-08.
+# status: past — прошедшее; confirmed — дата объявлена; expected — ожидается по датам прошлых выпусков.
+events:
+  # ---------- Прошедшие (осень 2026) ----------
+  - id: eurasian-kraft-2026
+    title_ru: "IV Евразийский конгресс KRAFT 2026 («Доверие к цифрам: ИИ, риск-ориентированное регулирование и актуарная устойчивость финансовой индустрии Евразии»)"
+    date_start: null
+    date_end: null
+    date_text_ru: "сентябрь 2026 (точная дата в источнике не указана; сообщение АРРФР от 16.09.2026)"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "организатор в источнике не указан; с приветствием от АРРФР выступил департамент страхового рынка и актуарных расчётов"
+    format_ru: "конференция"
+    status: past
+    summary_ru: "Конгресс по актуарной устойчивости и риск-ориентированному регулированию, на котором АРРФР сообщило о планах создать в Казахстане институт центрального актуария."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1292472"
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1292472"
+
+  - id: kazakhstan-insurance-forum-2026
+    title_ru: "Kazakhstan Insurance Forum 2026"
+    date_start: "2026-09-17"
+    date_end: "2026-09-17"
+    date_text_ru: "17 сентября 2026"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "АО «Фонд гарантирования страховых выплат» при поддержке АРРФР"
+    format_ru: "форум"
+    status: past
+    summary_ru: "Ежегодный (четвёртый по счёту) международный страховой форум, где обсуждали перестройку рынка в рамках программы развития страхового сектора до 2030 года, новую редакцию закона о страховой деятельности, цифровизацию и климатические риски."
+    url: "https://24.kz/ru/news/social/792608-kazakhstan-insurance-forum-2026-startoval-v-almaty"
+    source_url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1293347"
+
+  - id: insurance-in-central-asia-xvii-2026
+    title_ru: "XVII Международная конференция «Страхование в Центральной Азии»"
+    date_start: "2026-09-23"
+    date_end: "2026-09-24"
+    date_text_ru: "23–24 сентября 2026"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "ТОО «Interconsult info» (портал Allinsurance.kz)"
+    format_ru: "конференция"
+    status: past
+    summary_ru: "Двухдневная конференция в отеле InterContinental Almaty о страховых рынках ЕАЭС и Центральной Азии, перестраховании, климатических и киберрисках, ОГПО, страховании жизни и здоровья и цифровых технологиях."
+    url: "https://conference2026.allinsurance.kz/ru/"
+    source_url: "https://conference2026.allinsurance.kz/ru/"
+
+  - id: congress-of-financiers-xiv-2026
+    title_ru: "XIV Конгресс финансистов Казахстана"
+    date_start: "2026-11-13"
+    date_end: "2026-11-13"
+    date_text_ru: "13 ноября 2026"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "Ассоциация финансистов Казахстана при поддержке Национального банка РК и АРРФР"
+    format_ru: "конференция"
+    status: past
+    summary_ru: "Ежегодный конгресс финансового сектора, в программе которого была отдельная сессия о перспективах страхового рынка, доступности страховых продуктов и эффективности отрасли."
+    url: "https://nationalbank.kz/ru/news/press-relizy/20643"
+    source_url: "https://nationalbank.kz/ru/news/informacionnye-soobshcheniya/20625"
+
+  - id: insur-asia-2026
+    title_ru: "INSUR Asia 2026 (страховой трек форума FINNEXT Asia 2026)"
+    date_start: "2026-11-19"
+    date_end: "2026-11-19"
+    date_text_ru: "19 ноября 2026"
+    city_ru: "Ташкент"
+    country: uz
+    organizer_ru: "организаторы III Международного форума FINNEXT Asia"
+    format_ru: "форум"
+    status: past
+    summary_ru: "Страховая программа форума FINNEXT Asia в Hyatt Regency Tashkent о цифровизации страхования, электронном ОСАГО, ИИ, страховании жизни и интеграции рынков Центральной Азии и России."
+    url: "https://finnext-asia.com/insur-asia-2026"
+    source_url: "https://www.uzdaily.uz/en/insur-asia-2026-discusses-insurance-digitalisation-in-central-asia/"
+
+  # ---------- 2027 ----------
+  - id: dushanbe-international-insurance-forum-2027
+    title_ru: "Международный страховой форум в Душанбе"
+    date_start: null
+    date_end: null
+    date_text_ru: "конец марта 2027, дата уточняется"
+    city_ru: "Душанбе"
+    country: tj
+    organizer_ru: "уточняется"
+    format_ru: "форум"
+    status: planned
+    summary_ru: "Международный страховой форум в столице Таджикистана; программу и точные даты объявят организаторы."
+    url: null
+    source_url: "организаторы"
+
+  - id: azerbaijan-international-insurance-forum-2027
+    title_ru: "Азербайджанский международный страховой форум (AIIF 2027)"
+    date_start: null
+    date_end: null
+    date_text_ru: "июнь 2027, ожидается (AIIF 2026 прошёл 24–25 июня 2026)"
+    city_ru: "Баку"
+    country: other
+    organizer_ru: "Ассоциация страховщиков Азербайджана"
+    format_ru: "форум"
+    status: expected
+    summary_ru: "Ежегодный (с 2016 года) форум страховщиков и перестраховщиков в Баку, в котором участвуют представители Кавказа, Центральной Азии, Турции и Европы."
+    url: "https://www.xprimm.com/Baku-welcomes-the-international-insurance-community-at-AIIF-2026-articol-124-24838.htm"
+    source_url: "https://www.trend.az/azerbaijan/business/4201022.html"
+
+  - id: kazakhstan-insurance-forum-2027
+    title_ru: "Kazakhstan Insurance Forum 2027"
+    date_start: null
+    date_end: null
+    date_text_ru: "август–сентябрь 2027, ожидается (KIF 2025 — 18 августа, KIF 2026 — 17 сентября)"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "АО «Фонд гарантирования страховых выплат»"
+    format_ru: "форум"
+    status: expected
+    summary_ru: "Очередной выпуск ежегодного международного страхового форума Фонда гарантирования страховых выплат; даты 2027 года пока не объявлены."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1293347"
+    source_url: "https://www.nur.kz/nurfin/insurance/2278113-kazahstan-ukreplyaet-svoi-pozicii-kak-regionalnyy-lider-v-strahovanii-almaty-prinyal-krupneyshiy-forum-kif-2025/"
+
+  - id: insurance-in-central-asia-xviii-2027
+    title_ru: "XVIII Международная конференция «Страхование в Центральной Азии»"
+    date_start: null
+    date_end: null
+    date_text_ru: "сентябрь 2027, ожидается (выпуски 2023–2026 проходили во второй половине сентября)"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "ТОО «Interconsult info» (портал Allinsurance.kz)"
+    format_ru: "конференция"
+    status: expected
+    summary_ru: "Ожидаемый следующий выпуск ежегодной конференции о страховых рынках Казахстана и Центральной Азии; анонса на 2027 год пока нет."
+    url: "https://allinsurance.kz/events/konferentsii"
+    source_url: "https://allinsurance.kz/events/konferentsii"
+
+  - id: congress-of-financiers-xv-2027
+    title_ru: "XV Конгресс финансистов Казахстана"
+    date_start: null
+    date_end: null
+    date_text_ru: "осень 2027, ожидается (XIV конгресс прошёл 13 ноября 2026)"
+    city_ru: "Алматы"
+    country: kz
+    organizer_ru: "Ассоциация финансистов Казахстана"
+    format_ru: "конференция"
+    status: expected
+    summary_ru: "Ожидаемый очередной конгресс финансового сектора Казахстана, в 2026 году программа включала сессию о страховом рынке; даты 2027 года пока не объявлены."
+    url: "https://nationalbank.kz/ru/news/press-relizy/20643"
+    source_url: "https://nationalbank.kz/ru/news/press-relizy/20643"
+
+  - id: insur-asia-2027
+    title_ru: "INSUR Asia 2027 (страховой трек форума FINNEXT Asia)"
+    date_start: null
+    date_end: null
+    date_text_ru: "ноябрь 2027, ожидается (INSUR Asia 2025 — 20 ноября, 2026 — 19 ноября)"
+    city_ru: "Ташкент"
+    country: uz
+    organizer_ru: "организаторы форума FINNEXT Asia"
+    format_ru: "форум"
+    status: expected
+    summary_ru: "Ожидаемый очередной выпуск ежегодной встречи страховщиков и перестраховщиков региона в рамках финансового форума FINNEXT Asia; даты пока не объявлены."
+    url: "https://finnext-asia.com/"
+    source_url: "https://www.xprimm.com/UZBEKISTAN-A-meeting-of-insurance-and-reinsurance-leaders-in-Asia-will-be-held-in-Tashkent-on-November-20-articol-35-23921.htm"

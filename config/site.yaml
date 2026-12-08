@@ -1,9 +1,9 @@
 # Главные настройки ресурса. Меняются здесь, код трогать не нужно.
-brand: "Central Asia Insurance Monitor"
+brand: "Central Asia Insurance Market"
 short_name: "CAIM"
-brand_ru: "Страховой монитор Центральной Азии"
-tagline_ru: "Независимый источник данных о страховании в Центральной Азии"
-tagline_en: "Independent data source on insurance in Central Asia"
+brand_ru: "Страховой рынок Центральной Азии"
+tagline_ru: "Данные, компании и события страхового рынка Центральной Азии в одном месте"
+tagline_en: "Data, companies and events of the Central Asian insurance market in one place"
 base_url: "https://centralasiainsurance.org"        # замените на свой домен
 default_lang: ru
 languages: [ru, en]                       # tg, uz, kk, ky добавляются сюда же
