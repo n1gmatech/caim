@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
 
@@ -17,6 +18,7 @@ from .common import RAW, load_state, now_iso, save_state, sha256_bytes, site_con
 
 UA = "CAIMBot/1.0 (+https://centralasiainsurance.org/about#bot; editor@centralasiainsurance.org)"
 ASSET = re.compile(r"\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|mp4|zip)(\?|$)", re.I)
+MAX_SECONDS = 180  # предел на скачивание одного файла
 MAX_DOCS_PER_RUN = 6  # новые отчёты за один прогон: архив догружается постепенно, расходы на ИИ ровные
 HREF = re.compile(r"""href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
@@ -28,14 +30,17 @@ MAX_BYTES = 60 * 1024 * 1024  # отчёт больше 60 МБ — подозр
 def get(url: str) -> requests.Response:
     if not url.lower().startswith(("https://", "http://")):
         raise ValueError(f"недопустимая схема адреса: {url[:80]}")
-    r = requests.get(url, headers={"User-Agent": UA}, timeout=60, stream=True)
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=(20, 60), stream=True)
     r.raise_for_status()
     size = int(r.headers.get("content-length") or 0)
     if size > MAX_BYTES:
         raise ValueError(f"файл слишком большой: {size} байт")
-    body = b""
+    body, started = b"", time.monotonic()
     for chunk in r.iter_content(1 << 20):
         body += chunk
+        # медленный сайт не должен держать весь прогон: таймаут requests — на каждое чтение, не на файл
+        if time.monotonic() - started > MAX_SECONDS:
+            raise TimeoutError(f"загрузка дольше {MAX_SECONDS} с")
         if len(body) > MAX_BYTES:
             raise ValueError("файл слишком большой")
     r._content = body

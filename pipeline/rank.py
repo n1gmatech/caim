@@ -29,9 +29,14 @@ def same_period_last_year(facts: list[dict], f: dict) -> dict | None:
     return None
 
 
-def indicator_score(name: str, cfg: dict, value: float) -> float:
+GROUP_RU = {"nonlife": "Общее страхование", "life": "Страхование жизни"}
+
+
+def indicator_score(name: str, cfg: dict, value: float, group: str | None = None) -> float:
     if name == "payout_ratio":
-        lo, hi = cfg["best_band"]
+        # У страховщиков жизни большая часть премий уходит в резервы на будущие выплаты
+        # (накопительные полисы, аннуитеты), поэтому их нормальный уровень выплат ниже
+        lo, hi = cfg.get("best_band_life", cfg["best_band"]) if group == "life" else cfg["best_band"]
         if lo <= value <= hi:
             return 100.0
         dist = (lo - value) / lo if value < lo else (value - hi) / hi
@@ -44,12 +49,30 @@ def indicator_score(name: str, cfg: dict, value: float) -> float:
     return max(0.0, min(100.0, 100.0 * value / cap))
 
 
+def peer_groups(companies: list[dict]) -> dict:
+    """Компании жизни и общего страхования сравниваются каждая со своими, если регулятор
+    указывает тип (по Казахстану). Где тип неизвестен — одна общая группа."""
+    kinds = {c.get("kind") for c in companies}
+    if kinds == {"life", "nonlife"}:
+        return {k: [c for c in companies if c.get("kind") == k] for k in ("nonlife", "life")}
+    return {None: companies}
+
+
 def rank_country(f: dict, prev_year: dict | None, meth: dict) -> list[dict]:
-    market_prem = _n((f.get("market") or {}).get("premiums")) or \
-        sum(_n((c.get("metrics") or {}).get("premiums")) or 0 for c in f["companies"])
+    rows = []
+    groups = peer_groups(f["companies"])
+    for group, comps in groups.items():
+        rows += _rank_group(f, comps, group, prev_year, meth, len(groups) > 1)
+    return rows
+
+
+def _rank_group(f: dict, companies: list[dict], group, prev_year: dict | None, meth: dict, split: bool) -> list[dict]:
+    # доля — внутри своей группы, если рынок разделён; иначе — от всего рынка
+    market_prem = (None if split else _n((f.get("market") or {}).get("premiums"))) or \
+        sum(_n((c.get("metrics") or {}).get("premiums")) or 0 for c in companies)
     prev = {c.get("id"): c for c in (prev_year or {}).get("companies", [])}
     rows = []
-    for c in f["companies"]:
+    for c in companies:
         m = c.get("metrics") or {}
         if any(_n(m.get(k)) is None for k in meth["min_required"]):
             continue
@@ -69,13 +92,14 @@ def rank_country(f: dict, prev_year: dict | None, meth: dict) -> list[dict]:
         for name, cfg in meth["indicators"].items():
             if raw[name] is None:
                 continue
-            parts[name] = round(indicator_score(name, cfg, raw[name]), 1)
+            parts[name] = round(indicator_score(name, cfg, raw[name], group), 1)
             wsum += cfg["weight"]
         if not parts:
             continue
         score = sum(parts[k] * meth["indicators"][k]["weight"] for k in parts) / wsum
         grade = next(g for g in meth["grades"] if score >= g["min"])
-        rows.append({"id": c["id"], "name": c["name"], "kind": c.get("kind"), "score": round(score, 1),
+        rows.append({"id": c["id"], "name": c["name"], "kind": c.get("kind"), "group": group or "",
+                     "group_ru": GROUP_RU.get(group), "score": round(score, 1),
                      "grade": grade["label"], "grade_ru": grade["ru"],
                      "raw": {k: (round(v, 4) if v is not None else None) for k, v in raw.items()},
                      "parts": parts,
@@ -84,6 +108,7 @@ def rank_country(f: dict, prev_year: dict | None, meth: dict) -> list[dict]:
     rows.sort(key=lambda r: -r["score"])
     for i, r in enumerate(rows, 1):
         r["rank"] = i
+        r["of"] = len(rows)
     return rows
 
 

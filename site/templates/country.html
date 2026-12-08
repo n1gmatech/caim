@@ -53,16 +53,18 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 
 {% if r.rows %}
 <h2>{{ t.ranking }}, {{ period_ru(r.period) }}</h2>
-{% set best = (r.rows|map(attribute='score')|max) if r.rows else 1 %}
+{% for g, grows in r.rows|groupby('group')|sort(reverse=true) %}{% set grows = grows|sort(attribute='rank') %}
+{% if grows[0].group_ru %}<h3>{{ grows[0].group_ru if lang == 'ru' else ('Life insurance' if g == 'life' else 'Non-life insurance') }}</h3>{% endif %}
 <div class="scroll"><table>
 <thead><tr><th class="rank">#</th><th>{{ t.company }}</th><th>{{ t.score }}</th><th>{{ t.grade }}</th>
-<th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th class="n">{{ 'Доля рынка' if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
-<tbody>{% for x in r.rows %}
+<th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th class="n">{{ ('Доля в группе' if grows[0].group_ru else 'Доля рынка') if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
+<tbody>{% for x in grows %}
 <tr><td class="rank">{{ x.rank }}</td><td><a href="/{{ lang }}/{{ code }}/{{ x.id }}/">{{ x.name }}</a></td>
 <td><div class="meter"><i class="{{ 'top' if loop.first else '' }}" style="width:{{ (x.score / 100 * 96)|round|int }}px"></i><span>{{ x.score|fmt }}</span></div></td>
 <td>{{ x.grade }}</td>
 <td class="n">{{ x.raw.payout_ratio|pct }}</td><td class="n">{{ x.raw.scale|pct }}</td><td class="n">{{ x.metrics.premiums|fmt }}</td></tr>
 {% endfor %}</tbody></table></div>
+{% endfor %}
 <p class="muted" style="margin-top:12px">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
 
 {% endif %}

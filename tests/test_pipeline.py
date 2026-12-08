@@ -93,4 +93,24 @@ def test_nbk_kz_table(tmp_path):
     life, nonlife = f["companies"]
     assert (life["id"], life["kind"], life["name"]) == ("kszh-evraziya", "life", "КСЖ «Евразия»")
     assert (nonlife["id"], nonlife["kind"], nonlife["name"]) == ("evraziya", "nonlife", "СК «Евразия»")
-    assert life["metrics"]["net_profit"] == -0.1 and f["confidence"] == 1.0
+    # уверенность зависит и от уже лежащих в репозитории периодов (сравнение с прошлым), поэтому — порог
+    assert life["metrics"]["net_profit"] == -0.1 and f["confidence"] >= 0.8
+
+
+def test_life_and_nonlife_ranked_separately():
+    """Где тип известен, жизнь и общее страхование — разные группы со своими местами и коридором выплат."""
+    from pipeline import rank
+    meth = rank.methodology()
+    comp = lambda i, kind, prem, claims: {"id": i, "name": i, "kind": kind,
+                                          "metrics": {"premiums": prem, "claims_paid": claims, "equity": 50, "reserves": 100}}
+    f = {"country": "kz", "period": "2026-Q3", "market": {"premiums": 1000},
+         "companies": [comp("a", "nonlife", 600, 300), comp("b", "nonlife", 200, 20),
+                       comp("c", "life", 150, 30), comp("d", "life", 50, 2)]}
+    rows = rank.rank_country(f, None, meth)
+    by = {r["id"]: r for r in rows}
+    assert [by[x]["rank"] for x in "abcd"] == [1, 2, 1, 2]
+    assert by["c"]["group"] == "life" and by["c"]["of"] == 2
+    assert by["c"]["parts"]["payout_ratio"] == 100.0      # 20% выплат — норма для жизни
+    assert abs(by["c"]["raw"]["scale"] - 0.75) < 1e-9     # доля внутри группы жизни
+    single = rank.rank_country({**f, "companies": [comp("x", None, 100, 50)]}, None, meth)
+    assert single[0]["group"] == "" and single[0]["rank"] == 1

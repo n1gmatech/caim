@@ -336,7 +336,7 @@ class Site:
             t = (f"{row['name']} ({name}): надёжность, выплаты, премии — индекс CAIM"
                  if lang == "ru" else f"{row['name']} ({name}): reliability, claims, premiums")
             d = (f"{row['name']}: индекс надёжности {row['score']} из 100 ({row['grade']}), место {row['rank']} "
-                 f"из {len(r['rows'])}, уровень выплат {pct(row['raw']['payout_ratio'])} за {r['period']}.")
+                 f"из {row.get('of', len(r['rows']))}{' (' + row['group_ru'].lower() + ')' if row.get('group_ru') else ''}, уровень выплат {pct(row['raw']['payout_ratio'])} за {r['period']}.")
             ld = [{"@type": "Organization", "name": row["name"], "address": {"@type": "PostalAddress", "addressCountry": code.upper()}},
                   {"@type": "BreadcrumbList", "itemListElement": [
                       {"@type": "ListItem", "position": 1, "name": T[lang]["home"], "item": self.base + "/"},

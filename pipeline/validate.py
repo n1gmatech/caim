@@ -119,7 +119,7 @@ def check_facts(f: dict) -> dict:
     for c in comps:
         for k, v in (c.get("metrics") or {}).items():
             v = _num(v)
-            if v is not None and v < 0 and k not in ("equity", "net_profit") and not k.endswith("_yoy"):
+            if v is not None and v < 0 and k not in ("equity", "net_profit", "net_claims") and not k.endswith("_yoy"):
                 issues.append(f"{c['name']}: отрицательное {k}={v}")
                 penalty += 0.1
         m = c.get("metrics") or {}
