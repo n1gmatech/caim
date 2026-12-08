@@ -100,7 +100,11 @@ def parse_rss(xml_text: str, keywords: list[str] | None) -> list[dict]:
 
 
 def archive(source_id: str, url: str, content: bytes, ctype: str) -> dict:
-    ext = "pdf" if "pdf" in ctype or url.lower().endswith(".pdf") else \
+    # Тип по содержимому: многие сайты отдают файлы как application/octet-stream без расширения
+    ext = "pdf" if content[:4] == b"%PDF" else \
+          "xlsx" if content[:2] == b"PK" else \
+          "xls" if content[:4] == b"\xd0\xcf\x11\xe0" else \
+          "pdf" if "pdf" in ctype or url.lower().endswith(".pdf") else \
           "xlsx" if "sheet" in ctype or re.search(r"\.xlsx?$", url, re.I) else "html"
     h = sha256_bytes(content)
     folder = RAW / source_id
@@ -130,7 +134,15 @@ def run(only: str | None = None) -> dict:
                         seen[item["url"]] = now_iso()
                         news.append({**item, "source": src})
                 continue
-            if src["fetch"] == "file":
+            if src["fetch"] == "wp_media":
+                # Сайты на WordPress (Госфиннадзор КР): файлы ищутся через открытый API медиатеки,
+                # потому что ссылки на них спрятаны в отдельных новостях
+                items = get(src["url"]).json()
+                links = [{"url": it["source_url"], "title": (it.get("title") or {}).get("rendered") or src["title"]}
+                         for it in items if isinstance(it, dict) and it.get("source_url")
+                         and re.search(src.get("link_pattern") or ".", it["source_url"], re.I)]
+                links += [{"url": u, "title": src["title"]} for u in src.get("urls", []) if u not in {l["url"] for l in links}]
+            elif src["fetch"] == "file":
                 links = [{"url": src["url"], "title": src["title"]}]
             elif src["fetch"] == "urls":
                 # Явный список документов (архив прошлых периодов) + шаблоны адресов будущих отчётов
@@ -141,16 +153,25 @@ def run(only: str | None = None) -> dict:
             else:
                 page = get(src["url"])
                 links = find_links(page.text, src["url"], src.get("link_pattern"), src.get("keywords"))
+            hashes = state.setdefault("hashes", {})
             for link in links[:30]:
-                if link["url"] in seen:
+                # refetch: файл обновляется по тому же адресу (Нацбанк РК дописывает в книгу новый лист
+                # каждый квартал), поэтому адрес проверяется каждый раз, а новым считается изменённое содержимое
+                if link["url"] in seen and not src.get("refetch"):
                     continue
                 if src["parse"] != "news" and len(new_docs) >= MAX_DOCS_PER_RUN:
                     break  # остальное заберём в следующие прогоны (ссылка не помечается просмотренной)
-                seen[link["url"]] = now_iso()
                 if src["parse"] == "news":
+                    seen[link["url"]] = now_iso()
                     news.append({**link, "source": src})
                     continue
                 r = get(link["url"])
+                seen[link["url"]] = now_iso()
+                if src.get("refetch"):
+                    h = sha256_bytes(r.content)
+                    if hashes.get(link["url"]) == h:
+                        continue
+                    hashes[link["url"]] = h
                 doc = archive(src["id"], link["url"], r.content, r.headers.get("content-type", ""))
                 new_docs.append({**doc, "title": link["title"], "source": src})
         except Exception as e:  # один сломанный сайт не должен останавливать остальные

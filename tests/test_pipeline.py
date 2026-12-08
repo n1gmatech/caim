@@ -60,3 +60,37 @@ def test_balance_table_in_thousands_is_normalized():
     ok = {"market": {"premiums": 349.9, "assets": 1332.9}}
     normalize_units(ok)
     assert ok["market"]["assets"] == 1332.9
+
+
+def test_nbk_kz_table(tmp_path):
+    """Excel Нацбанка РК: лист на дату -> период, тыс. тенге -> млн, итог -> рынок, короткие имена."""
+    import openpyxl
+    from pipeline import tables
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for sheet in ("01.01.26", "01.07.26", "Лист1"):
+        ws = wb.create_sheet(sheet)
+        ws.append(["по состоянию на дату"])
+        ws.append([None] * 8 + ["(в тысячах тенге)"])
+        ws.append(["№", "Наименование страховой (перестраховочной) организации",
+                   "Активы, сформированные с учетом пруденциальных нормативов (регуляторные активы)",
+                   "Страховые резервы", "Капитал (регуляторный капитал)",
+                   "Чистая прибыль (убыток) после уплаты налогов", "Страховые премии",
+                   "Чистая сумма страховых премий", "Расходы по осуществлению страховых выплат",
+                   "Чистые расходы по осуществлению страховых выплат"])
+        ws.append(list(range(1, 11)))
+        ws.append([1, 'АО "КСЖ "Евразия"', 3000, 2000, 500, -100, 1000, 900, 300, 280])
+        ws.append([2, 'АО "CК "Евразия"', 6000, 3000, 2500, 400, 2000, 1800, 900, 850])
+        ws.append([None, "Итого по СО", 9000, 5000, 3000, 300, 3000, 2700, 1200, 1130])
+    path = tmp_path / "nbk.xlsx"
+    wb.save(path)
+    doc = {"path": str(path), "url": "u", "sha256": "0", "retrieved": "t", "file": "nbk.xlsx",
+           "source": {"id": "kz_nbk_companies", "country": "kz", "title": "t", "trust": "A"}}
+    facts = {f["period"]: f for f in tables.parse_nbk(doc)}
+    assert set(facts) == {"2025", "2026-H1"}
+    f = facts["2026-H1"]
+    assert f["unit"] == "million" and f["market"]["premiums"] == 3.0
+    life, nonlife = f["companies"]
+    assert (life["id"], life["kind"], life["name"]) == ("kszh-evraziya", "life", "КСЖ «Евразия»")
+    assert (nonlife["id"], nonlife["kind"], nonlife["name"]) == ("evraziya", "nonlife", "СК «Евразия»")
+    assert life["metrics"]["net_profit"] == -0.1 and f["confidence"] == 1.0

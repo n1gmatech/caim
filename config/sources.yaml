@@ -55,6 +55,23 @@ sources:
     metrics: [premiums, claims_paid, liabilities, charter_capital, contracts, reinsurance_ceded, premiums_yoy, claims_yoy]
 
   # ---------- Казахстан ----------
+  - id: kz_nbk_companies
+    country: kz
+    trust: A
+    title: "Нацбанк РК — сведения по страховым (перестраховочным) организациям"
+    # Excel по всем компаниям: лист на каждую отчётную дату. Файл текущего года обновляется
+    # по тому же адресу (refetch), прошлые годы — отдельные файлы (старые — в формате .xls).
+    url: "https://nationalbank.kz/ru/news/svedeniya-po-strahovym-perestrahovochnym-organizaciyam"
+    fetch: urls
+    refetch: true
+    urls:
+      - "https://nationalbank.kz/file/download/138429"   # 2026
+      - "https://nationalbank.kz/file/download/113446"   # 2025
+      - "https://nationalbank.kz/file/download/104999"   # 2024
+    frequency: monthly
+    parse: nbk_kz
+    metrics: [assets, reserves, equity, net_profit, premiums, net_premiums, claims_paid, net_claims]
+
   - id: kz_ardfm_review
     country: kz
     trust: A
@@ -89,13 +106,17 @@ sources:
   - id: kg_fsa
     country: kg
     trust: A
-    title: "Госфиннадзор — статистика и отчёты небанковского рынка"
-    url: "https://fsa.gov.kg/"
-    fetch: page
-    link_pattern: "wp-content/uploads/.*\\.(pdf|xlsx?)"
+    title: "Госфиннадзор КР — страховые премии и выплаты по компаниям"
+    # Ежеквартальный Excel «Премии и выплаты …» прикреплён к новости; адрес файла берётся из
+    # открытого API медиатеки WordPress, первый известный файл указан явно.
+    url: "https://fsa.gov.kg/wp-json/wp/v2/media?search=%D0%9F%D1%80%D0%B5%D0%BC%D0%B8%D0%B8&per_page=20"
+    fetch: wp_media
+    link_pattern: "\\.(xlsx?|pdf)$"
+    urls:
+      - "https://fsa.gov.kg/wp-content/uploads/2026/08/Премии-и-выплаты-1-полугодие-2026-г.xlsx"
     frequency: quarterly
     parse: llm_tables
-    metrics: [premiums, claims_paid, assets, charter_capital]
+    metrics: [premiums, claims_paid, reinsurance_ceded, contracts]
   - id: kg_stat
     country: kg
     trust: A

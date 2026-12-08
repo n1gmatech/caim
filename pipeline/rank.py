@@ -54,7 +54,8 @@ def rank_country(f: dict, prev_year: dict | None, meth: dict) -> list[dict]:
         if any(_n(m.get(k)) is None for k in meth["min_required"]):
             continue
         prem, claims = _n(m.get("premiums")), _n(m.get("claims_paid"))
-        cap, liab = _n(m.get("equity")) or _n(m.get("charter_capital")), _n(m.get("liabilities"))
+        cap = _n(m.get("equity")) or _n(m.get("charter_capital"))
+        liab = _n(m.get("liabilities")) or _n(m.get("reserves"))  # где обязательства не публикуются
         raw = {
             "payout_ratio": claims / prem if prem and claims is not None else None,
             "capital_strength": cap / liab if cap and liab else None,
@@ -74,7 +75,7 @@ def rank_country(f: dict, prev_year: dict | None, meth: dict) -> list[dict]:
             continue
         score = sum(parts[k] * meth["indicators"][k]["weight"] for k in parts) / wsum
         grade = next(g for g in meth["grades"] if score >= g["min"])
-        rows.append({"id": c["id"], "name": c["name"], "score": round(score, 1),
+        rows.append({"id": c["id"], "name": c["name"], "kind": c.get("kind"), "score": round(score, 1),
                      "grade": grade["label"], "grade_ru": grade["ru"],
                      "raw": {k: (round(v, 4) if v is not None else None) for k, v in raw.items()},
                      "parts": parts,

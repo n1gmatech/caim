@@ -45,6 +45,10 @@ METRIC = {
     "charter_capital": ("Уставный капитал", "Charter capital"),
     "contracts": ("Договоров", "Contracts"),
     "reinsurance_ceded": ("Передано в перестрахование", "Reinsurance ceded"),
+    "reserves": ("Страховые резервы", "Insurance reserves"),
+    "net_premiums": ("Чистые премии", "Net premiums"),
+    "net_claims": ("Чистые выплаты", "Net claims"),
+    "net_profit": ("Чистая прибыль", "Net profit"),
 }
 T = {
     "ru": {"home": "Главная", "countries": "Страны", "ranking": "Индекс надёжности", "company": "Компания",
@@ -555,7 +559,7 @@ TYPE_RU = {"life": "страхование жизни", "nonlife": "общее �
 MONTH_RU = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
 _STOP = re.compile(r"\b(ао|оао|зао|ооо|чсп|чск|сп|ск|стк|страховая|страховой|компания|компании|страхования|"
                    r"jsc|llc|insurance|company|corp|ic|группа|акционерное|общество|aj|qk|mqst|eisk|"
-                   r"sugurta|kompaniyasi|tashkiloti|ojsc|cjsc)\b")
+                   r"sugurta|kompaniyasi|tashkiloti|ojsc|cjsc|кСЖ|ксж|кк|зимс|дк|по|жизни|страхованию|дочерняя|организация)\b")
 
 
 def _norm(name: str) -> str:
@@ -568,14 +572,18 @@ def match_rows(regs: list[dict], ranked: list[dict]) -> dict:
     """Сопоставляет записи реестра с компаниями из отчётности: сначала точное совпадение имени,
     затем вхождение. Каждая компания отчётности достаётся одной записи реестра."""
     out, used = {}, set()
-    names = lambda r: {_norm(r.get("short_name") or ""), _norm(r.get("name") or "")} - {""}
+    names = lambda r: ({_norm(r.get("short_name") or ""), _norm(r.get("name") or "")}
+                       | {_norm(a) for a in r.get("aliases") or []}) - {""}
+    # страхование жизни и общее не путаются: «КСЖ Евразия» и «СК Евразия» — разные компании
+    same_kind = lambda r, x: not (r.get("type") in ("life", "nonlife") and x.get("kind") in ("life", "nonlife")
+                                  and r["type"] != x["kind"])
     for exact in (True, False):
         for r in regs:
             if r["id"] in out:
                 continue
             best = None
             for x in ranked:
-                if x["id"] in used:
+                if x["id"] in used or not same_kind(r, x):
                     continue
                 a = _norm(x["name"])
                 for b in names(r):

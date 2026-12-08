@@ -19,8 +19,9 @@
 </div>
 
 <h2>{{ 'Показатели по периодам' if lang == 'ru' else 'Figures by period' }}</h2>
-<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}</tr></thead>
-<tbody>{% for s in series|reverse %}<tr><td class="num">{{ period_ru(s.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities','charter_capital'] %}<td class="n">{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% set cols = [] %}{% for k in ['premiums','claims_paid','net_profit','assets','liabilities','reserves','equity','charter_capital'] %}{% for s in series if s.m.get(k) is not none %}{% if loop.first %}{% set _ = cols.append(k) %}{% endif %}{% endfor %}{% endfor %}
+<div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in cols %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}</tr></thead>
+<tbody>{% for s in series|reverse %}<tr><td class="num">{{ period_ru(s.period) }}</td>{% for k in cols %}<td class="n">{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 <p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units[r.facts.unit] }} {{ c.currency }}</p>
 <p class="muted">{{ 'Представляете компанию? Право ответа и исправление данных' if lang == 'ru' else 'Company representative? Right of reply' }}: {{ cfg.contact_email }}</p>
 {% endblock %}

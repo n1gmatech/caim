@@ -139,9 +139,24 @@ def build_facts(doc: dict, a: dict, b: dict) -> dict:
     return facts
 
 
+def merge_existing(new: dict, old: dict) -> dict:
+    """Один файл на страну и период. Данные по компаниям не затираются сводкой рынка из
+    другого источника (обзор регулятора без разбивки): такая сводка в этот период не записывается.
+    Цифры разных источников не смешиваются — у них разная база (валовые/чистые, разный охват)."""
+    if old.get("source", {}).get("id") != new.get("source", {}).get("id") \
+            and old.get("companies") and not new.get("companies"):
+        return old
+    return new
+
+
 def save(facts: dict) -> Path:
     folder = FACTS / facts["country"]
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{facts['period']}.json"
+    if path.exists():
+        try:
+            facts = merge_existing(facts, json.loads(path.read_text(encoding="utf-8")))
+        except (ValueError, KeyError):
+            pass
     path.write_text(json.dumps(facts, ensure_ascii=False, indent=2), encoding="utf-8")
     return path

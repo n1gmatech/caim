@@ -4,6 +4,7 @@ companies:
   - id: kz-halyk-life
     name: "АО \"Дочерняя компания Народного Банка Казахстана по страхованию жизни \"Халык-Life\""
     short_name: "Halyk Life"
+    aliases: ["Халык-Life"]
     country: kz
     type: life
     website: "https://www.halyklife.kz"

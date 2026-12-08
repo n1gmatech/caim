@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import sys
 
-from . import extract, fetch, geo_monitor, news, questions, rank, write
+from . import extract, fetch, tables, geo_monitor, news, questions, rank, write
 from .common import DATA, site_config
 
 
@@ -25,23 +25,36 @@ def process_docs(docs: list[dict]) -> tuple[list[str], bool]:
     log, needs_review = [], False
     for doc in docs:
         try:
-            facts = extract.extract(doc)
+            parser = tables.PARSERS.get(doc["source"].get("parse"))
+            many = parser(doc) if parser else [extract.extract(doc)]
         except Exception as e:
             log.append(f"- ⚠️ {doc['url']}: ошибка извлечения: {e}")
             needs_review = True
             continue
-        has_market = bool((facts.get("market") or {}).get("premiums"))
-        if not facts.get("period") or not (facts.get("companies") or has_market):
-            log.append(f"- ⏭ пропущен (нет периода или цифр рынка/компаний): {doc['url']}")
-            continue
-        facts.setdefault("companies", [])
-        path = extract.save(facts)
-        ok = facts["confidence"] >= cfg["auto_publish_confidence"]
-        needs_review |= not ok
-        log.append(f"- {'✅' if ok else '🟡 НУЖНА ПРОВЕРКА'} {facts['country']} {facts['period']} "
-                   f"— уверенность {facts['confidence']:.0%} → `{path.name}`")
-        for issue in facts["validation"]["issues"][:10] + facts["extraction"]["mismatches"][:10]:
-            log.append(f"  - {issue}")
+        if parser and not many:
+            log.append(f"- ⚠️ {doc['url']}: структура таблицы не узнана")
+            needs_review = True
+        for facts in many:
+            l, nr = _save_one(facts, doc, cfg)
+            log += l
+            needs_review |= nr
+    return log, needs_review
+
+
+def _save_one(facts: dict, doc: dict, cfg: dict) -> tuple[list[str], bool]:
+    log, needs_review = [], False
+    has_market = bool((facts.get("market") or {}).get("premiums"))
+    if not facts.get("period") or not (facts.get("companies") or has_market):
+        log.append(f"- ⏭ пропущен (нет периода или цифр рынка/компаний): {doc['url']}")
+        return log, needs_review
+    facts.setdefault("companies", [])
+    path = extract.save(facts)
+    ok = facts["confidence"] >= cfg["auto_publish_confidence"]
+    needs_review |= not ok
+    log.append(f"- {'✅' if ok else '🟡 НУЖНА ПРОВЕРКА'} {facts['country']} {facts['period']} "
+               f"— уверенность {facts['confidence']:.0%} → `{path.name}`")
+    for issue in facts["validation"]["issues"][:10] + facts["extraction"]["mismatches"][:10]:
+        log.append(f"  - {issue}")
     return log, needs_review
 
 

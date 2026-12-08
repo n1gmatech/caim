@@ -20,7 +20,7 @@ indicators:
   capital_strength:
     title_ru: "Запас капитала"
     formula: "(equity or charter_capital) / liabilities"
-    formula_ru: "Собственный капитал (или уставный) ÷ обязательства"
+    formula_ru: "Собственный капитал (или уставный) ÷ обязательства (где регулятор их не публикует — ÷ страховые резервы)"
     why_ru: "Насколько собственные средства покрывают обязательства перед клиентами."
     higher_is_better: true
     cap: 2.0
