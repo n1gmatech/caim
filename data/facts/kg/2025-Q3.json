@@ -1,0 +1,204 @@
+{
+  "country": "kg",
+  "period": "2025-Q3",
+  "period_type": "cumulative",
+  "currency": "KGS",
+  "unit": "one",
+  "market": {
+    "premiums": 7465349859.5,
+    "claims_paid": 877115487.6,
+    "reinsurance_ceded": 1292455265.7,
+    "contracts": null
+  },
+  "companies": [
+    {
+      "name": "ЗАО \"НСК\"",
+      "metrics": {
+        "premiums": 1117242082.64,
+        "claims_paid": 368395335.64,
+        "reinsurance_ceded": 88643571.14,
+        "contracts": null
+      },
+      "id": "nsk"
+    },
+    {
+      "name": "ОАО \"Государственная страховая организация\"",
+      "metrics": {
+        "premiums": 1890652089.85,
+        "claims_paid": 77990516.47,
+        "reinsurance_ceded": 638977932.81,
+        "contracts": null
+      },
+      "id": "gosudarstvennaya-strakhovaya-organizatsiya"
+    },
+    {
+      "name": "ЗСАО \"Ингострах\"",
+      "metrics": {
+        "premiums": 128718177.55,
+        "claims_paid": 8088329.35,
+        "reinsurance_ceded": 28278199.36,
+        "contracts": null
+      },
+      "id": "zsao-ingostrakh"
+    },
+    {
+      "name": "ЗАО СК \"Алма-Иншуренс\"",
+      "metrics": {
+        "premiums": 319754140.93,
+        "claims_paid": 40794481.53,
+        "reinsurance_ceded": 10133259.31,
+        "contracts": null
+      },
+      "id": "alma-inshurens"
+    },
+    {
+      "name": "ЗАО СК \"АТН Полис\"",
+      "metrics": {
+        "premiums": 305972627.24,
+        "claims_paid": 102997861.76,
+        "reinsurance_ceded": 80889116.53,
+        "contracts": null
+      },
+      "id": "atn-polis"
+    },
+    {
+      "name": "ЗАО СК \"А Плюс\"",
+      "metrics": {
+        "premiums": 585119128.15,
+        "claims_paid": 35431878.53,
+        "reinsurance_ceded": 7803463.51,
+        "contracts": null
+      },
+      "id": "a-plyus"
+    },
+    {
+      "name": "ЗАО СК \"АЮ Гарант\"",
+      "metrics": {
+        "premiums": 297405354.8,
+        "claims_paid": 59107060,
+        "reinsurance_ceded": 39968371.71,
+        "contracts": null
+      },
+      "id": "ayu-garant"
+    },
+    {
+      "name": "ЗАО \"Бакай Иншуренс\"",
+      "metrics": {
+        "premiums": 156781851.3,
+        "claims_paid": 8253944.75,
+        "reinsurance_ceded": 59631739.99,
+        "contracts": null
+      },
+      "id": "bakay-inshurens"
+    },
+    {
+      "name": "ЗАО СК \"Здоровье\"",
+      "metrics": {
+        "premiums": 178958636,
+        "claims_paid": 38146114,
+        "reinsurance_ceded": 278591,
+        "contracts": null
+      },
+      "id": "zdorove"
+    },
+    {
+      "name": "ЗАО \"Джубили Кыргызстан Иншуренс Компани\"",
+      "metrics": {
+        "premiums": 230893811.86,
+        "claims_paid": 20703166.81,
+        "reinsurance_ceded": 151750211.76,
+        "contracts": null
+      },
+      "id": "dzhubili-kyrgyzstan-inshurens-kompani"
+    },
+    {
+      "name": "ЗАО \"Сакбол\"",
+      "metrics": {
+        "premiums": 211032214.06,
+        "claims_paid": 30075092.82,
+        "reinsurance_ceded": 3960034.86,
+        "contracts": null
+      },
+      "id": "sakbol"
+    },
+    {
+      "name": "ЗАО \"СК \"Арсеналъ-Кыргызстан\"",
+      "metrics": {
+        "premiums": 1229946801.81,
+        "claims_paid": 39173144.38,
+        "reinsurance_ceded": 77853635.4,
+        "contracts": null
+      },
+      "id": "arsenal-kyrgyzstan"
+    },
+    {
+      "name": "ЗАО \"ТБСК \"ТурБалт\"",
+      "metrics": {
+        "premiums": 0,
+        "claims_paid": 0,
+        "reinsurance_ceded": 0,
+        "contracts": null
+      },
+      "id": "tbsk-turbalt"
+    },
+    {
+      "name": "ЗАО СК \"Кыргызстан\"",
+      "metrics": {
+        "premiums": 437549883.66,
+        "claims_paid": 42927888.01,
+        "reinsurance_ceded": 103375977.16,
+        "contracts": null
+      },
+      "id": "kyrgyzstan"
+    },
+    {
+      "name": "ЗАО \"Дордой Страхование\"",
+      "metrics": {
+        "premiums": 337097150.6,
+        "claims_paid": 4794471.05,
+        "reinsurance_ceded": 311924.82,
+        "contracts": null
+      },
+      "id": "dordoy-strakhovanie"
+    },
+    {
+      "name": "ЗАО СК \"Аманат\"",
+      "metrics": {
+        "premiums": 38225909.05,
+        "claims_paid": 236202.5,
+        "reinsurance_ceded": 699236.37,
+        "contracts": null
+      },
+      "id": "amanat"
+    },
+    {
+      "name": "ЗАО СК \"Альфа-Страхование\"",
+      "metrics": {
+        "premiums": 0,
+        "claims_paid": 0,
+        "reinsurance_ceded": 0,
+        "contracts": null
+      },
+      "id": "alfa-strakhovanie"
+    }
+  ],
+  "notes": "Данные за 9 месяцев 2025 года, нарастающим итогом, в сомах. Количество договоров в документе отсутствует. Показатели по компаниям взяты из строк «всего» (графы 2, 5, 9); рыночные — из строки «ИТОГО». Строка «всего» компании «Аманат» в документе расположена на строке с номером 17 «Альфа-Страхование» (смещение разметки); для «Альфа-Страхование» строки «всего» нет, все строки по видам страхования нулевые.",
+  "source": {
+    "id": "kg_fsa",
+    "title": "Госфиннадзор КР — страховые премии и выплаты по компаниям",
+    "url": "https://fsa.gov.kg/wp-content/uploads/2025/11/Премии-выплаты-за-9-месяцев-2025-года-В-отдел-страхования.xlsx",
+    "trust": "A",
+    "sha256": "1b125fd7681e24236be0d3f8598d6445961550e540af56b7b89d78649a23a585",
+    "retrieved": "2026-12-08T13:08:52+00:00",
+    "archive": "1b125fd7681e2423.xlsx"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": []
+  },
+  "confidence": 1.0
+}

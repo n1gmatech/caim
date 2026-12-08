@@ -1,0 +1,37 @@
+{
+  "country": "tj",
+  "period": "2021-Q1",
+  "period_type": "cumulative",
+  "currency": "TJS",
+  "unit": "million",
+  "market": {
+    "assets": 481.8,
+    "liabilities": 204.2,
+    "charter_capital": 165.1,
+    "premiums": 61.7,
+    "claims_paid": 3.0,
+    "contracts": 492100
+  },
+  "companies": [],
+  "notes": "Данные на 31 марта 2021 года. Суммы в млн сомони. Страховые выплаты указаны в тексте как 3,0 миллионов сомони (на диаграмме 10 — 3,0). Количество договоров в документе дано как 492,1 тысяч единиц (в штуках — 492100), это число договоров, а не сумма в млн. В документе нет таблиц с данными по отдельным компаниям, поэтому список companies пуст.",
+  "source": {
+    "id": "tj_nbt_market",
+    "title": "НБТ — Обзор развития страховой системы (квартальные PDF)",
+    "url": "https://www.nbt.tj/files/sugurta/bozori-sugurtavi/2021/Обзор_страховой_системы_за_1_кв.2021_ru.pdf",
+    "trust": "A",
+    "sha256": "17eb349c01b4eb0ab2e3e4266653492f629ad8dd7ac0140f6b83f8f1c70227e2",
+    "retrieved": "2026-12-08T13:09:24+00:00",
+    "archive": "17eb349c01b4eb0a.pdf"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": [
+      "только итоги рынка, без разбивки по компаниям"
+    ]
+  },
+  "confidence": 1.0
+}
