@@ -1,52 +1,30 @@
 # Ежедневный прогон
 
-- новых документов: 6
-- новостей-кандидатов: 5
+- новых документов: 7
+- новостей-кандидатов: 0
 - ошибок источников: 0
 
-- ✅ kz 2025 — уверенность 100% → `2025.json`
-- ✅ kz 2026-Q1 — уверенность 100% → `2026-Q1.json`
-- ✅ kz 2026-H1 — уверенность 100% → `2026-H1.json`
-- ✅ kz 2026-Q3 — уверенность 100% → `2026-Q3.json`
-- ✅ kz 2024 — уверенность 100% → `2024.json`
-- ✅ kz 2025-Q1 — уверенность 100% → `2025-Q1.json`
-- ✅ kz 2025-H1 — уверенность 100% → `2025-H1.json`
-- ✅ kz 2025-Q3 — уверенность 100% → `2025-Q3.json`
-- ✅ kz 2023 — уверенность 100% → `2023.json`
-- ✅ kz 2024-Q1 — уверенность 100% → `2024-Q1.json`
-- ✅ kz 2024-H1 — уверенность 100% → `2024-H1.json`
-- ✅ kz 2024-Q3 — уверенность 100% → `2024-Q3.json`
-- ✅ uz 2025-Q1 — уверенность 94% → `2025-Q1.json`
-  - АО "OMAD SUG‘URTA": выплаты в 194.5 раза больше премий — проверить
-  - ао dd general insurance / claims_yoy: None vs -100.0
-  - ао universal sug‘urta / claims_yoy: None vs -100.0
-  - сп аo euroasia insurance / liabilities: None vs 1714742
-  - сп ао euroasia insurance / premiums_yoy: 67.2 vs None
-  - сп ао euroasia insurance / claims_paid: 5256 vs None
-  - сп аo euroasia insurance / premiums: None vs 43119
-  - сп ао euroasia insurance / reinsurance_ceded: 749 vs None
-  - сп ао euroasia insurance / liabilities: 1714.742 vs None
-  - сп ао euroasia insurance / contracts: 199 vs None
-  - сп аo euroasia insurance / claims_paid: None vs 5256
-- 🟡 НУЖНА ПРОВЕРКА uz 2024-H1 — уверенность 89% → `2024-H1.json`
-  - ао unipolis / premiums_yoy: None vs -100.0
-  - ао universal sug‘urta / claims_yoy: None vs -100.0
-  - аo apex insurance / claims_paid: 415174 vs None
-  - аo apex insurance / contracts: 954803 vs None
-  - ао agros hayot / premiums: None vs 7649
-  - сп ао asko-vostok / claims_yoy: None vs -100.0
-  - ао apex insurance / claims_yoy: None vs 241.4
-  - ао apex insurance / claims_paid: None vs 415174
-  - аo euroasia life insurance / claims_yoy: None vs -100.0
-  - ао new life sug‘urta kompaniyasi / premiums_yoy: None vs -100.0
-- ✅ uz 2025-Q3 — уверенность 99% → `2025-Q3.json`
-  - omad sug‘urta aj / premiums_yoy: -100.0 vs None
-  - omad sug‘urta aj / claims_yoy: -100.0 vs None
-  - __market__ / reinsurance_ceded: 4165053 vs None
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-08-v-kazakhstane-s-yanvarya-2027-goda-vvedut-strakhovanie-medra.md
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-08-gosfinnadzor-vozobnovil-vse-litsenzii-strakhovoy-kompanii-ns.md
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-08-kazakhstanskiy-rynok-strakhovaniya-s-yanvarya-po-oktyabr-pok.md
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-08-s-p-povysilo-reyting-nomad-insurance-do-kzaa-i-izmenilo-prog.md
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-08-priostanovlena-litsenziya-strakhovoy-kompanii-nsk-v-kyrgyzst.md
+- ✅ kg 2026-H1 — уверенность 100% → `2026-H1.json`
+- ✅ kg 2026-Q1 — уверенность 100% → `2026-Q1.json`
+- ✅ kg 2026-Q1 — уверенность 100% → `2026-Q1.json`
+- 🟡 НУЖНА ПРОВЕРКА tj 2023-Q1 — уверенность 50% → `2023-Q1.json`
+  - только итоги рынка, без разбивки по компаниям
+  - __market__ / contracts_yoy: None vs 16.8
+  - __market__ / liabilities_yoy: None vs 72.8
+  - __market__ / assets_yoy: None vs 45.1
+  - __market__ / premiums_yoy: None vs 83.0
+  - __market__ / charter_capital_yoy: None vs 23.8
+  - __market__ / claims_paid_yoy: None vs -9.1
+- ✅ tj 2023-H1 — уверенность 100% → `2023-H1.json`
+  - только итоги рынка, без разбивки по компаниям
+- 🟡 НУЖНА ПРОВЕРКА tj 2023-Q3 — уверенность 50% → `2023-Q3.json`
+  - только итоги рынка, без разбивки по компаниям
+  - __market__ / contracts_yoy: None vs 10.3
+  - __market__ / liabilities_yoy: None vs 51.6
+  - __market__ / assets_yoy: None vs 31.5
+  - __market__ / premiums_yoy: None vs 28.8
+  - __market__ / charter_capital_yoy: None vs 19.4
+  - __market__ / claims_paid_yoy: None vs -2.5
+- ✅ ru 2026-Q3 — уверенность 100% → `2026-Q3.json`
 
 REVIEW_REQUIRED

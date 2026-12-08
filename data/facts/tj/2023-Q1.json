@@ -1,0 +1,46 @@
+{
+  "country": "tj",
+  "period": "2023-Q1",
+  "period_type": "cumulative",
+  "currency": "TJS",
+  "unit": "million",
+  "market": {
+    "assets": 779.2,
+    "liabilities": 371.2,
+    "charter_capital": 275.3,
+    "premiums": 119.9,
+    "claims_paid": 4.0,
+    "contracts": 529.9,
+    "assets_yoy": null,
+    "premiums_yoy": null
+  },
+  "companies": [],
+  "notes": "Данные на 31 марта 2023 года. Единица измерения — млн сомони; количество договоров указано в тыс. единиц (529,9 тыс.). Поквартальных данных по отдельным компаниям в документе нет (названы только компании, давшие основной рост: ЗАО «СО «Сугуртаи аввалини милли»» — активы +27,6%, ЗАО СО «Паймон Иншуренс» — +66,5%, ООО «СО БИМА» — в 4,2 раза, ООО СПО «Спитамен Иншуренс» — +13,1%). Рост к прошлому году по тексту: активы +45,1%, обязательства +72,8%, уставный капитал +23,8%, премии +83,0%, договоры +16,8%, выплаты -9,1%. Собственные средства (капитал) 412,7 млн сомони (в тексте), в диаграмме 3 — 412,7. Чистая прибыль 32,8 млн сомони. Количество страховых организаций — 16.",
+  "source": {
+    "id": "tj_nbt_market",
+    "title": "НБТ — Обзор развития страховой системы (квартальные PDF)",
+    "url": "https://www.nbt.tj/files/sugurta/30_08_2023_Obzor_1_2023_ru.pdf.pdf",
+    "trust": "A",
+    "sha256": "333aa7a116352576a8c7c8165795bce003602648206ce2fe50578eed878f1b15",
+    "retrieved": "2026-12-08T11:43:51+00:00",
+    "archive": "333aa7a116352576.pdf"
+  },
+  "extraction": {
+    "agreement": 0.5,
+    "mismatches": [
+      "__market__ / contracts_yoy: None vs 16.8",
+      "__market__ / liabilities_yoy: None vs 72.8",
+      "__market__ / assets_yoy: None vs 45.1",
+      "__market__ / premiums_yoy: None vs 83.0",
+      "__market__ / charter_capital_yoy: None vs 23.8",
+      "__market__ / claims_paid_yoy: None vs -9.1"
+    ]
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": [
+      "только итоги рынка, без разбивки по компаниям"
+    ]
+  },
+  "confidence": 0.5
+}
