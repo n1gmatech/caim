@@ -51,14 +51,14 @@ METRIC = {
     "net_profit": ("Чистая прибыль", "Net profit"),
 }
 T = {
-    "ru": {"home": "Главная", "countries": "Страны", "ranking": "Индекс надёжности", "company": "Компания",
-           "market": "Рынок в цифрах", "source": "Источник", "retrieved": "Получено", "methodology": "Методология",
+    "ru": {"home": "Главная", "countries": "Страны", "ranking": "Компании по премиям", "company": "Компания",
+           "market": "Рынок в цифрах", "source": "Источник", "retrieved": "Получено", "methodology": "Как собираем данные",
            "data": "Открытые данные", "news": "Новости", "reviews": "Аналитика", "guides": "Гайды",
            "about": "О проекте", "ask": "Спросить CAIM", "markets": "Рынки", "companies": "Компании",
            "events": "Мероприятия", "partners": "Партнёрам", "company_posts": "Статьи компаний", "score": "Балл", "grade": "Класс",
            "period": "Период", "cite": "Как цитировать", "download": "Скачать", "updated": "Обновлено"},
     "en": {"home": "Home", "countries": "Countries", "ranking": "Reliability index", "company": "Company",
-           "market": "Market in numbers", "source": "Source", "retrieved": "Retrieved", "methodology": "Methodology",
+           "market": "Market in numbers", "source": "Source", "retrieved": "Retrieved", "methodology": "How we collect data",
            "data": "Open data", "news": "News", "reviews": "Analysis", "guides": "Guides",
            "about": "About", "ask": "Ask CAIM", "markets": "Markets", "companies": "Companies",
            "events": "Events", "partners": "Partners", "company_posts": "Company articles", "score": "Score", "grade": "Grade",
@@ -131,6 +131,7 @@ def read_md(folder: Path) -> list[dict]:
         if m:
             for line in m.group(1).splitlines():
                 k, _, v = line.partition(":")
+                v = re.sub(r"\s+#[^\"]*$", "", v)  # комментарий в конце строки
                 try:
                     meta[k.strip()] = json.loads(v.strip())
                 except json.JSONDecodeError:
@@ -265,7 +266,7 @@ class Site:
         ld = [{"@type": "WebSite", "@id": self.base + "/#site", "name": self.cfg["brand"], "url": self.base + "/",
                "inLanguage": self.cfg["languages"], "publisher": {"@id": self.base + "/#org"}}]
         text = " ".join(f"{c['name']}: премии {fmt(c['premiums'])} {UNIT_RU.get(c['unit'] or '', '')} {c['currency']} "
-                        f"за {c['period']}, лидер индекса — {c['leader']}." for c in cards if c["period"])
+                        f"за {c['period']}, крупнейшая компания по премиям — {c['leader']}." for c in cards if c["period"])
         self.render("home.html", path, lang, title, self.cfg[f"tagline_{lang}"], ld,
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
                     latest={k: v[:16] for k, v in self.articles.items()},
@@ -310,8 +311,8 @@ class Site:
         name = c[f"name_{lang}"]
         history = sorted([f for f in facts if f["country"] == code], key=lambda f: period_key(f["period"]))
         units = UNIT_RU if lang == "ru" else UNIT_EN
-        title = (f"Страховой рынок: {name} — премии, выплаты, рейтинг надёжности страховых компаний"
-                 if lang == "ru" else f"{name} insurance market — premiums, claims, insurer reliability index")
+        title = (f"Страховой рынок: {name} — премии и выплаты страховых компаний"
+                 if lang == "ru" else f"{name} insurance market — premiums and claims by insurer")
         desc = (f"Официальные данные регулятора ({c['regulator_ru']}) по каждой страховой компании: {name}."
                 if lang == "ru" else f"Official regulator data on every insurer in {name}.")
         ld = [{"@type": "BreadcrumbList", "itemListElement": [
@@ -324,7 +325,7 @@ class Site:
             mk = f.get("market") or {}
             text = (f"{name}, {r['period']}: премии {fmt(mk.get('premiums'))}, выплаты {fmt(mk.get('claims_paid'))} "
                     f"{units.get(f.get('unit'), '')} {f.get('currency')}. Источник: {f['source']['title']} ({f['source']['url']}). "
-                    + " ".join(f"{x['rank']}. {x['name']} — индекс {x['score']} ({x['grade']}), уровень выплат "
+                    + " ".join(f"{x['rank']}. {x['name']} — премии {fmt(x['metrics'].get('premiums'))}, уровень выплат "
                                f"{pct(x['raw']['payout_ratio'])}." for x in r["rows"]))
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
                     code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth)
@@ -337,9 +338,9 @@ class Site:
                 for comp in f["companies"]:
                     if comp.get("id") == row["id"]:
                         series.append({"period": f["period"], "m": comp.get("metrics") or {}})
-            t = (f"{row['name']} ({name}): надёжность, выплаты, премии — индекс CAIM"
-                 if lang == "ru" else f"{row['name']} ({name}): reliability, claims, premiums")
-            d = (f"{row['name']}: индекс надёжности {row['score']} из 100 ({row['grade']}), место {row['rank']} "
+            t = (f"{row['name']} ({name}): премии, выплаты, показатели по данным регулятора"
+                 if lang == "ru" else f"{row['name']} ({name}): premiums, claims, regulator data")
+            d = (f"{row['name']}: {row['rank']}-е место по премиям "
                  f"из {row.get('of', len(r['rows']))}{' (' + row['group_ru'].lower() + ')' if row.get('group_ru') else ''}, уровень выплат {pct(row['raw']['payout_ratio'])} за {r['period']}.")
             ld = [{"@type": "Organization", "name": row["name"], "address": {"@type": "PostalAddress", "addressCountry": code.upper()}},
                   {"@type": "BreadcrumbList", "itemListElement": [
@@ -366,8 +367,9 @@ class Site:
     def methodology_page(self):
         md = self.meth
         text = " ".join(f"{v['title_ru']} ({v['formula']}, вес {v['weight']}): {v['why_ru']}" for v in md["indicators"].values())
-        self.render("methodology.html", "/ru/methodology/", "ru", "Методология индекса надёжности CAIM",
-                    "Как считается индекс надёжности страховых компаний Центральной Азии: формулы, веса, источники.",
+        text = "Откуда берутся цифры, как они проверяются и как сообщить об ошибке."
+        self.render("methodology.html", "/ru/methodology/", "ru", "Как мы собираем данные",
+                    "Откуда берутся цифры о страховом рынке Центральной Азии, как они проверяются и как сообщить об ошибке.",
                     [], alt={"ru": "/ru/methodology/", "en": "/ru/methodology/"}, text_for_ai=text, m=md)
 
     def articles_pages(self):

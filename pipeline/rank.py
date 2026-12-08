@@ -105,7 +105,9 @@ def _rank_group(f: dict, companies: list[dict], group, prev_year: dict | None, m
                      "parts": parts,
                      "missing": [k for k in meth["indicators"] if k not in parts],
                      "metrics": m})
-    rows.sort(key=lambda r: -r["score"])
+    # Сайт не выставляет оценок: место в списке = место по премиям. Баллы считаются только для
+    # внутренней аналитики и на страницах не показываются.
+    rows.sort(key=lambda r: -(_n(r["metrics"].get("premiums")) or 0))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
         r["of"] = len(rows)

@@ -98,7 +98,7 @@ def quarterly() -> list[str]:
     for country, cr in rank.compute().items():
         name = cfg["countries"].get(country, {}).get("name_ru", country)
         res = write.quarterly_review(cr, name)
-        title = f"Страховой рынок: {name}, {cr['period']} — цифры, лидеры, индекс надёжности"
+        title = f"Страховой рынок: {name}, {cr['period']} — цифры и крупнейшие компании"
         path = write.save_article("reviews", f"{country}-{cr['period']}", title, res["text"],
                                   {"country": country, "period": cr["period"], "verified": res["approved"]})
         needs_review |= not res["approved"]

@@ -32,13 +32,13 @@
   {% if list %}
   <div class="scroll">
   <table class="dir">
-    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Индекс CAIM</th><th>Статус</th></tr></thead>
+    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Доля рынка</th><th>Статус</th></tr></thead>
     <tbody>
     {% for r in list %}
       <tr data-type="{{ r.type or '' }}{% if r.reinsurance %} reinsurer{% endif %}" data-name="{{ (r.name ~ ' ' ~ (r.short_name or ''))|lower }}">
         <td><a class="co" href="/ru/companies/{{ r.id }}/">{{ r.short_name or r.name }}</a>{% if r.featured %} <span class="tag-partner">Карточка компании</span>{% endif %}{% if r.short_name and r.short_name != r.name %}<div class="co-legal">{{ r.name }}</div>{% endif %}</td>
         <td class="muted">{{ types.get(r.type, '—') if r.type else '—' }}{% if r.reinsurance == 'inward' %}<div class="co-legal">+ входящее перестрахование</div>{% endif %}</td>
-        <td class="n num">{{ r.ranked.score|fmt if r.ranked else '—' }}</td>
+        <td class="n num">{{ r.ranked.raw.scale|pct if r.ranked else '—' }}</td>
         <td>{% if r.status == 'active' %}<span class="st st-ok">Действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Отозвана</span>{% else %}—{% endif %}</td>
       </tr>
     {% endfor %}
@@ -56,7 +56,7 @@
 <aside class="note-box">
   <div>
     <h3>Расширенная карточка компании</h3>
-    <p>Компания может дополнить свою карточку описанием, руководством, продуктами и контактами. Цифры из отчётности регулятора и индекс от этого не меняются</p>
+    <p>Компания может дополнить свою карточку описанием, руководством, продуктами и контактами. Цифры из отчётности регулятора от этого не меняются</p>
   </div>
   <a class="btn btn-quiet" href="/ru/partners/#cards">Условия</a>
 </aside>

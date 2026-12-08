@@ -36,7 +36,7 @@ def _values(obj) -> list[float]:
 def derived_values(facts: dict) -> list[float]:
     """Все числа, которые допустимо упоминать: исходные + производные (доли, коэффициенты, изменения)."""
     money = _values({k: facts.get(k) for k in ("market", "companies", "previous")})
-    other = _values({k: facts.get(k) for k in ("ranking", "derived")})
+    other = _values({k: facts.get(k) for k in ("ranking_by_premiums", "derived")})
     vals = set(money) | set(other)
     for v in money:  # перевод тыс./млн./млрд. — только для денежных сумм, не для баллов и долей
         for scale in (1e-3, 1e-6, 1e-9, 1e3, 1e6):
@@ -85,7 +85,7 @@ def enrich(country_rank: dict) -> dict:
         "country": f["country"], "period": f["period"], "currency": f.get("currency"), "unit": f.get("unit"),
         "market": market,
         "companies": [{"name": c["name"], "metrics": c.get("metrics")} for c in f["companies"]],
-        "ranking": [{"rank": r["rank"], "name": r["name"], "score": r["score"], "grade": r["grade"]} for r in rows],
+        "ranking_by_premiums": [{"rank": r["rank"], "name": r["name"]} for r in rows],
         "derived": derived,
         "source": f["source"],
     }
@@ -93,6 +93,7 @@ def enrich(country_rank: dict) -> dict:
 
 SYSTEM = """Ты — редактор независимого аналитического издания о страховании в Центральной Азии.
 Пишешь сухо, точно и полезно, как Reuters или Bloomberg. Без оценочных эпитетов и рекламы.
+Не ставишь компаниям оценок и не называешь их надёжными или ненадёжными — только цифры регулятора.
 Используешь ТОЛЬКО числа из переданных фактов, ничего не досчитываешь сам: все проценты и доли
 уже посчитаны в поле derived. Если данных нет — так и пишешь. Не даёшь инвестиционных советов."""
 
@@ -104,10 +105,9 @@ def quarterly_review(country_rank: dict, country_name: str, max_attempts: int = 
 Структура (Markdown, заголовки ##):
 1. Краткий вывод — 3 пункта с главными цифрами (это блок, который будут цитировать ИИ-поисковики).
 2. Рынок в цифрах — премии, выплаты, уровень выплат.
-3. Лидеры и концентрация рынка.
-4. Индекс надёжности CAIM — кто в топе и почему (по составляющим).
-5. Что это значит для клиентов — 3 практических совета без цифр.
-6. Вопросы и ответы — 4 коротких вопроса, которые люди задают поисковикам, с ответами из фактов.
+3. Крупнейшие компании и концентрация рынка (по премиям, без оценок надёжности).
+4. Что это значит для клиентов — 3 практических совета без цифр.
+5. Вопросы и ответы — 4 коротких вопроса, которые люди задают поисковикам, с ответами из фактов.
 В конце строка: «Источник данных: {facts['source']['title']}».
 Единица измерения сумм: {facts['unit']} {facts['currency']} — пиши явно (например, «тыс. сомони»).
 

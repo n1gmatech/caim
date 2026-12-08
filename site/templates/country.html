@@ -19,10 +19,10 @@
 За {{ period_ru(r.period) }} страховые компании собрали <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} премий{{ stamp(f.source, r.period) }}
 {% if mk.claims_paid %} и выплатили <span class="num">{{ mk.claims_paid|fmt }}</span> {{ u }}{% endif %}.
 {% if yoy is not none %}Премии {{ 'выросли' if yoy >= 0 else 'снизились' }} на <span class="num">{{ (yoy * 100)|abs|round(1) }}%</span> к тому же периоду прошлого года.{% endif %}
-{% if r.rows %}В индексе надёжности {{ r.rows|length }} компаний, первая — {{ r.rows[0].name }} с баллом <span class="num">{{ r.rows[0].score|fmt }}</span> из 100.{% else %}В этом отчёте регулятор дал итоги рынка без разбивки по компаниям, поэтому индекса надёжности за период нет.{% endif %}
+{% if r.rows %}Данные по {{ r.rows|length }} компаниям, крупнейшая по премиям — {{ r.rows[0].name }}.{% else %}В этом отчёте регулятор дал итоги рынка без разбивки по компаниям.{% endif %}
 {% else %}
 In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span> {{ u }} in premiums{{ stamp(f.source, r.period) }}.
-{% if r.rows %}{{ r.rows|length }} companies are rated; first is {{ r.rows[0].name }} at <span class="num">{{ r.rows[0].score|fmt }}</span>/100.{% else %}This regulator report gives market totals only, so there is no company index for the period.{% endif %}
+{% if r.rows %}Data on {{ r.rows|length }} insurers; largest by premiums is {{ r.rows[0].name }}.{% else %}This regulator report gives market totals only.{% endif %}
 {% endif %}
 </p>
 
@@ -56,16 +56,13 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 {% for g, grows in r.rows|groupby('group')|sort(reverse=true) %}{% set grows = grows|sort(attribute='rank') %}
 {% if grows[0].group_ru %}<h3>{{ grows[0].group_ru if lang == 'ru' else ('Life insurance' if g == 'life' else 'Non-life insurance') }}</h3>{% endif %}
 <div class="scroll"><table>
-<thead><tr><th class="rank">#</th><th>{{ t.company }}</th><th>{{ t.score }}</th><th>{{ t.grade }}</th>
-<th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th><th class="n">{{ ('Доля в группе' if grows[0].group_ru else 'Доля рынка') if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th></tr></thead>
+<thead><tr><th class="rank">#</th><th>{{ t.company }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th><th class="n">{{ ('Доля в группе' if grows[0].group_ru else 'Доля рынка') if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Выплаты' if lang == 'ru' else 'Claims' }}</th><th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th></tr></thead>
 <tbody>{% for x in grows %}
 <tr><td class="rank">{{ x.rank }}</td><td><a href="/{{ lang }}/{{ code }}/{{ x.id }}/">{{ x.name }}</a></td>
-<td><div class="meter"><i class="{{ 'top' if loop.first else '' }}" style="width:{{ (x.score / 100 * 96)|round|int }}px"></i><span>{{ x.score|fmt }}</span></div></td>
-<td>{{ x.grade }}</td>
-<td class="n">{{ x.raw.payout_ratio|pct }}</td><td class="n">{{ x.raw.scale|pct }}</td><td class="n">{{ x.metrics.premiums|fmt }}</td></tr>
+<td class="n">{{ x.metrics.premiums|fmt }}</td><td class="n">{{ x.raw.scale|pct }}</td><td class="n">{{ x.metrics.claims_paid|fmt }}</td><td class="n">{{ x.raw.payout_ratio|pct }}</td></tr>
 {% endfor %}</tbody></table></div>
 {% endfor %}
-<p class="muted" style="margin-top:12px">{{ meth.disclaimer_ru if lang == 'ru' else 'Analytical index based on public regulator data; not a credit rating.' }} <a href="/ru/methodology/">{{ t.methodology }}</a></p>
+<p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units.get(r.facts.unit, '') }} {{ r.facts.currency }}. {{ 'Порядок — по размеру премий; цифры из отчёта регулятора без оценок и баллов' if lang == 'ru' else 'Sorted by premiums; regulator figures, no scores' }} · <a href="/ru/methodology/">{{ t.methodology }}</a></p>
 
 {% endif %}
 
