@@ -1,0 +1,37 @@
+{
+  "country": "tj",
+  "period": "2023-H1",
+  "period_type": "cumulative",
+  "currency": "TJS",
+  "unit": "million",
+  "market": {
+    "assets": 766.8,
+    "liabilities": 331.5,
+    "charter_capital": 333.4,
+    "premiums": 194.3,
+    "claims_paid": 9.8,
+    "contracts": 1032.2
+  },
+  "companies": [],
+  "notes": "Данные на 30 июня 2023 г. Количество договоров (contracts) указано в тыс. единиц (1 032,2 тыс.), не в млн. В документе нет абсолютных значений по отдельным компаниям, только темпы роста, поэтому список компаний пуст. Темпы роста к аналогичному периоду 2022 г. по рынку: активы +33,3%, обязательства +53,0%, уставный капитал +19,3%, премии +16,8%, выплаты -3,1%, договоры +13,4%.",
+  "source": {
+    "id": "tj_nbt_market",
+    "title": "НБТ — Обзор развития страховой системы (квартальные PDF)",
+    "url": "https://www.nbt.tj/files/sugurta/30_08_2023_Obzor__6_2023_ru.pdf.pdf",
+    "trust": "A",
+    "sha256": "7701e08e79f7b54e74d2e47c3d4fa30a5f8ad386d8801ed9147dd1b74e621ae9",
+    "retrieved": "2026-12-08T11:43:53+00:00",
+    "archive": "7701e08e79f7b54e.pdf"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": [
+      "только итоги рынка, без разбивки по компаниям"
+    ]
+  },
+  "confidence": 1.0
+}

@@ -1,0 +1,1136 @@
+{
+  "country": "ru",
+  "period": "2026-Q3",
+  "period_type": "cumulative",
+  "currency": "RUB",
+  "unit": "thousand",
+  "market": {
+    "assets": null,
+    "solvency_ratio": null
+  },
+  "companies": [
+    {
+      "name": "Публичное акционерное общество Страховая Компания \"Росгосстрах\"",
+      "metrics": {
+        "assets": 100585157.98326,
+        "solvency_ratio": 1.22
+      },
+      "id": "publichnoe-aktsionernoe-obschestvo-strakhovaya-kompaniya-rosgosstrakh"
+    },
+    {
+      "name": "Страховое Акционерное Общество \"Медэкспресс\"",
+      "metrics": {
+        "assets": 935781.50607,
+        "solvency_ratio": 1.12
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-medekspress"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Медицинское страховое общество \"Панацея\"",
+      "metrics": {
+        "assets": 185351.33,
+        "solvency_ratio": 1.5
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-meditsinskoe-strakhovoe-obschestvo-panatseya"
+    },
+    {
+      "name": "Акционерное общество \"Т-Страхование\"",
+      "metrics": {
+        "assets": 55306576.59541,
+        "solvency_ratio": 1.68
+      },
+      "id": "aktsionernoe-obschestvo-t-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"АльфаСтрахование - ОМС\"",
+      "metrics": {
+        "assets": 876568.57911,
+        "solvency_ratio": 5.15
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-alfastrakhovanie-oms"
+    },
+    {
+      "name": "Акционерное общество \"Страховая Компания \"СОЛИДАРНОСТЬ\"",
+      "metrics": {
+        "assets": 640031.9902,
+        "solvency_ratio": 1.22
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-solidarnost"
+    },
+    {
+      "name": "Акционерное общество Страховая компания \"Турикум\"",
+      "metrics": {
+        "assets": 4999953.55112,
+        "solvency_ratio": 3.35
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-turikum"
+    },
+    {
+      "name": "Акционерное общество \"Русское перестраховочное общество\"",
+      "metrics": {
+        "assets": 4899233.33746,
+        "solvency_ratio": 2.55
+      },
+      "id": "aktsionernoe-obschestvo-russkoe-perestrakhovochnoe-obschestvo"
+    },
+    {
+      "name": "Акционерное общество \"Зетта Страхование\"",
+      "metrics": {
+        "assets": 21467841.40692,
+        "solvency_ratio": 1.27
+      },
+      "id": "aktsionernoe-obschestvo-zetta-strakhovanie"
+    },
+    {
+      "name": "Страховое акционерное общество \"ЛЕКСГАРАНТ\"",
+      "metrics": {
+        "assets": 1001888.53779,
+        "solvency_ratio": 1.13
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-leksgarant"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая Компания \"Гелиос\"",
+      "metrics": {
+        "assets": 5851539.25312,
+        "solvency_ratio": 1.09
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-gelios"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"АМТ Страхование\"",
+      "metrics": {
+        "assets": 1460830.45719,
+        "solvency_ratio": 1.1
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-amt-strakhovanie"
+    },
+    {
+      "name": "Страховое Акционерное Общество \"Геополис\"",
+      "metrics": {
+        "assets": 7677547.55226,
+        "solvency_ratio": 7.24
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-geopolis"
+    },
+    {
+      "name": "Акционерное общество Страховая компания \"БАСК\"",
+      "metrics": {
+        "assets": 1162764.63967,
+        "solvency_ratio": 1.13
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-bask"
+    },
+    {
+      "name": "акционерное общество \"Страховая компания \"Чувашия-Мед\"",
+      "metrics": {
+        "assets": 366460.00476,
+        "solvency_ratio": 1.85
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-chuvashiya-med"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая фирма \"Адонис\"",
+      "metrics": {
+        "assets": 900062.91208,
+        "solvency_ratio": 1.57
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-firma-adonis"
+    },
+    {
+      "name": "Страховое акционерное общество \"ВСК\"",
+      "metrics": {
+        "assets": 150196955.71133,
+        "solvency_ratio": 1.21
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-vsk"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая медицинская компания РЕСО-Мед\"",
+      "metrics": {
+        "assets": 1112114.25495,
+        "solvency_ratio": 1.88
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-kompaniya-reso-med"
+    },
+    {
+      "name": "Акционерное общество \"Страховая компания \"ПАРИ\"",
+      "metrics": {
+        "assets": 16055495.88682,
+        "solvency_ratio": 1.7
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-pari"
+    },
+    {
+      "name": "Страховое публичное акционерное общество \"Ингосстрах\"",
+      "metrics": {
+        "assets": 317013170.02943,
+        "solvency_ratio": 1.26
+      },
+      "id": "strakhovoe-publichnoe-aktsionernoe-obschestvo-ingosstrakh"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"ТИТ\"",
+      "metrics": {
+        "assets": 1712429.73127,
+        "solvency_ratio": 1.59
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-tit"
+    },
+    {
+      "name": "Акционерное общество \"Страховое общество газовой промышленности\"",
+      "metrics": {
+        "assets": 664362476.76113,
+        "solvency_ratio": 1.52
+      },
+      "id": "aktsionernoe-obschestvo-strakhovoe-obschestvo-gazovoy-promyshlennosti"
+    },
+    {
+      "name": "Страховое акционерное общество \"РЕСО-Гарантия\"",
+      "metrics": {
+        "assets": 174243676.37573,
+        "solvency_ratio": 1.67
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-reso-garantiya"
+    },
+    {
+      "name": "Акционерное общество Страховая компания \"Чулпан\"",
+      "metrics": {
+        "assets": 5205271.03844,
+        "solvency_ratio": 5.55
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-chulpan"
+    },
+    {
+      "name": "Публичное акционерное общество \"Группа Ренессанс Страхование\"",
+      "metrics": {
+        "assets": 62960430.8827,
+        "solvency_ratio": 1.1
+      },
+      "id": "publichnoe-aktsionernoe-obschestvo-gruppa-renessans-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания \"Согласие\"",
+      "metrics": {
+        "assets": 57562692.577,
+        "solvency_ratio": 1.15
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-soglasie"
+    },
+    {
+      "name": "общество с ограниченной ответственностью \"Страховая компания \"Капитал-полис\"",
+      "metrics": {
+        "assets": 1401579.03989,
+        "solvency_ratio": 1.59
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-kapital-polis"
+    },
+    {
+      "name": "АКЦИОНЕРНОЕ ОБЩЕСТВО «АСТРАМЕД-МС» (СТРАХОВАЯ МЕДИЦИНСКАЯ КОМПАНИЯ)",
+      "metrics": {
+        "assets": 535994.97753,
+        "solvency_ratio": 1.53
+      },
+      "id": "aktsionernoe-obschestvo-astramed-ms-strakhovaya-meditsinskaya-kompaniya"
+    },
+    {
+      "name": "Акционерное общество \"Д2 Страхование\"",
+      "metrics": {
+        "assets": 4464841.27519,
+        "solvency_ratio": 2.96
+      },
+      "id": "aktsionernoe-obschestvo-d2-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Московская акционерная страховая компания\"",
+      "metrics": {
+        "assets": 24137991.59669,
+        "solvency_ratio": 2.12
+      },
+      "id": "aktsionernoe-obschestvo-moskovskaya-aktsionernaya-strakhovaya-kompaniya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая медицинская компания \"Урал-Рецепт М\"",
+      "metrics": {
+        "assets": 224017.38312,
+        "solvency_ratio": 1.79
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-kompaniya-ural-retsept-m"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «РБ Страхование»",
+      "metrics": {
+        "assets": 1607331.49121,
+        "solvency_ratio": 3.43
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-rb-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Страховое общество \"Талисман\"",
+      "metrics": {
+        "assets": 448668.24569,
+        "solvency_ratio": 1.22
+      },
+      "id": "aktsionernoe-obschestvo-strakhovoe-obschestvo-talisman"
+    },
+    {
+      "name": "Акционерное общество \"Совкомбанк страхование\"",
+      "metrics": {
+        "assets": 33404461.84319,
+        "solvency_ratio": 1.72
+      },
+      "id": "aktsionernoe-obschestvo-sovkombank-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"ГУТА-Страхование\"",
+      "metrics": {
+        "assets": 1469327.96844,
+        "solvency_ratio": 1.25
+      },
+      "id": "aktsionernoe-obschestvo-guta-strakhovanie"
+    },
+    {
+      "name": "Публичное акционерное общество \"Страховая акционерная компания \"ЭНЕРГОГАРАНТ\"",
+      "metrics": {
+        "assets": 28310199.25406,
+        "solvency_ratio": 1.72
+      },
+      "id": "publichnoe-aktsionernoe-obschestvo-strakhovaya-aktsionernaya-kompaniya-energogarant"
+    },
+    {
+      "name": "Акционерное общество Страховая компания \"Армеец\"",
+      "metrics": {
+        "assets": 906875.76402,
+        "solvency_ratio": 1.05
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-armeets"
+    },
+    {
+      "name": "Акционерное общество \"Государственная медицинская страховая компания \"Заполярье\"",
+      "metrics": {
+        "assets": 512123.82696,
+        "solvency_ratio": 1.73
+      },
+      "id": "aktsionernoe-obschestvo-gosudarstvennaya-meditsinskaya-strakhovaya-kompaniya-zapolyare"
+    },
+    {
+      "name": "Акционерное общество \"Страховая компания \"Двадцать первый век\"",
+      "metrics": {
+        "assets": 2827094.41263,
+        "solvency_ratio": 1.11
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-dvadtsat-pervyy-vek"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Медицинская страховая компания \"ИНКО-МЕД\"",
+      "metrics": {
+        "assets": 609532.52117,
+        "solvency_ratio": 1.71
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-meditsinskaya-strakhovaya-kompaniya-inko-med"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"Гранта\"",
+      "metrics": {
+        "assets": 4425837.2675,
+        "solvency_ratio": 7.16
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-granta"
+    },
+    {
+      "name": "Акционерное общество \"Городская страховая медицинская компания\"",
+      "metrics": {
+        "assets": 686296.36325,
+        "solvency_ratio": 2.21
+      },
+      "id": "aktsionernoe-obschestvo-gorodskaya-strakhovaya-meditsinskaya-kompaniya"
+    },
+    {
+      "name": "акционерное общество \"Чувашская медицинская страховая компания\"",
+      "metrics": {
+        "assets": 146163.48647,
+        "solvency_ratio": 1.15
+      },
+      "id": "aktsionernoe-obschestvo-chuvashskaya-meditsinskaya-strakhovaya-kompaniya"
+    },
+    {
+      "name": "Акционерное общество \"Медицинская акционерная страховая компания\"",
+      "metrics": {
+        "assets": 2910749.16656,
+        "solvency_ratio": 6.24
+      },
+      "id": "aktsionernoe-obschestvo-meditsinskaya-aktsionernaya-strakhovaya-kompaniya"
+    },
+    {
+      "name": "Акционерное общество \"АльфаСтрахование\"",
+      "metrics": {
+        "assets": 334385335.52245,
+        "solvency_ratio": 1.38
+      },
+      "id": "aktsionernoe-obschestvo-alfastrakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Объединенная страховая компания\"",
+      "metrics": {
+        "assets": 3097931.25928,
+        "solvency_ratio": 1.23
+      },
+      "id": "aktsionernoe-obschestvo-obedinennaya-strakhovaya-kompaniya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая медицинская организация \"СИМАЗ-МЕД\"",
+      "metrics": {
+        "assets": 443367.59307,
+        "solvency_ratio": 2.01
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-organizatsiya-simaz-med"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Страховая медицинская компания «Забайкалмедстрах»",
+      "metrics": {
+        "assets": 348854.50451,
+        "solvency_ratio": 1.94
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-kompaniya-zabaykalmedstrakh"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Абсолют Страхование\"",
+      "metrics": {
+        "assets": 11954008.85083,
+        "solvency_ratio": 1.24
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-absolyut-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Страховая компания \"Астро-Волга\"",
+      "metrics": {
+        "assets": 16409172.70403,
+        "solvency_ratio": 2.2
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-astro-volga"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"ИНСАЙТ\"",
+      "metrics": {
+        "assets": 4114444.22851,
+        "solvency_ratio": 1.49
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-insayt"
+    },
+    {
+      "name": "Акционерное общество «Баланс Страхование»",
+      "metrics": {
+        "assets": 23778089.202,
+        "solvency_ratio": 4.77
+      },
+      "id": "aktsionernoe-obschestvo-balans-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество «Лучи Страхование»",
+      "metrics": {
+        "assets": 1304450.33068,
+        "solvency_ratio": 1.49
+      },
+      "id": "aktsionernoe-obschestvo-luchi-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Страховая медицинская компания \"Сахамедстрах\"",
+      "metrics": {
+        "assets": 445131.74326,
+        "solvency_ratio": 3.44
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-meditsinskaya-kompaniya-sakhamedstrakh"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"Мегарусс-Д\"",
+      "metrics": {
+        "assets": 1554696.69291,
+        "solvency_ratio": 2.6
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-megaruss-d"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания НИК\"",
+      "metrics": {
+        "assets": 4127304.50181,
+        "solvency_ratio": 3.17
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-nik"
+    },
+    {
+      "name": "Акционерное общество \"Страховая компания \"РСХБ-Страхование\"",
+      "metrics": {
+        "assets": 22933571.98141,
+        "solvency_ratio": 1.24
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-rskhb-strakhovanie"
+    },
+    {
+      "name": "Акционерное общество \"Боровицкое страховое общество\"",
+      "metrics": {
+        "assets": 2159051.70404,
+        "solvency_ratio": 1.11
+      },
+      "id": "aktsionernoe-obschestvo-borovitskoe-strakhovoe-obschestvo"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Международная страховая компания \"АйАйСи\"",
+      "metrics": {
+        "assets": 449438.9057,
+        "solvency_ratio": 1.27
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-mezhdunarodnaya-strakhovaya-kompaniya-ayaysi"
+    },
+    {
+      "name": "Акционерное общество \"Группа страховых компаний \"Югория\"",
+      "metrics": {
+        "assets": 48402352.42123,
+        "solvency_ratio": 1.12
+      },
+      "id": "aktsionernoe-obschestvo-gruppa-strakhovykh-kompaniy-yugoriya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания ИНТЕРИ\"",
+      "metrics": {
+        "assets": 1891903.88283,
+        "solvency_ratio": 2.01
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-interi"
+    },
+    {
+      "name": "Акционерное общество \"Страховая бизнес группа\"",
+      "metrics": {
+        "assets": 3221675.88562,
+        "solvency_ratio": 3.88
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-biznes-gruppa"
+    },
+    {
+      "name": "Акционерное общество \"Страховая компания \"СОГАЗ-Мед\"",
+      "metrics": {
+        "assets": 7980055.60484,
+        "solvency_ratio": 1.57
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-sogaz-med"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Паритет-СК\"",
+      "metrics": {
+        "assets": 747714.48923,
+        "solvency_ratio": 1.08
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-paritet"
+    },
+    {
+      "name": "Акционерное общество Страховая группа \"Спасские ворота\"",
+      "metrics": {
+        "assets": 1812365.45618,
+        "solvency_ratio": 1.76
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-gruppa-spasskie-vorota"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Газпром страхование\"",
+      "metrics": {
+        "assets": 49923503.659,
+        "solvency_ratio": 3.95
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-gazprom-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"АльфаСтрахование-Жизнь\"",
+      "metrics": {
+        "assets": 327635107.84834,
+        "solvency_ratio": 2.47
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-alfastrakhovanie-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Согласие-Вита\"",
+      "metrics": {
+        "assets": 12740782.87737,
+        "solvency_ratio": 1.13
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-soglasie-vita"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховое медицинское общество \"Спасение\"",
+      "metrics": {
+        "assets": 686070.63945,
+        "solvency_ratio": 1.45
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovoe-meditsinskoe-obschestvo-spasenie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая медицинская организация \"Восточно-страховой альянс\"",
+      "metrics": {
+        "assets": 213275.66948,
+        "solvency_ratio": 1.41
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-organizatsiya-vostochno-strakhovoy-alyans"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Международная Страховая Группа\"",
+      "metrics": {
+        "assets": 1984759.63092,
+        "solvency_ratio": 2.83
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-mezhdunarodnaya-strakhovaya-gruppa"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания «Эверия Лайф»",
+      "metrics": {
+        "assets": 17798994.11532,
+        "solvency_ratio": 3.44
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-everiya-layf"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Капитал Медицинское Страхование\"",
+      "metrics": {
+        "assets": 1958117.65056,
+        "solvency_ratio": 7.93
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-kapital-meditsinskoe-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Сбербанк страхование жизни\"",
+      "metrics": {
+        "assets": 1047395606.49707,
+        "solvency_ratio": 5
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-sberbank-strakhovanie-zhizni"
+    },
+    {
+      "name": "Акционерное общество \"Русский Стандарт Страхование\"",
+      "metrics": {
+        "assets": 5701653.76989,
+        "solvency_ratio": 1.25
+      },
+      "id": "aktsionernoe-obschestvo-russkiy-standart-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"АСКОР\"",
+      "metrics": {
+        "assets": 1806033.31232,
+        "solvency_ratio": 1.57
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-askor"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Страховой Дом «БСД»",
+      "metrics": {
+        "assets": 1607422.91293,
+        "solvency_ratio": 1.26
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovoy-dom-bsd"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания Доминанта\"",
+      "metrics": {
+        "assets": 465568.43898,
+        "solvency_ratio": 1.14
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-dominanta"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"СК \"Экспресс-страхование\"",
+      "metrics": {
+        "assets": 530867.36554,
+        "solvency_ratio": 1.18
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-ekspress-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"Ингосстрах-Жизнь\"",
+      "metrics": {
+        "assets": 51693774.80631,
+        "solvency_ratio": 1.92
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-ingosstrakh-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания СОГАЗ-ЖИЗНЬ\"",
+      "metrics": {
+        "assets": 582735988.1939,
+        "solvency_ratio": 2.13
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-sogaz-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Вита-страхование\"",
+      "metrics": {
+        "assets": 1781441.17516,
+        "solvency_ratio": 2.78
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-vita-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Зетта Страхование жизни\"",
+      "metrics": {
+        "assets": 26156902.00207,
+        "solvency_ratio": 2.22
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-zetta-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"Ингосстрах-М\"",
+      "metrics": {
+        "assets": 2380100.6895,
+        "solvency_ratio": 18.34
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-ingosstrakh-m"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Независимая страховая группа\"",
+      "metrics": {
+        "assets": 13527518.04459,
+        "solvency_ratio": 1.79
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-nezavisimaya-strakhovaya-gruppa"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"АК БАРС СТРАХОВАНИЕ\"",
+      "metrics": {
+        "assets": 3352264.79432,
+        "solvency_ratio": 1.79
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-ak-bars-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью страховая компания \"ДЕЛО ЖИЗНИ\"",
+      "metrics": {
+        "assets": 2524182.63694,
+        "solvency_ratio": 3.24
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-delo-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Росгосстрах Жизнь\"",
+      "metrics": {
+        "assets": 338634347.02646,
+        "solvency_ratio": 3.17
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-rosgosstrakh-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «ПСБ Страхование»",
+      "metrics": {
+        "assets": 6144230.13639,
+        "solvency_ratio": 1.68
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-psb-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"АК БАРС-Мед\"",
+      "metrics": {
+        "assets": 1892558.11676,
+        "solvency_ratio": 1.91
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-ak-bars-med"
+    },
+    {
+      "name": "Акционерное общество «Страховая компания ГАРДИЯ»",
+      "metrics": {
+        "assets": 53622142.81909,
+        "solvency_ratio": 10.19
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-gardiya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"РУССКОЕ СТРАХОВОЕ ОБЩЕСТВО \"ЕВРОИНС\"",
+      "metrics": {
+        "assets": 3559343.96226,
+        "solvency_ratio": 1.23
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-russkoe-strakhovoe-obschestvo-evroins"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая медицинская организация \"Чулпан-Мед\"",
+      "metrics": {
+        "assets": 192532.97882,
+        "solvency_ratio": 1.54
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-organizatsiya-chulpan-med"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания Чабб\"",
+      "metrics": {
+        "assets": 3111706.28535,
+        "solvency_ratio": 4.96
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-chabb"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания \"Ренессанс Жизнь\"",
+      "metrics": {
+        "assets": 254249462.35276,
+        "solvency_ratio": 1.26
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-renessans-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Капитал Лайф Страхование Жизни\"",
+      "metrics": {
+        "assets": 74861697.80745,
+        "solvency_ratio": 2.28
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-kapital-layf-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая Компания Чабб Жизнь\"",
+      "metrics": {
+        "assets": 837148.63368,
+        "solvency_ratio": 1.78
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-chabb-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Чулпан-Жизнь\"",
+      "metrics": {
+        "assets": 1799990.21492,
+        "solvency_ratio": 2.37
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-chulpan-zhizn"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Общество страхования жизни \"РЕСО-Гарантия\"",
+      "metrics": {
+        "assets": 1493555.71065,
+        "solvency_ratio": 1.59
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-obschestvo-strakhovaniya-zhizni-reso-garantiya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"МАКС страхование жизни\"",
+      "metrics": {
+        "assets": 36947617.41423,
+        "solvency_ratio": 1.52
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-maks-strakhovanie-zhizni"
+    },
+    {
+      "name": "Акционерное общество «Страховая компания «Ю-Лайф»",
+      "metrics": {
+        "assets": 7795306.23623,
+        "solvency_ratio": 1.31
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-yu-layf"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «РБ Страхование Жизни»",
+      "metrics": {
+        "assets": 36221497.44357,
+        "solvency_ratio": 1.16
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-rb-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Дефанс Страхование\"",
+      "metrics": {
+        "assets": 6155899.62672,
+        "solvency_ratio": 2.25
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-defans-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Совкомбанк страхование жизни»",
+      "metrics": {
+        "assets": 117151134.71613,
+        "solvency_ratio": 1.88
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-sovkombank-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая компания \"Кредит Европа Лайф\"",
+      "metrics": {
+        "assets": 531871.42949,
+        "solvency_ratio": 1.08
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-kredit-evropa-layf"
+    },
+    {
+      "name": "Страховое акционерное общество «Ганза»",
+      "metrics": {
+        "assets": 723768.27961,
+        "solvency_ratio": 1.49
+      },
+      "id": "strakhovoe-aktsionernoe-obschestvo-ganza"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация - Потребительское общество взаимного страхования \"Смарт Страхование\"",
+      "metrics": {
+        "assets": 16893.31271,
+        "solvency_ratio": 1.07
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-smart-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"СКОР ПЕРЕСТРАХОВАНИЕ\"",
+      "metrics": {
+        "assets": 4252369.65362,
+        "solvency_ratio": 3.66
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-skor-perestrakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Протекта Торговое Страхование»",
+      "metrics": {
+        "assets": 5940266.92241,
+        "solvency_ratio": 3.32
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-protekta-torgovoe-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Кофас Рус Страховая Компания\"",
+      "metrics": {
+        "assets": 2956641.70002,
+        "solvency_ratio": 2.88
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-kofas-rus-strakhovaya-kompaniya"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация потребительское общество взаимного страхования «Кооперативное единство»",
+      "metrics": {
+        "assets": 23221.637,
+        "solvency_ratio": 1.17
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-kooperativnoe-edinstvo"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Страховая Компания Герса»",
+      "metrics": {
+        "assets": 3105047.28914,
+        "solvency_ratio": 3.43
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-gersa"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Арсенал медицинское страхование\"",
+      "metrics": {
+        "assets": 155885.22379,
+        "solvency_ratio": 1.19
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-arsenal-meditsinskoe-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Страховая медицинская компания \"Крыммедстрах\"",
+      "metrics": {
+        "assets": 824523.27832,
+        "solvency_ratio": 1.31
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-meditsinskaya-kompaniya-krymmedstrakh"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"Сбербанк страхование\"",
+      "metrics": {
+        "assets": 138970203.93602,
+        "solvency_ratio": 2.21
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-sberbank-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания «АСТК»",
+      "metrics": {
+        "assets": 24175056.37339,
+        "solvency_ratio": 2.97
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-astk"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация \"Межрегиональное потребительское общество взаимного страхования\"",
+      "metrics": {
+        "assets": 69135.34552,
+        "solvency_ratio": 1.12
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-mezhregionalnoe-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya"
+    },
+    {
+      "name": "Акционерное общество \"Российская Национальная Перестраховочная Компания\"",
+      "metrics": {
+        "assets": 500256391.34871,
+        "solvency_ratio": 3.03
+      },
+      "id": "aktsionernoe-obschestvo-rossiyskaya-natsionalnaya-perestrakhovochnaya-kompaniya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «РСХБ-Страхование жизни»",
+      "metrics": {
+        "assets": 80006903.81211,
+        "solvency_ratio": 1.53
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-rskhb-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания «БКС Страхование жизни»",
+      "metrics": {
+        "assets": 16954488.58735,
+        "solvency_ratio": 2.18
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-bks-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"ДжиАйСи Перестрахование\"",
+      "metrics": {
+        "assets": 6282283.7663,
+        "solvency_ratio": 2.15
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-dzhiaysi-perestrakhovanie"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация \"Потребительское общество взаимного страхования транспортной отрасли\"",
+      "metrics": {
+        "assets": 187725.86086,
+        "solvency_ratio": 1.25
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-transportnoy-otrasli"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «МТС Страхование»",
+      "metrics": {
+        "assets": 916403.58349,
+        "solvency_ratio": 2.25
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-mts-strakhovanie"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация Потребительское общество взаимного страхования \"РТ - Взаимное страхование\"",
+      "metrics": {
+        "assets": 3084198.06368,
+        "solvency_ratio": 1.7
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-rt-vzaimnoe-strakhovanie"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация - Потребительское общество взаимного страхования «ИНСАНГО»",
+      "metrics": {
+        "assets": 62583.6761,
+        "solvency_ratio": 1.03
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-insango"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Страховая компания «НСК»",
+      "metrics": {
+        "assets": 591510.48438,
+        "solvency_ratio": 1.8
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-nsk"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация Потребительское общество взаимного страхования «Сириус»",
+      "metrics": {
+        "assets": 56042.78125,
+        "solvency_ratio": 1.01
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-sirius"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация Потребительское общество взаимного страхования «Спектр»",
+      "metrics": {
+        "assets": 56068.94129,
+        "solvency_ratio": 1.08
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-spektr"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Т-Страхование Будущего»",
+      "metrics": {
+        "assets": 36983271.53475,
+        "solvency_ratio": 8.74
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-t-strakhovanie-buduschego"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью \"Новая Перестраховочная Компания\"",
+      "metrics": {
+        "assets": 12719009.68487,
+        "solvency_ratio": 1.46
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-novaya-perestrakhovochnaya-kompaniya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «ПСБ Страхование жизни»",
+      "metrics": {
+        "assets": 10716205.46407,
+        "solvency_ratio": 3.13
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-psb-strakhovanie-zhizni"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Страховая Компания «АТОН Жизнь»",
+      "metrics": {
+        "assets": 865548.91285,
+        "solvency_ratio": 1.75
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-aton-zhizn"
+    },
+    {
+      "name": "Некоммерческая корпоративная организация потребительское общество взаимного страхования «Секвойя»",
+      "metrics": {
+        "assets": 18087.42935,
+        "solvency_ratio": 1.14
+      },
+      "id": "nekommercheskaya-korporativnaya-organizatsiya-potrebitelskoe-obschestvo-vzaimnogo-strakhovaniya-sekvoyya"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания \"МИРАН\"",
+      "metrics": {
+        "assets": 933092.34181,
+        "solvency_ratio": 1.1
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-miran"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «Международная перестраховочная компания»",
+      "metrics": {
+        "assets": 24526135.6019,
+        "solvency_ratio": 3.27
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-mezhdunarodnaya-perestrakhovochnaya-kompaniya"
+    },
+    {
+      "name": "Акционерное общество «Страховая компания СФЕРА»",
+      "metrics": {
+        "assets": 2154135.65914,
+        "solvency_ratio": 1.41
+      },
+      "id": "aktsionernoe-obschestvo-strakhovaya-kompaniya-sfera"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью «А.Страхование»",
+      "metrics": {
+        "assets": 5129500.50032,
+        "solvency_ratio": 6.61
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-a-strakhovanie"
+    },
+    {
+      "name": "Общество с ограниченной ответственностью Страховая компания «Медиана»",
+      "metrics": {
+        "assets": 1762270.31559,
+        "solvency_ratio": 1.21
+      },
+      "id": "obschestvo-s-ogranichennoy-otvetstvennostyu-strakhovaya-kompaniya-mediana"
+    }
+  ],
+  "notes": "Итоговой строки по рынку в документе нет, поэтому market = null. Значения в тыс. руб. Отчётная дата 2026-09-30, дата составления отчёта 2026-11-16. Страховщики ранжируются по возрастанию регистрационного номера. Опубликованные значения не корректируются при пересдаче отчётности. В solvency_ratio указано нормативное соотношение собственных средств (капитала) и принятых обязательств.",
+  "source": {
+    "id": "ru_cbr_ratios",
+    "title": "Банк России — регуляторные показатели страховщиков",
+    "url": "https://cbr.ru/vfs/insurance/standard_ratio_funds/standard_ratio_funds_30092026.xlsx",
+    "trust": "A",
+    "sha256": "a6772bebaaf723f99ea8e4a56447d2fc6d32a5d0029804916737fcf8ec049263",
+    "retrieved": "2026-12-08T11:44:12+00:00",
+    "archive": "a6772bebaaf723f9.xlsx"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": []
+  },
+  "confidence": 1.0
+}
