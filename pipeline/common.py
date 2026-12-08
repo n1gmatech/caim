@@ -95,6 +95,23 @@ def normalize_units(d: dict) -> None:
                 break
 
 
+MONEY_METRICS = ("premiums", "claims_paid", "reinsurance_ceded", "assets", "liabilities", "equity", "reserves",
+                 "net_premiums", "net_claims", "net_profit", "charter_capital")
+
+
+def to_millions(d: dict) -> None:
+    """Суммы в сомах или тысячах (Госфиннадзор КР печатает до тийына) показываются в миллионах,
+    как у остальных стран: «866,2 млн», а не «866 198 958,9»."""
+    f = {"one": 1e6, "thousand": 1e3}.get(d.get("unit"))
+    if not f:
+        return
+    for m in [d.get("market") or {}] + [c.get("metrics") or {} for c in d.get("companies", [])]:
+        for k in MONEY_METRICS:
+            if isinstance(m.get(k), (int, float)):
+                m[k] = round(m[k] / f, 1)
+    d["unit"] = "million"
+
+
 MIN_CONFIDENCE = 0.5  # ниже — цифры не показываются на сайте и не участвуют в расчётах
 
 
@@ -108,6 +125,7 @@ def all_facts() -> list[dict]:
         if (d.get("confidence") or 0) < MIN_CONFIDENCE:
             continue  # проходы не сошлись или проверки не пройдены: файл ждёт проверки и не публикуется
         normalize_units(d)
+        to_millions(d)
         d["_path"] = str(p.relative_to(ROOT))
         out.append(d)
     return out

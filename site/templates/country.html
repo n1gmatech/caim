@@ -69,7 +69,7 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 <h2>{{ t.market }}</h2>
 <div class="scroll"><table><thead><tr><th>{{ t.period }}</th>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<th class="n">{{ METRIC[k][0 if lang == 'ru' else 1] }}</th>{% endfor %}<th>{{ t.source }}</th></tr></thead>
 <tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}. {{ f.notes }}</p>
+<p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}.</p>
 
 <div class="actions"><a class="btn btn-quiet" href="/data/{{ code }}.csv">{{ t.download }} CSV</a><a class="btn btn-quiet" href="/data/{{ code }}.json">JSON</a></div>
 {% endif %}
