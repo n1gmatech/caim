@@ -19,7 +19,8 @@ from .common import RAW, load_state, now_iso, save_state, sha256_bytes, site_con
 UA = "CAIMBot/1.0 (+https://centralasiainsurance.org/about#bot; editor@centralasiainsurance.org)"
 ASSET = re.compile(r"\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|mp4|zip)(\?|$)", re.I)
 MAX_SECONDS = 180  # предел на скачивание одного файла
-MAX_DOCS_PER_RUN = 6  # новые отчёты за один прогон: архив догружается постепенно, расходы на ИИ ровные
+MAX_DOCS_PER_RUN = 8  # новые отчёты за один прогон: архив догружается постепенно, расходы на ИИ ровные
+MAX_DOCS_PER_COUNTRY = 3  # доля одной страны: архив крупного рынка не должен занимать все места
 HREF = re.compile(r"""href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
 
@@ -164,7 +165,8 @@ def run(only: str | None = None) -> dict:
                 # каждый квартал), поэтому адрес проверяется каждый раз, а новым считается изменённое содержимое
                 if link["url"] in seen and not src.get("refetch"):
                     continue
-                if src["parse"] != "news" and len(new_docs) >= MAX_DOCS_PER_RUN:
+                if src["parse"] != "news" and (len(new_docs) >= MAX_DOCS_PER_RUN or
+                        sum(d["source"].get("country") == src.get("country") for d in new_docs) >= MAX_DOCS_PER_COUNTRY):
                     break  # остальное заберём в следующие прогоны (ссылка не помечается просмотренной)
                 if src["parse"] == "news":
                     seen[link["url"]] = now_iso()
