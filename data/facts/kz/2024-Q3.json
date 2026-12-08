@@ -1,0 +1,423 @@
+{
+  "country": "kz",
+  "period": "2024-Q3",
+  "period_type": "cumulative",
+  "currency": "KZT",
+  "unit": "million",
+  "market": {
+    "assets": 2830332.395,
+    "reserves": 1721165.135,
+    "equity": 898259.183,
+    "net_profit": 156633.182,
+    "premiums": 1210274.017,
+    "net_premiums": 1103755.76,
+    "claims_paid": 240924.462,
+    "net_claims": 222952.951
+  },
+  "companies": [
+    {
+      "name": "СК «Евразия»",
+      "name_full": "АО \"СК \"Евразия\"",
+      "id": "evraziya",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 613584.032,
+        "reserves": 285806.165,
+        "equity": 280849.49,
+        "net_profit": 51384.515,
+        "premiums": 156699.601,
+        "net_premiums": 138985.327,
+        "claims_paid": 54616.408,
+        "net_claims": 53632.166
+      }
+    },
+    {
+      "name": "КСЖ «Халык-Life»",
+      "name_full": "АО \"ДК Народн.Банка Каз-на по страхованию жизни \"Халык-Life\"",
+      "id": "khalyk-life",
+      "kind": "life",
+      "metrics": {
+        "assets": 519867.462,
+        "reserves": 386143.71,
+        "equity": 126045.169,
+        "net_profit": 45282.857,
+        "premiums": 230679.581,
+        "net_premiums": 229976.792,
+        "claims_paid": 28988.398,
+        "net_claims": 28716.307
+      }
+    },
+    {
+      "name": "КСЖ «Nomad Life»",
+      "name_full": "АО \"КСЖ \"Nomad Life\"",
+      "id": "nomad-life",
+      "kind": "life",
+      "metrics": {
+        "assets": 367760.173,
+        "reserves": 295711.3,
+        "equity": 22369.01,
+        "net_profit": -1523.157,
+        "premiums": 146820.081,
+        "net_premiums": 146327.88,
+        "claims_paid": 22636.197,
+        "net_claims": 22587.074
+      }
+    },
+    {
+      "name": "СК «Халык»",
+      "name_full": "АО \"Дочерняя организация Народного Банка Казахстана \"Страховая компания \"Халык\"",
+      "id": "khalyk",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 212125.517,
+        "reserves": 95330.354,
+        "equity": 92896.915,
+        "net_profit": 9619.184,
+        "premiums": 115140.966,
+        "net_premiums": 75660.74,
+        "claims_paid": 31340.681,
+        "net_claims": 24183.005
+      }
+    },
+    {
+      "name": "КСЖ «Freedom Life»",
+      "name_full": "АО \"КСЖ \"Freedom Life\"",
+      "id": "freedom-life",
+      "kind": "life",
+      "metrics": {
+        "assets": 187223.915,
+        "reserves": 129491.116,
+        "equity": 46460.435,
+        "net_profit": 9696.1,
+        "premiums": 154893.737,
+        "net_premiums": 154817.883,
+        "claims_paid": 4349.57,
+        "net_claims": 4329.542
+      }
+    },
+    {
+      "name": "КСЖ «KM Life»",
+      "name_full": "АО \"КСЖ \"KM Life\"",
+      "id": "km-life",
+      "kind": "life",
+      "metrics": {
+        "assets": 103886.634,
+        "reserves": 75469.383,
+        "equity": 14068.348,
+        "net_profit": 1476.951,
+        "premiums": 23253.636,
+        "net_premiums": 23253.636,
+        "claims_paid": 9928.006,
+        "net_claims": 9926.433
+      }
+    },
+    {
+      "name": "СК «Виктория»",
+      "name_full": "АО \"СК \"Виктория\"",
+      "id": "viktoriya",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 101989.633,
+        "reserves": 27402.092,
+        "equity": 74280.724,
+        "net_profit": 9013.465,
+        "premiums": 12489.724,
+        "net_premiums": 11416.751,
+        "claims_paid": 1556.899,
+        "net_claims": 476.207
+      }
+    },
+    {
+      "name": "КСЖ «Евразия»",
+      "name_full": "АО \"КСЖ \"Евразия\"",
+      "id": "kszh-evraziya",
+      "kind": "life",
+      "metrics": {
+        "assets": 96492.791,
+        "reserves": 68029.658,
+        "equity": 21340.259,
+        "net_profit": -1858.196,
+        "premiums": 47697.884,
+        "net_premiums": 47697.884,
+        "claims_paid": 6182.811,
+        "net_claims": 6178.468
+      }
+    },
+    {
+      "name": "СК «Freedom Finance Insurance»",
+      "name_full": "АО \"СК \"Freedom Finance Insurance\"",
+      "id": "freedom-finance-insurance",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 77028.77,
+        "reserves": 29467.891,
+        "equity": 31917.03,
+        "net_profit": 10956.525,
+        "premiums": 35783.763,
+        "net_premiums": 31486.381,
+        "claims_paid": 5528.294,
+        "net_claims": 4368.025
+      }
+    },
+    {
+      "name": "СК «Jusan Garant»",
+      "name_full": "АО \"СК \"Jusan Garant\"",
+      "id": "jusan-garant",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 72480.841,
+        "reserves": 44701.207,
+        "equity": 26122.706,
+        "net_profit": 1177.914,
+        "premiums": 27272.154,
+        "net_premiums": 26240.746,
+        "claims_paid": 16098.58,
+        "net_claims": 15609.172
+      }
+    },
+    {
+      "name": "СК «НОМАД Иншуранс»",
+      "name_full": "АО \"СК \"НОМАД Иншуранс\"",
+      "id": "nomad-inshurans",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 70443.56,
+        "reserves": 35184.689,
+        "equity": 25789.963,
+        "net_profit": 3574.701,
+        "premiums": 54093.375,
+        "net_premiums": 48111.604,
+        "claims_paid": 10885.923,
+        "net_claims": 9860.591
+      }
+    },
+    {
+      "name": "КСЖ «Standard Life»",
+      "name_full": "АО \"КСЖ \"Standard Life\"",
+      "id": "standard-life",
+      "kind": "life",
+      "metrics": {
+        "assets": 63213.381,
+        "reserves": 53584.911,
+        "equity": 8233.837,
+        "net_profit": -362.101,
+        "premiums": 24883.42,
+        "net_premiums": 24481.068,
+        "claims_paid": 3076.933,
+        "net_claims": 3039.644
+      }
+    },
+    {
+      "name": "«Европейская Страховая Компания»",
+      "name_full": "АО КСЖ \"Европейская Страховая Компания\"",
+      "id": "kszh-evropeyskaya-strakhovaya-kompaniya",
+      "kind": "life",
+      "metrics": {
+        "assets": 56084.755,
+        "reserves": 21338.659,
+        "equity": 32300.55,
+        "net_profit": 2991.581,
+        "premiums": 30630.208,
+        "net_premiums": 29629.628,
+        "claims_paid": 2551.644,
+        "net_claims": 2406.492
+      }
+    },
+    {
+      "name": "СК «Казахмыс»",
+      "name_full": "АО \"СК \"Казахмыс\"",
+      "id": "kazakhmys",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 53200.267,
+        "reserves": 29132.8,
+        "equity": 18577.014,
+        "net_profit": 6424.439,
+        "premiums": 33648.102,
+        "net_premiums": 10845.406,
+        "claims_paid": 1839.054,
+        "net_claims": 1297.238
+      }
+    },
+    {
+      "name": "СК «Sinoasia B&R»",
+      "name_full": "АО \"СК \"Sinoasia B&R\" (Синоазия БиЭндАр)",
+      "id": "sinoasia-b-r",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 50880.578,
+        "reserves": 34835.475,
+        "equity": 14293.061,
+        "net_profit": 3882.447,
+        "premiums": 30355.152,
+        "net_premiums": 29184.463,
+        "claims_paid": 9177.197,
+        "net_claims": 8728.513
+      }
+    },
+    {
+      "name": "«Государственная аннуитетная компания»",
+      "name_full": "АО \"КСЖ \"Государственная аннуитетная компания\"",
+      "id": "kszh-gosudarstvennaya-annuitetnaya-kompaniya",
+      "kind": "life",
+      "metrics": {
+        "assets": 36490.515,
+        "reserves": 32763.295,
+        "equity": 3562.53,
+        "net_profit": 716.759,
+        "premiums": 2410.901,
+        "net_premiums": 1930.46,
+        "claims_paid": 2190.669,
+        "net_claims": 2008.783
+      }
+    },
+    {
+      "name": "СК «Сентрас Иншуранс»",
+      "name_full": "АО \"СК \"Сентрас Иншуранс\"",
+      "id": "sentras-inshurans",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 33115.996,
+        "reserves": 15813.112,
+        "equity": 12313.466,
+        "net_profit": 1804.966,
+        "premiums": 17408.194,
+        "net_premiums": 12260.388,
+        "claims_paid": 6254.309,
+        "net_claims": 4246.112
+      }
+    },
+    {
+      "name": "КСЖ «Коммеск - Өмiр»",
+      "name_full": "АО \"КСЖ \"Коммеск - Өмiр\"",
+      "id": "kszh-kommesk-omir",
+      "kind": "life",
+      "metrics": {
+        "assets": 31589.98,
+        "reserves": 22020.296,
+        "equity": 8689.584,
+        "net_profit": -682.986,
+        "premiums": 12790.243,
+        "net_premiums": 12766.136,
+        "claims_paid": 850.243,
+        "net_claims": 849.522
+      }
+    },
+    {
+      "name": "«Нефтяная страховая компания»",
+      "name_full": "АО \"Нефтяная страховая компания\"",
+      "id": "neftyanaya-strakhovaya-kompaniya",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 24602.919,
+        "reserves": 13988.538,
+        "equity": 8367.908,
+        "net_profit": 891.901,
+        "premiums": 19798.308,
+        "net_premiums": 17106.901,
+        "claims_paid": 7429.699,
+        "net_claims": 6357.46
+      }
+    },
+    {
+      "name": "СК «Amanat»",
+      "name_full": "АО \"СК \"Amanat\"",
+      "id": "amanat",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 19644.349,
+        "reserves": 10176.046,
+        "equity": 8199.391,
+        "net_profit": 2113.038,
+        "premiums": 11096.637,
+        "net_premiums": 9777.461,
+        "claims_paid": 2717.126,
+        "net_claims": 2243.119
+      }
+    },
+    {
+      "name": "СК «Basel»",
+      "name_full": "АО СК \"Basel\"",
+      "id": "basel",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 13439.054,
+        "reserves": 4039.192,
+        "equity": 8825.584,
+        "net_profit": 637.025,
+        "premiums": 4497.225,
+        "net_premiums": 3868.06,
+        "claims_paid": 2356.23,
+        "net_claims": 1711.235
+      }
+    },
+    {
+      "name": "СК «ИНТЕРТИЧ»",
+      "name_full": "АО \"КК ЗиМС \"ИНТЕРТИЧ\"",
+      "id": "intertich",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 11999.219,
+        "reserves": 5442.141,
+        "equity": 6005.87,
+        "net_profit": -28.898,
+        "premiums": 8304.597,
+        "net_premiums": 8304.597,
+        "claims_paid": 5990.928,
+        "net_claims": 5966.517
+      }
+    },
+    {
+      "name": "СК «АСКО»",
+      "name_full": "АО \"СК \"АСКО\"",
+      "id": "asko",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 8159.408,
+        "reserves": 3726.645,
+        "equity": 4009.284,
+        "net_profit": -11.022,
+        "premiums": 8159.502,
+        "net_premiums": 8158.542,
+        "claims_paid": 2738.443,
+        "net_claims": 2695.41
+      }
+    },
+    {
+      "name": "СК «ТрансОйл»",
+      "name_full": "АО \"СК \"ТрансОйл\"",
+      "id": "transoyl",
+      "kind": "nonlife",
+      "metrics": {
+        "assets": 5028.646,
+        "reserves": 1566.46,
+        "equity": 2741.055,
+        "net_profit": -544.826,
+        "premiums": 1467.026,
+        "net_premiums": 1467.026,
+        "claims_paid": 1640.22,
+        "net_claims": 1535.916
+      }
+    }
+  ],
+  "notes": "Лист «01.10.24» файла Нацбанка РК, нарастающим итогом. Таблица в тыс. тенге, здесь — в млн тенге. Активы и капитал — регуляторные (с учётом пруденциальных нормативов); обязательства в таблице не приводятся, вместо них — страховые резервы. Премии и выплаты — валовые; чистые (за вычетом перестрахования) — отдельными показателями. Разбор прямой, без ИИ: цифры переписаны из ячеек.",
+  "source": {
+    "id": "kz_nbk_companies",
+    "title": "Нацбанк РК — сведения по страховым (перестраховочным) организациям",
+    "url": "https://nationalbank.kz/file/download/104999",
+    "trust": "A",
+    "sha256": "fe674507492f6a7bdf61b7266c6292062cddeb595d4a89f135dfd05922a6715f",
+    "retrieved": "2026-12-08T10:07:53+00:00",
+    "archive": "fe674507492f6a7b.xls"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": [],
+    "method": "table"
+  },
+  "validation": {
+    "score": 1.0,
+    "issues": []
+  },
+  "confidence": 1.0
+}
