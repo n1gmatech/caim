@@ -186,6 +186,9 @@ companies:
     website: "https://theeurasia.kz"
     status: active
     source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=ru"
+    reinsurance: inward
+    reinsurance_note: "Единственная в Казахстане компания, принимающая в перестрахование риски международных компаний (по данным компании); лицензия АРРФР на страховую (перестраховочную) деятельность"
+    reinsurance_source: "https://theeurasia.kz/reinsurance/"
   - id: kz-kazakhmys
     name: "АО \"Страховая компания \"Казахмыс\""
     short_name: "Казахмыс"
@@ -315,6 +318,18 @@ companies:
     website: "https://dionis-insurance.kz"
     status: active
     source_url: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=ru"
+
+  - id: kz-kazakhstan-energy-re
+    name: "Kazakhstan Energy Reinsurance Company Ltd."
+    short_name: "Kazakhstan Energy Re"
+    country: kz
+    type: reinsurer
+    status: active
+    website: null
+    reinsurance: only
+    reinsurance_note: "Кэптивный (пере)страховщик группы, лицензия AFSA (МФЦА, Астана); работает только с рисками своей группы, на открытом рынке не участвует и в отчётность АРРФР не входит"
+    reinsurance_source: "https://afsa.aifc.kz/the-astana-financial-services-authority-licensed-captive-insurer-firm-setting-a-precedence-for-kazakhstani-companies-to-transfer-operations-and-capital-to-kazakhstan/"
+    source_url: "https://publicreg.myafsa.com/details/191240900201/"
 
   # ---------------- Uzbekistan (NAPP) ----------------
   - id: uz-apex-life-insurance
@@ -615,6 +630,9 @@ companies:
     source_url: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
 
   # ---------------- Kyrgyzstan (Госфиннадзор, fsa.gov.kg) ----------------
+    reinsurance: only
+    reinsurance_note: "Национальная перестраховочная компания (ПП-191 от 23.05.2025); лицензия НАПП от 2 сентября 2025 года — исключительно на перестрахование"
+    reinsurance_source: "https://napp.uz/ru/news/o-zbekiston-qayta-sug-urta-kompaniyasi-aj-mqstga-litsenziya-berildi"
   - id: kg-alfa-strakhovanie
     name: "Закрытое акционерное общество «Альфа-Страхование»"
     short_name: "Альфа-Страхование"
@@ -639,6 +657,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование, серия ВП №0006 от 14.10.2025"
+    reinsurance_source: "https://fsa.gov.kg/2026/09/25/1-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9-%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82-8/"
   - id: kg-nsk
     name: "Закрытое акционерное общество «НСК»"
     short_name: "НСК"
@@ -655,6 +676,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование, серия С №0108 от 25.06.2018"
+    reinsurance_source: "https://fsa.gov.kg/2023/11/24/%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5-%D0%B0%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D1%80%D0%BD%D0%BE%D0%B5-%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE-%D1%81%D1%82%D1%80%D0%B0%D1%85-41/"
   - id: kg-sakbol
     name: "Закрытое акционерное общество «САКБОЛ»"
     short_name: "Сакбол"
@@ -711,6 +735,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование, серия С №0034 от 06.07.2016"
+    reinsurance_source: "https://fsa.gov.kg/2023/11/24/%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5-%D0%B0%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D1%80%D0%BD%D0%BE%D0%B5-%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE-jubilee-kyrgyzstan-insurance-comp-6/"
   - id: kg-gosstrakh
     name: "Открытое акционерное общество «Государственная страховая Организация»"
     short_name: "Государственная страховая организация"
@@ -719,6 +746,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование, осуществляемое перестраховочной организацией, №0040 серия С от 26.01.2017"
+    reinsurance_source: "https://fsa.gov.kg/2023/11/24/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5-%D0%B0%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D1%80%D0%BD%D0%BE%D0%B5-%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE-%D0%B3%D0%BE%D1%81%D1%83%D0%B4-5/"
   - id: kg-ali-garant
     name: "Закрытое Акционерное Общество Страховая Компания «Али Гарант»"
     short_name: "Али Гарант"
@@ -735,6 +765,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование серии С №0085 от 28.02.2018"
+    reinsurance_source: "https://banks.kg/insurance/kyrgyzstan"
   - id: kg-atn-polis
     name: "Закрытое акционерное общество Страховая компания «АТН Полис»"
     short_name: "АТН Полис"
@@ -743,6 +776,9 @@ companies:
     website: null
     status: active
     source_url: "https://fsa.gov.kg/реестры/?category_id=90"
+    reinsurance: inward
+    reinsurance_note: "Лицензия на входящее перестрахование, серия С №0047 от 17.04.2017"
+    reinsurance_source: "https://fsa.gov.kg/2023/11/24/%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5-%D0%B0%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B5%D1%80%D0%BD%D0%BE%D0%B5-%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE-%D1%81%D1%82%D1%80%D0%B0%D1%85-40"
   - id: kg-alma-insurance
     name: "Закрытое акционерное общество «Страховая компания «Алма-Иншуренс»"
     short_name: "Алма-Иншуренс"
@@ -809,6 +845,9 @@ companies:
     website: "https://spitameninsurance.com"
     status: active
     source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+    reinsurance: inward
+    reinsurance_note: "Страховая и перестраховочная организация (СПО); по обзору НБТ за 2025 год перестрахованием занимаются 2 страховые организации"
+    reinsurance_source: "https://nbt.tj/files/%D0%9E%D0%B1%D0%B7%D0%BE%D1%80%20%D1%81%D1%82%D1%80%D0%B0%D1%85%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B%202025%20%D1%80%D1%83%D1%81.pdf"
   - id: tj-itminon
     name: "ООО «СО Итминон»"
     short_name: "Itminon"
@@ -825,6 +864,9 @@ companies:
     website: "https://www.bima.tj"
     status: active
     source_url: "https://nbt.tj/ru/sugurta/insurance_companies.php"
+    reinsurance: inward
+    reinsurance_note: "Отдельная бессрочная лицензия на перестраховочную деятельность ФС №0000058"
+    reinsurance_source: "https://nbt.tj/ru/sugurta/dmm-ts-bima.php?view_result=Y"
   - id: tj-bima-life
     name: "ООО «СО Бима Жизнь»"
     short_name: "Bima Life"
@@ -915,6 +957,9 @@ companies:
     website: "https://insurance.gov.tm"
     status: active
     source_url: "https://insurance.gov.tm/index.php/langswitch/switchLanguage/en/about"
+    reinsurance: inward
+    reinsurance_note: "Ведёт страховую и перестраховочную деятельность по лицензии Минфина Туркменистана №1-5-33-1"
+    reinsurance_source: "https://www.wikipedia.com/wiki/The_State_Insurance_Organization_of_Turkmenistan"
   - id: tm-hazar-atiyaclandyrys
     name: "Hazar Ätiýaçlandyryş"
     short_name: "Hazar"

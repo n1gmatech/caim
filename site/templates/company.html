@@ -4,7 +4,7 @@
 <nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / <a href="/{{ lang }}/{{ code }}/">{{ name }}</a> / {{ row.name }}</nav>
 <h1>{{ row.name }}</h1>
 <p class="summary">{{ description }}{{ stamp(r.facts.source, r.period) }}</p>
-<div class="score"><span class="big">{{ row.score|fmt }}</span><span class="grade">{{ 'из 100' if lang == 'ru' else 'of 100' }} · {{ row.grade }} · {{ row.rank }}-е место из {{ r.rows|length }}</span></div>
+<div class="score"><span class="big">{{ row.score|fmt }}</span><span class="grade">{{ 'из 100' if lang == 'ru' else 'of 100' }} · {{ row.grade }} · {{ row.rank }}-е место из {{ row.of or r.rows|length }}{% if row.group_ru %} ({{ row.group_ru|lower }}){% endif %}</span></div>
 
 <h2>{{ 'Из чего складывается индекс' if lang == 'ru' else 'Index breakdown' }}</h2>
 <div class="parts">
@@ -17,6 +17,7 @@
   <span class="why">{{ 'Нет в отчётности, вес перераспределён на другие показатели' if lang == 'ru' else 'Not disclosed; weight redistributed' }}</span></div>
 {% endfor %}
 </div>
+<p class="muted"><a href="/ru/methodology/">{{ 'Как считается индекс' if lang == 'ru' else 'How the index works' }}</a></p>
 
 <h2>{{ 'Показатели по периодам' if lang == 'ru' else 'Figures by period' }}</h2>
 {% set cols = [] %}{% for k in ['premiums','claims_paid','net_profit','assets','liabilities','reserves','equity','charter_capital'] %}{% for s in series if s.m.get(k) is not none %}{% if loop.first %}{% set _ = cols.append(k) %}{% endif %}{% endfor %}{% endfor %}

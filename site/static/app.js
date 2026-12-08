@@ -66,10 +66,10 @@
   let type = "";
   const apply = () => {
     const v = q.value.trim().toLowerCase();
-    rows.forEach(r => r.classList.toggle("hide", (v && !r.dataset.name.includes(v)) || (type && r.dataset.type !== type)));
+    rows.forEach(r => r.classList.toggle("hide", (v && !r.dataset.name.includes(v)) || (type && !r.dataset.type.split(" ").includes(type))));
   };
   q.addEventListener("input", apply);
   btns.forEach(b => b.addEventListener("click", () => {
-    btns.forEach(x => x.classList.toggle("on", x === b)); type = b.dataset.type; apply();
+    btns.forEach(x => x.classList.toggle("on", x === b)); type = b.dataset.type; document.body.classList.toggle("f-reinsurer", type === "reinsurer"); apply();
   }));
 })();

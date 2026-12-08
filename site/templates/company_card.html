@@ -11,6 +11,7 @@
   </div>
   <dl class="facts">
     {% if r.website %}<div><dt>Сайт</dt><dd><a href="{{ r.website|url }}" rel="nofollow">{{ r.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
+    {% if r.reinsurance %}<div><dt>Перестрахование</dt><dd>{{ 'только перестрахование' if r.reinsurance == 'only' else 'принимает риски в перестрахование' }}{% if r.reinsurance_note %}<span class="muted"> — {{ r.reinsurance_note }}</span>{% endif %}{% if r.reinsurance_source %} <a href="{{ r.reinsurance_source|url }}" rel="nofollow">источник</a>{% endif %}</dd></div>{% endif %}
     {% if r.source_url %}<div><dt>Реестр</dt><dd><a href="{{ r.source_url|url }}" rel="nofollow">{{ countries[r.country].regulator_ru }}</a></dd></div>{% endif %}
   </dl>
 </div>
@@ -20,7 +21,7 @@
 <section class="figs">
   <div class="figs-head"><h2>По отчётности регулятора</h2><span class="muted">{{ stamp(rk.facts.source, rk.period) }}</span></div>
   <div class="figs-grid">
-    <div class="fig"><div class="fig-label">Индекс CAIM</div><div class="fig-num">{{ x.score|fmt }}</div><div class="fig-sub">из 100 · {{ x.rank }}-е место из {{ rk.rows|length }}</div></div>
+    <div class="fig"><div class="fig-label">Индекс CAIM</div><div class="fig-num">{{ x.score|fmt }}</div><div class="fig-sub">из 100 · {{ x.rank }}-е место из {{ x.of or rk.rows|length }}{% if x.group_ru %} ({{ x.group_ru|lower }}){% endif %}</div></div>
     <div class="fig"><div class="fig-label">Уровень выплат</div><div class="fig-num">{{ x.raw.payout_ratio|pct }}</div><div class="fig-sub">доля премий, вернувшаяся клиентам</div></div>
     {% set m = x.raw %}
     <div class="fig"><div class="fig-label">Класс</div><div class="fig-num fig-num-sm">{{ x.grade }}</div><div class="fig-sub">по открытой методологии</div></div>
