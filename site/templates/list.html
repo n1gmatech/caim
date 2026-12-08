@@ -11,7 +11,7 @@
     <div class="card-meta">{% if kind == 'posts' %}<span class="tag-partner">Материал компании</span>{% endif %}{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
     <h3><a href="/ru/{{ kind }}/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
     <p>{{ a.excerpt }}</p>
-    {% if a.meta.source_title %}<div class="card-src">{{ a.meta.source_title }}</div>{% endif %}
+    {% if a.meta.source_title %}<div class="card-src">{{ a.meta.source_title.split(" — ")[0].split(" (")[0] }}</div>{% endif %}
   </article>
   {% endfor %}
 </div>

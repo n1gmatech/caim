@@ -24,16 +24,12 @@
             <div class="t-meta">{{ 'премии' if lang == 'ru' else 'premiums' }} · {{ period_ru(c.period) }}</div>
           </div>
         {% elif closed %}
-          <div class="t-meta">{{ 'Нет открытой статистики по компаниям' if lang == 'ru' else 'No open company statistics' }}</div>
+          <div class="t-meta">{{ 'Открытой статистики нет' if lang == 'ru' else 'No open statistics' }}</div>
         {% else %}
-          <div class="t-meta">{{ 'Сводные цифры — в новостях, данные по компаниям готовятся' if lang == 'ru' else 'Market totals in news; company data in progress' }}</div>
+          <div class="t-meta">{{ 'Данные готовятся' if lang == 'ru' else 'Data in progress' }}</div>
         {% endif %}
       </a>
       {% endfor %}
-    </div>
-    <div class="map-note">
-      <span>{{ 'Страны по объёму рынка: чем крупнее рынок, тем больше плитка' if lang == 'ru' else 'Countries by market size: larger market, larger tile' }}</span>
-      <span>{{ with_data|length }} / 5 {{ 'стран с данными' if lang == 'ru' else 'countries with data' }}</span>
     </div>
   </div>
 </section>
@@ -72,7 +68,7 @@
 {% endif %}
 
 {% if lang == 'ru' %}
-{% set news = latest.news %}
+{% set news = latest.news[:8] %}
 {% if news %}
 <section class="feed" aria-label="Лента новостей">
   <div class="sec-head">
@@ -89,7 +85,7 @@
       <div class="card-meta"><span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span><time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
       <h3><a href="/ru/news/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
       <p>{{ a.excerpt }}</p>
-      <div class="card-src">{{ a.meta.source_title }}</div>
+      <div class="card-src">{{ (a.meta.source_title or "").split(" — ")[0].split(" (")[0] }}</div>
     </article>
     {% endfor %}
   </div>
@@ -148,13 +144,6 @@
   </div>
 </section>
 
-<section class="sources-strip">
-  <div class="sec-head"><h2>Откуда данные</h2><a class="muted" href="/ru/about/">Редакционная политика →</a></div>
-  <div class="src-grid">
-    {% for s in regulators if s.parse == 'llm_tables' and s.country in cnames %}
-    <a class="src-card" href="{{ s.url|url }}" rel="nofollow"><span class="chip">{{ cnames[s.country] }}</span><span class="src-t">{{ s.title }}</span><span class="src-k">Уровень доверия {{ s.trust }}</span></a>
-    {% endfor %}
-  </div>
-</section>
+
 {% endif %}
 {% endblock %}

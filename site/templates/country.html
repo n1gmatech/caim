@@ -74,8 +74,6 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 <tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}. {{ f.notes }}</p>
 
-<h2>{{ t.cite }}</h2>
-<pre class="cite">{{ cfg.brand }}. {{ title }}. {{ period_ru(r.period) }}. {{ url }} ({{ t.updated }} {{ f.source.retrieved[:10] }}). {{ 'Данные' if lang == 'ru' else 'Data' }}: {{ f.source.title }}</pre>
 <div class="actions"><a class="btn btn-quiet" href="/data/{{ code }}.csv">{{ t.download }} CSV</a><a class="btn btn-quiet" href="/data/{{ code }}.json">JSON</a></div>
 {% endif %}
 {% endblock %}

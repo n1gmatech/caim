@@ -136,6 +136,10 @@ def read_md(folder: Path) -> list[dict]:
                 except json.JSONDecodeError:
                     meta[k.strip()] = v.strip().strip('"')
             body = m.group(2)
+        # служебные пометки модели о самом материале («*Материал содержит только заголовок…*»)
+        body = re.sub(r"(?m)^\*?_?(Материал|Заметка|Примечание)[^\n]*(заголов|коротк|мало данных)[^\n]*\n+", "", body)
+        if meta.get("hidden") in (True, "true"):
+            continue  # снято с публикации (дубль, устаревшее), файл остаётся для истории
         items.append({"slug": p.stem, "meta": meta, "md": body,
                       "html": render_md(body), "excerpt": excerpt(body)})
     # Свежие сверху: по дате публикации, затем по имени файла

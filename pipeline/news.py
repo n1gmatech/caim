@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 
 from . import llm
 from .common import site_config, slugify
@@ -19,18 +20,35 @@ TRIAGE = """Ниже список новостей. Отбери только т
 Новость отбирается, только если страхование — её ГЛАВНАЯ тема (страховые компании, полисы, выплаты,
 регулирование страхования, страховая статистика). Уголовные дела, ДТП, банки, кредиты и прочее,
 где страхование не главная тема, — не отбирать. Реклама и дубли — не отбирать. Сомневаешься — не отбирай.
+Не отбирай новость, если это же событие уже есть среди опубликованных ниже.
 Верни JSON-массив (может быть пустым).
 
+Уже опубликовано:
+{published}
+
+Новые:
 {items}"""
 
 WRITE = """Напиши новостную заметку на 80–150 слов по материалу ниже. Только факты из материала,
 без домыслов. Первая фраза — суть новости. Укажи источник в конце в формате
-«Источник: [название](ссылка)». Если в материале мало данных — коротко, но точно.
+«Источник: [название](ссылка)». Если в материале мало данных — коротко, но точно. Не пиши о самом материале
+(что он короткий, что есть только заголовок) — только о событии.
 
 Название источника: {source}
 Ссылка: {url}
 Заголовок: {title}
 Текст: {summary}"""
+
+
+def recent_titles(n: int) -> list[dict]:
+    """Заголовки последних опубликованных новостей — чтобы одно событие не попадало в ленту дважды."""
+    from .common import ROOT
+    out = []
+    for p in sorted((ROOT / "content" / "news" / "ru").glob("*.md"), reverse=True)[:n]:
+        m = re.search(r'^title:\s*"?(.*?)"?\s*$', p.read_text(encoding="utf-8"), re.M)
+        if m:
+            out.append({"title": m.group(1)})
+    return out
 
 
 def process(news: list[dict], limit: int = 10) -> list[str]:
@@ -39,7 +57,8 @@ def process(news: list[dict], limit: int = 10) -> list[str]:
     cfg = site_config()["llm"]
     listing = "\n".join(f"{i}. [{n['source']['title']}] {n['title']} — {n.get('summary', '')[:300]}"
                         for i, n in enumerate(news))
-    picked = llm.ask_json(TRIAGE.format(items=listing), model=cfg["bulk_model"])
+    published = "\n".join(f"- {a['title']}" for a in recent_titles(40)) or "—"
+    picked = llm.ask_json(TRIAGE.format(items=listing, published=published), model=cfg["bulk_model"])
     picked = sorted([p for p in picked if p.get("importance", 0) >= 3], key=lambda p: -p["importance"])[:limit]
     saved = []
     for p in picked:
