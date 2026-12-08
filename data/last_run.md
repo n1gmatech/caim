@@ -1,30 +1,18 @@
 # Ежедневный прогон
 
-- новых документов: 7
+- новых документов: 6
 - новостей-кандидатов: 0
-- ошибок источников: 0
+- ошибок источников: 1
 
-- ✅ kg 2026-H1 — уверенность 100% → `2026-H1.json`
-- ✅ kg 2026-Q1 — уверенность 100% → `2026-Q1.json`
-- ✅ kg 2026-Q1 — уверенность 100% → `2026-Q1.json`
-- 🟡 НУЖНА ПРОВЕРКА tj 2023-Q1 — уверенность 50% → `2023-Q1.json`
+- ✅ kg 2025-Q3 — уверенность 100% → `2025-Q3.json`
+- ✅ kg 2025-Q3 — уверенность 100% → `2025-Q3.json`
+- ✅ kg 2025-H1 — уверенность 100% → `2025-H1.json`
+- ✅ tj 2023 — уверенность 100% → `2023.json`
   - только итоги рынка, без разбивки по компаниям
-  - __market__ / contracts_yoy: None vs 16.8
-  - __market__ / liabilities_yoy: None vs 72.8
-  - __market__ / assets_yoy: None vs 45.1
-  - __market__ / premiums_yoy: None vs 83.0
-  - __market__ / charter_capital_yoy: None vs 23.8
-  - __market__ / claims_paid_yoy: None vs -9.1
-- ✅ tj 2023-H1 — уверенность 100% → `2023-H1.json`
+- ✅ tj 2022 — уверенность 100% → `2022.json`
   - только итоги рынка, без разбивки по компаниям
-- 🟡 НУЖНА ПРОВЕРКА tj 2023-Q3 — уверенность 50% → `2023-Q3.json`
+- ✅ tj 2021-Q1 — уверенность 100% → `2021-Q1.json`
   - только итоги рынка, без разбивки по компаниям
-  - __market__ / contracts_yoy: None vs 10.3
-  - __market__ / liabilities_yoy: None vs 51.6
-  - __market__ / assets_yoy: None vs 31.5
-  - __market__ / premiums_yoy: None vs 28.8
-  - __market__ / charter_capital_yoy: None vs 19.4
-  - __market__ / claims_paid_yoy: None vs -2.5
-- ✅ ru 2026-Q3 — уверенность 100% → `2026-Q3.json`
+- ❌ источник ru_cbr_ratios: 403 Client Error: Forbidden for url: https://cbr.ru/insurance/standard_ratio_funds/standard_ratio_funds_data
 
-REVIEW_REQUIRED
+AUTO_MERGE_OK
