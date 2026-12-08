@@ -108,9 +108,14 @@ def main() -> None:
         log = [f"# Еженедельный прогон {r['date']}", "", f"## GEO: доля ответов ИИ с нашей ссылкой: {r['share_cited']:.0%}",
                *[f"- {'✅' if x.get('cited') else '—'} {x['q']}" for x in r["results"]], "", "## Новые гайды по вопросам читателей"]
         from .build_helpers import existing_titles
-        topics = questions.plan_guides(questions.pull_questions(), existing_titles())
-        for t in topics:
-            log.append(f"- 🟡 черновик: {questions.draft_guide(t)}")
+        # Черновики гайдов — дополнительная задача: её сбой не должен ронять весь недельный прогон
+        try:
+            topics = questions.plan_guides(questions.pull_questions(), existing_titles())
+            for t in topics:
+                log.append(f"- 🟡 черновик: {questions.draft_guide(t)}")
+        except Exception as e:  # noqa: BLE001
+            topics = []
+            log.append(f"- ⚠️ гайды не подготовлены: {e}")
         log += ["", "REVIEW_REQUIRED" if topics else "AUTO_MERGE_OK"]
     elif cmd == "demo":
         from tests.demo import make_demo

@@ -77,7 +77,9 @@ def ask(prompt: str, *, model: str, system: str = "", pdf_bytes: bytes | None = 
         if r.status_code in (429, 500, 502, 503, 529):
             time.sleep(2 ** attempt * 5)
             continue
-        r.raise_for_status()
+        if r.status_code >= 400:
+            # Текст ошибки API (например, исчерпан баланс или неверная модель) — в лог, а не только код
+            raise RuntimeError(f"Claude API {r.status_code}: {r.text[:400]}")
         data = r.json()
         _record(model, data.get("usage", {}))
         return "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text")
