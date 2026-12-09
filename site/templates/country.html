@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stamp, period_ru %}
+{% from "_macros.html" import stamp, period_ru, partner_slot %}
 {% block main %}
 <nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / {{ name }}</nav>
+<div class="chead-wrap">{{ art_country(code)|safe }}</div>
 <h1>{{ title }}</h1>
 {% if not r %}
 <p class="summary">{{ 'Отчёты регулятора по этой стране ещё загружаются. Источник' if lang == 'ru' else 'Regulator reports for this country are still loading. Source' }}: {{ c.regulator_ru }}</p>
@@ -63,6 +64,7 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 {% endfor %}</tbody></table></div>
 {% endfor %}
 <p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ units.get(r.facts.unit, '') }} {{ r.facts.currency }}. {{ 'Порядок — по размеру премий; цифры из отчёта регулятора без оценок и баллов' if lang == 'ru' else 'Sorted by premiums; regulator figures, no scores' }} · <a href="/ru/methodology/">{{ t.methodology }}</a></p>
+{% if lang == 'ru' %}{{ partner_slot(cfg, code) }}{% endif %}
 
 {% endif %}
 
@@ -71,6 +73,13 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 <tbody>{% for h in history|reverse %}<tr><td class="num">{{ period_ru(h.period) }}</td>{% for k in ['premiums','claims_paid','assets','liabilities'] %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted" style="margin-top:12px">{{ 'Суммы' if lang == 'ru' else 'Amounts' }}: {{ u }}.</p>
 
+{% if infographic %}
+<figure class="info-fig">
+  <a href="{{ infographic }}" target="_blank"><img src="{{ infographic }}" alt="Инфографика: страховой рынок, {{ name }}, {{ period_ru(r.period) }}" width="1080" height="1350" loading="lazy"></a>
+  <figcaption><b>{{ name }} в одной картинке</b><span>Главные цифры {{ period_ru(r.period) }} и крупнейшие компании. Обновляется с каждым отчётом регулятора. Можно публиковать со ссылкой на сайт</span>
+  <a class="btn btn-quiet" href="{{ infographic }}" download="caim-{{ code }}-{{ r.period }}.png">Скачать PNG</a></figcaption>
+</figure>
+{% endif %}
 <div class="actions"><a class="btn btn-quiet" href="/data/{{ code }}.csv">{{ t.download }} CSV</a><a class="btn btn-quiet" href="/data/{{ code }}.json">JSON</a></div>
 {% endif %}
 {% endblock %}

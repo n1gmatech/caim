@@ -17,3 +17,21 @@
 {%- set s = p.split('-') -%}
 {%- if s|length == 3 -%}{{ s[2]|int }} {{ ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][s[1]|int - 1] }} {{ s[0] }}{%- else -%}{{ d }}{%- endif -%}
 {%- endmacro %}
+
+{# Место «Партнёр раздела»: если партнёр задан в config/site.yaml → partner_slots, показываем его с пометкой; иначе — тихое приглашение #}
+{% macro partner_slot(cfg, key) -%}
+{%- set p = (cfg.partner_slots or {}).get(key) -%}
+{%- if p -%}
+<aside class="pslot pslot-on" aria-label="Партнёр раздела">
+  <span class="pslot-tag">Партнёр раздела</span>
+  <div class="pslot-body">{% if p.logo %}<img src="{{ p.logo|url }}" alt="" width="40" height="40">{% endif %}<div><b>{{ p.name }}</b>{% if p.text %}<span>{{ p.text }}</span>{% endif %}</div></div>
+  {% if p.url %}<a class="btn btn-quiet" href="{{ p.url|url }}" rel="sponsored noopener" target="_blank">{{ p.cta or 'Перейти на сайт' }}</a>{% endif %}
+</aside>
+{%- else -%}
+<aside class="pslot" aria-label="Место для партнёра">
+  <span class="pslot-tag">Партнёр раздела</span>
+  <span class="pslot-free">Здесь может быть ваша компания: одно место на раздел, с пометкой «партнёр», без влияния на цифры</span>
+  <a href="/ru/partners/#section">Условия</a>
+</aside>
+{%- endif -%}
+{%- endmacro %}

@@ -2,7 +2,7 @@
 {% from "_macros.html" import period_ru, stamp, date_ru %}
 {% block main %}
 {% set with_data = cards|selectattr('period')|list %}
-<section class="hero">
+<section class="hero hero-wide">
   <div>
     <h1>{{ 'Страховой рынок Центральной Азии в одном месте' if lang == 'ru' else 'The Central Asian insurance market in one place' }}</h1>
     <p class="lead">{{ 'Статистика регуляторов пяти стран, каталог страховых компаний, новости и мероприятия региона. Каждая цифра ведёт на отчёт, из которого она взята' if lang == 'ru' else 'Regulator statistics for five countries, a directory of insurers, regional news and events. Every figure links to its source report' }}</p>
@@ -11,26 +11,22 @@
       <a class="btn btn-quiet" href="/ru/companies/">{{ 'Каталог компаний' if lang == 'ru' else 'Company directory' }}</a>
     </div>
   </div>
-  <div>
-    <div class="tilemap" role="list" aria-label="{{ t.countries }}">
-      {% for c in cards %}
-      {% set closed = c.code == 'tm' and not c.period %}
-      <a role="listitem" class="tile t-{{ c.code }}{% if c.period %} has{% endif %}{% if closed %} closed{% endif %}{% if c.period and with_data|length == 1 %} lead-tile{% endif %}" href="/{{ lang }}/{{ c.code }}/">
-        <div class="t-head"><span class="t-name">{{ c.name }}</span><span class="t-code">{{ c.code }}</span></div>
-        {% if c.period %}
-          <div>
-            {% set cv = c.premiums|compact(c.unit) %}
-            <div class="t-fig">{{ cv[0] }}<span class="t-unit">{{ cv[1] }} {{ c.currency }}</span></div>
-            <div class="t-meta">{{ 'премии' if lang == 'ru' else 'premiums' }} · {{ period_ru(c.period) }}</div>
-          </div>
-        {% elif closed %}
-          <div class="t-meta">{{ 'Открытой статистики нет' if lang == 'ru' else 'No open statistics' }}</div>
-        {% else %}
-          <div class="t-meta">{{ 'Данные готовятся' if lang == 'ru' else 'Data in progress' }}</div>
-        {% endif %}
-      </a>
-      {% endfor %}
-    </div>
+</section>
+{% set by_code = {} %}{% for c in cards %}{% set _ = by_code.update({c.code: c}) %}{% endfor %}
+<section class="pano-wrap" aria-label="{{ t.countries }}">
+  {{ art_pano()|safe }}
+  <div class="pano-labels" role="list">
+    {% for code in art_order %}{% set c = by_code[code] %}
+    {% set closed = c.code == 'tm' and not c.period %}
+    <a role="listitem" class="pl{% if closed %} closed{% endif %}" href="/{{ lang }}/{{ c.code }}/">
+      <span class="pl-name">{{ c.name }}</span>
+      {% if c.period %}{% set cv = c.premiums|compact(c.unit) %}
+        <span class="pl-fig">{{ cv[0] }}<span class="pl-unit">{{ cv[1] }} {{ c.currency }}</span></span>
+        <span class="pl-meta">{{ 'премии' if lang == 'ru' else 'premiums' }} · {{ period_ru(c.period) }}</span>
+      {% elif closed %}<span class="pl-meta">{{ 'Открытой статистики нет' if lang == 'ru' else 'No open statistics' }}</span>
+      {% else %}<span class="pl-meta">{{ 'Данные готовятся' if lang == 'ru' else 'Data in progress' }}</span>{% endif %}
+    </a>
+    {% endfor %}
   </div>
 </section>
 

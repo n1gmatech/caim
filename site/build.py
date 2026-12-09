@@ -33,6 +33,27 @@ from pipeline.common import CONTENT, all_facts, methodology, period_key, site_co
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
+sys.path.insert(0, str(HERE))
+import art  # noqa: E402
+import og  # noqa: E402
+
+MONTHS_RU = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
+             "октября", "ноября", "декабря"]
+
+
+def date_ru(d) -> str:
+    try:
+        y, m, dd = str(d)[:10].split("-")
+        return f"{int(dd)} {MONTHS_RU[int(m) - 1]} {y}"
+    except (ValueError, IndexError):
+        return ""
+
+
+def period_words(p: str) -> str:
+    """'2026-H1' → '6 мес. 2026' — как на страницах сайта."""
+    y, _, rest = str(p).partition("-")
+    return {"Q1": f"1 кв. {y}", "H1": f"6 мес. {y}", "Q3": f"9 мес. {y}", "Q2": f"2 кв. {y}",
+            "Q4": f"4 кв. {y}", "": f"{y} год"}.get(rest, p)
 
 UNIT_RU = {"one": "", "thousand": "тыс.", "million": "млн", "billion": "млрд"}
 UNIT_EN = {"one": "", "thousand": "thousand", "million": "million", "billion": "billion"}
@@ -194,6 +215,8 @@ class Site:
         import hashlib
         self.env.globals["asset_v"] = hashlib.sha256(b"".join(
             p.read_bytes() for p in sorted((HERE / "static").iterdir()) if p.is_file())).hexdigest()[:10]
+        self.env.globals.update(art_pano=art.panorama, art_country=art.country_header, art_order=art.ORDER)
+        self.og_ok = False
         self.pages: list[dict] = []        # для sitemap / llms.txt
         self.chunks: list[dict] = []       # для search-index.json
 
@@ -208,6 +231,8 @@ class Site:
     def render(self, tpl: str, path: str, lang: str, title: str, description: str, ld: list,
                alt: dict | None = None, text_for_ai: str = "", **ctx):
         url = self.base + path
+        pic = ctx.pop("og_image", None)
+        og_url = self.base + (pic or "/og/home.png") if self.og_ok else None
         org = {"@type": "Organization", "@id": self.base + "/#org", "name": self.cfg["brand"],
                "url": self.base + "/", "email": self.cfg["contact_email"]}
         graph = [org, *ld]
@@ -215,7 +240,8 @@ class Site:
             cfg=self.cfg, lang=lang, t=T[lang], title=title, description=description, url=url,
             path=path, alt=alt or {}, ld={"@context": "https://schema.org", "@graph": graph},
             cnames={**{k: v["name_ru"] for k, v in self.cfg["countries"].items()}, "all": "Регион"},
-            countries=self.cfg["countries"], **ctx)
+            countries=self.cfg["countries"],
+            og_image=og_url, **ctx)
         self.write(path, html_out)
         self.pages.append({"path": path, "lang": lang, "title": title, "description": description, "alt": alt or {}})
         if text_for_ai:
@@ -229,6 +255,11 @@ class Site:
         if OUT.exists():
             shutil.rmtree(OUT)
         shutil.copytree(HERE / "static", OUT / "static")
+        # Картинки для соцсетей: без шрифта с кириллицей сайт собирается и без них
+        self.og_ok = og.available()
+        if self.og_ok:
+            (OUT / "og").mkdir()
+            og.home_card(OUT / "og" / "home.png", self.cfg["tagline_ru"])
         self.ranks = rank.compute()
         self.meth = methodology()
         self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides", "posts")}
@@ -327,8 +358,10 @@ class Site:
                     f"{units.get(f.get('unit'), '')} {f.get('currency')}. Источник: {f['source']['title']} ({f['source']['url']}). "
                     + " ".join(f"{x['rank']}. {x['name']} — премии {fmt(x['metrics'].get('premiums'))}, уровень выплат "
                                f"{pct(x['raw']['payout_ratio'])}." for x in r["rows"]))
+        pics = self.country_pictures(code, r, history) if lang == "ru" else {}
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
-                    code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth)
+                    code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth,
+                    og_image=pics.get("card"), infographic=pics.get("infographic"))
         if not r:
             return
         for row in r["rows"]:
@@ -348,8 +381,46 @@ class Site:
                       {"@type": "ListItem", "position": 2, "name": name, "item": self.base + p},
                       {"@type": "ListItem", "position": 3, "name": row["name"], "item": self.base + cp}]}]
             self.render("company.html", cp, lang, t, d, ld, alt=self.alt(f"/ru/{code}/{row['id']}/"),
+                        og_image=f"/og/{code}.png" if (OUT / "og" / f"{code}.png").exists() else None,
                         text_for_ai=d + f" Источник: {r['facts']['source']['title']}.", row=row, r=r, name=name,
                         code=code, series=series, METRIC=METRIC, units=units, meth=self.meth, c=c)
+
+    def country_pictures(self, code, r, history) -> dict:
+        """Карточка для соцсетей и квартальная инфографика страны — из тех же цифр, что на странице."""
+        if not (self.og_ok and r):
+            return {}
+        f = r["facts"]
+        mk = f.get("market") or {}
+        if not mk.get("premiums"):
+            return {}
+        c = self.cfg["countries"][code]
+        cur = f.get("currency") or c["currency"]
+        unit = f.get("unit")
+        val, lab = compact(mk["premiums"], unit)
+        pr = (mk["claims_paid"] / mk["premiums"]) if mk.get("claims_paid") else None
+        # рост к тому же периоду прошлого года — так же, как в тексте страницы
+        y, _, rest = r["period"].partition("-")
+        prev = next((g for g in history if g["period"] == f"{int(y) - 1}{'-' + rest if rest else ''}"), None)
+        pp = ((prev or {}).get("market") or {}).get("premiums")
+        yoy = (mk["premiums_yoy"] / 100 if mk.get("premiums_yoy") is not None
+               else (mk["premiums"] / pp - 1) if pp and not _rounded(pp) else None)
+        rows = [x for x in r["rows"] if not x.get("group") or x["group"] == r["rows"][0].get("group")]
+        top = [(x["name"], x["metrics"].get("premiums") or 0) for x in rows]
+        total = sum(v for _, v in top) or None
+        cv = lambda v: " ".join(compact(v, unit)).strip()
+        source = f["source"]["title"]
+        pw = period_words(r["period"])
+        sub = "страховых премий" + (f" · выплачено {pct(pr)}" if pr is not None else "")
+        og.country_card(OUT / "og" / f"{code}.png", name=c["name_ru"], period=pw, value=val, unit=f"{lab} {cur}",
+                        sub=sub, top=top, fmt_val=cv, source=source, code=code)
+        sign = lambda v: ("+" if v >= 0 else "−") + f"{abs(v) * 100:.1f}".replace(".", ",") + "%"
+        og.infographic(OUT / "og" / f"{code}-infographic.png", name=c["name_ru"], period=pw,
+                       unit=cur, premiums=cv(mk["premiums"]), group=r["rows"][0].get("group_ru") if r["rows"] else None,
+                       claims=cv(mk["claims_paid"]) if mk.get("claims_paid") else None,
+                       yoy=sign(yoy) if yoy is not None else None, payout=pct(pr) if pr is not None else None,
+                       top3_share=pct(sum(v for _, v in top[:3]) / total) if total and len(top) > 3 else None,
+                       top=top, fmt_val=cv, source=source, code=code, n_companies=len(r["rows"]))
+        return {"card": f"/og/{code}.png", "infographic": f"/og/{code}-infographic.png"}
 
     def dataset_ld(self, f, country_name, lang):
         return {"@type": "Dataset", "name": f"Insurance market data — {country_name}, {f['period']}",
@@ -389,8 +460,16 @@ class Site:
                 if faq:
                     ld.append({"@type": "FAQPage", "mainEntity": [
                         {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in faq]})
+                pic = None
+                if self.og_ok:
+                    pic = f"/og/{kind}-{a['slug']}.png"
+                    code = a["meta"].get("country")
+                    og.article_card(OUT / pic.lstrip("/"), kind=label, title=a["meta"].get("title", a["slug"]),
+                                    date=date_ru(a["meta"].get("date")),
+                                    code=code if code in art.ORDER else None)
                 self.render("article.html", p, "ru", a["meta"].get("title", a["slug"]), desc, ld,
-                            alt={"ru": p, "en": p}, text_for_ai=a["md"], a=a, kind=kind, label=label)
+                            alt={"ru": p, "en": p}, text_for_ai=a["md"], a=a, kind=kind, label=label,
+                            og_image=pic, partner_key=a["meta"].get("country") if kind == "news" else None)
             self.render("list.html", f"/ru/{kind}/", "ru", label, f"{label} CAIM", [],
                         alt={"ru": f"/ru/{kind}/", "en": f"/ru/{kind}/"}, items=items, kind=kind, label=label)
 
