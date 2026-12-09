@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_ru %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / Обязательное страхование</nav>
+<h1>Обязательные виды страхования в Центральной Азии</h1>
+<p class="lead">Какие виды страхования обязательны по закону в Казахстане, Узбекистане, Кыргызстане и Таджикистане, кто обязан страховать и каким актом это установлено. В справочник попадает вид, только если его акт проверен по официальной базе правовых актов страны или по действующим актам, которые на него ссылаются. Как проверяли — под таблицей каждой страны. Проверено {{ date_ru(d.checked) }}.</p>
+
+<nav class="cmp-tabs comp-jump" aria-label="Страны">{% for code, c in d.countries.items() %}<a class="cmp-tab" href="#{{ code }}">{{ countries[code].name_ru }} · {{ c['items']|length }}</a>{% endfor %}</nav>
+
+{% for code, c in d.countries.items() %}
+<section class="comp" id="{{ code }}">
+  <h2>{{ countries[code].name_ru }}</h2>
+  <p class="sec-lead">{{ c.intro_ru }}{% if c.intro_url %} <a href="{{ c.intro_url|url }}" rel="nofollow">Источник</a>{% endif %}</p>
+  {% if c.reform_ru %}<p class="basis-note"><b>Изменения в законодательстве.</b> {{ c.reform_ru }} <a href="{{ c.reform_url|url }}" rel="nofollow">Документ</a></p>{% endif %}
+  {% set has_p = c['items']|selectattr('premiums', 'defined')|list %}
+  <div class="scroll"><table class="t-rank t-comp">
+    <thead><tr><th class="co">Вид страхования</th><th>Кто страхует</th><th>Акт</th>{% if has_p %}<th class="n">{{ c.premiums_title }}</th>{% endif %}</tr></thead>
+    <tbody>{% for i in c['items'] %}<tr>
+      <td class="co">{{ i.name }}</td><td>{{ i.who }}</td>
+      <td><a href="{{ i.url|url }}" rel="nofollow">{{ i.law }}</a></td>
+      {% if has_p %}<td class="n">{{ i.premiums|fmt if i.premiums is defined else '—' }}{% if i.extra_ru %}<div class="muted small">{{ i.extra_ru }}</div>{% endif %}</td>{% endif %}
+    </tr>{% endfor %}
+    {% if has_p %}<tr class="t-total"><td class="co">Все обязательные виды</td><td></td><td></td><td class="n">{{ c.premiums_total|fmt }}</td></tr>{% endif %}
+    </tbody>
+  </table></div>
+  <p class="figfoot">Проверка актов: {{ c.base_ru }}.{% if has_p %} Премии: <a href="{{ c.premiums_url|url }}" rel="nofollow">{{ c.premiums_source }}</a>. {{ c.other_ru }}{% endif %}{% if c.note_ru %} {{ c.note_ru }}{% endif %}</p>
+  <p class="cmp-link"><a href="/ru/{{ code }}/{{ '#classes' if code in cls_codes else '' }}">{{ 'Премии по видам страхования' if code in cls_codes else 'Страховой рынок' }}: {{ countries[code].name_ru }} →</a></p>
+</section>
+{% endfor %}
+
+<h2>Как читать</h2>
+<ul class="plain">
+  <li>Справочник называет вид страхования, страхователя и акт. Условия — страховые суммы, тарифы, исключения — смотрите в самом акте по ссылке: они меняются чаще, чем перечень.</li>
+  <li>Обязательное социальное и медицинское страхование сюда не входят: это системы взносов, а не страховой рынок.</li>
+  <li>Нашли неточность — напишите на {{ cfg.contact_email }}, исправим и отметим дату.</li>
+</ul>
+{% endblock %}

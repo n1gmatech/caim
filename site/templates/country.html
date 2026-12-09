@@ -107,7 +107,7 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 
 {% if cls and lang == 'ru' %}{% set rec = cls.rec %}
 <h2 id="classes">Премии по видам страхования, {{ period_ru(cls.period) }}</h2>
-<p class="sec-lead">Как регулятор делит премии по видам страхования. Деление у каждой страны своё, поэтому виды разных стран напрямую не сравниваются.</p>
+<p class="sec-lead">Как регулятор делит премии по видам страхования. Деление у каждой страны своё, поэтому виды разных стран напрямую не сравниваются. Какие виды обязательны по закону — в <a href="/ru/obyazatelnoe-strahovanie/#{{ code }}">справочнике обязательного страхования</a>.</p>
 <div class="scroll"><table class="t-rank t-cls">
 <thead><tr><th class="co">Вид страхования</th><th class="n">Премии, {{ units.get(rec.unit, '') }} {{ rec.currency }}</th><th class="sharecol">Доля</th>{% if cls.has_yoy %}<th class="n">К тому же периоду прошлого года</th>{% endif %}</tr></thead>
 <tbody>{% for i in cls.rows %}

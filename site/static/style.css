@@ -649,3 +649,20 @@ body.embed{background:var(--surface)}
 .cco-empty{color:var(--ink-3);padding:16px}
 ul.plain{padding-left:20px;max-width:72ch}ul.plain li{margin:6px 0}
 @media (max-width:640px){.cco-table td:first-child{min-width:120px}}
+/* Справочник обязательного страхования */
+.comp{margin-top:8px}
+.comp-jump{margin:16px 0 8px}
+.comp-jump a.cmp-tab{text-decoration:none}
+.t-comp td{vertical-align:top}
+.t-comp td.co{min-width:240px}
+.small{font-size:12px;margin-top:4px}
+@media (max-width:640px){
+  .t-comp thead{display:none}
+  .t-comp,.t-comp tbody{display:block}
+  .t-comp tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .t-comp td{display:block;border:0;padding:2px 0;text-align:left}
+  .t-comp td.co{position:static;min-width:0;max-width:none;box-shadow:none;font-weight:500;background:none}
+  .t-comp td.n:not(:empty)::before{content:"Премии 2025, млн сумов: ";color:var(--ink-3);font-weight:400}
+  .t-comp tr.t-total td:empty{display:none}
+  .scroll:has(.t-comp)::after{display:none}
+}

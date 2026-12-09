@@ -493,6 +493,7 @@ class Site:
         self.partners_page()
         self.compare_page()
         self.companies_compare_page()
+        self.compulsory_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -826,6 +827,24 @@ class Site:
                     alt={"ru": "/ru/companies/compare/", "en": "/ru/companies/compare/"},
                     data=data, data_json=json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 
+    # ---------- справочник обязательного страхования ----------
+    def compulsory_page(self):
+        p = CONTENT / "compulsory.yaml"
+        if not p.exists():
+            return
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["countries"] = {k: v for k, v in d["countries"].items() if k in self.cfg["countries"] and v.get("items")}
+        title = "Обязательное страхование в Казахстане, Узбекистане, Кыргызстане и Таджикистане: виды и законы"
+        desc = "Справочник обязательных видов страхования в Центральной Азии: кто обязан страховать и каким законом это установлено, со ссылками на официальные базы правовых актов."
+        text = " ".join(f"{self.cfg['countries'][k]['name_ru']}: " + "; ".join(f"{i['name']} — {i['law']}" for i in v["items"]) + "."
+                        for k, v in d["countries"].items())
+        self.render("compulsory.html", "/ru/obyazatelnoe-strahovanie/", "ru", title, desc,
+                    [{"@type": "BreadcrumbList", "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Главная", "item": self.base + "/"},
+                        {"@type": "ListItem", "position": 2, "name": "Обязательное страхование", "item": self.base + "/ru/obyazatelnoe-strahovanie/"}]}],
+                    alt={"ru": "/ru/obyazatelnoe-strahovanie/", "en": "/ru/obyazatelnoe-strahovanie/"}, text_for_ai=text,
+                    d=d, cls_codes=set(self.classes))
+
     # ---------- цифра недели ----------
     def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:
         """Одна цифра из свежего отчёта регулятора. Если за последние 7 дней пришёл новый отчёт — берём его,
@@ -944,6 +963,7 @@ class Site:
         items = [{"t": c["name_ru"], "s": "Страна", "u": f"/ru/{code}/", "k": f"{code} {c.get('name_en', '')} {c['regulator_ru']}"}
                  for code, c in self.cfg["countries"].items()]
         items.append({"t": "Сравнение рынков в долларах", "s": "Раздел", "u": "/ru/compare/", "k": "compare usd доллар сравнение"})
+        items.append({"t": "Обязательное страхование: виды и законы", "s": "Справочник", "u": "/ru/obyazatelnoe-strahovanie/", "k": "обязательное страхование осаго огпо втс закон compulsory insurance"})
         items.append({"t": "Сравнить страховые компании", "s": "Раздел", "u": "/ru/companies/compare/", "k": "сравнение компаний compare companies"})
         for r in self.directory:
             names = {r["name"], r.get("short_name") or "", r.get("name_en") or "", (r["ranked"] or {}).get("name_full") or ""}
