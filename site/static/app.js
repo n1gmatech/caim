@@ -134,7 +134,7 @@
 })();
 // Сравнение рынков: вкладки периодов, выбранный период — в адресе (#2026-Q1)
 (() => {
-  const tabs = [...document.querySelectorAll(".cmp-tab")];
+  const tabs = [...document.querySelectorAll(".cmp-tab[aria-controls]")];
   if (!tabs.length) return;
   const show = (t, push) => {
     tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
@@ -220,4 +220,21 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
     setTimeout(() => (b.textContent = "Скопировать ссылку на сравнение"), 2000);
   });
   fromHash();
+})();
+// Лицензии: фильтр событий по стране (без JS видны все)
+(() => {
+  const ctl = [...document.querySelectorAll("[data-lic-filter]")];
+  if (!ctl.length) return;
+  const tabs = document.querySelector(".lic-tabs");
+  const f = c => {
+    document.querySelectorAll(".t-lic tbody tr").forEach(r => { r.hidden = !!c && r.dataset.c !== c; });
+    document.querySelectorAll(".lic-year").forEach(s => { s.hidden = !s.querySelector("tbody tr:not([hidden])"); });
+    tabs.querySelectorAll(".cmp-tab").forEach(a => a.setAttribute("aria-selected", a.dataset.licFilter === c));
+  };
+  ctl.forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); f(a.dataset.licFilter);
+    if (!tabs.contains(a)) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  const h = location.hash.slice(1);
+  if (h && ctl.some(a => a.dataset.licFilter === h)) f(h);
 })();

@@ -6,7 +6,7 @@
 <div class="page-head">
   <div>
     <h1>Страховые компании Центральной Азии</h1>
-    <p class="lead">Каталог по официальным реестрам регуляторов. У каждой компании своя карточка: лицензия, показатели из отчётности, новости. <a href="/ru/companies/compare/">Сравнить компании →</a></p>
+    <p class="lead">Каталог по официальным реестрам регуляторов. У каждой компании своя карточка: лицензия, показатели из отчётности, новости. <a href="/ru/companies/compare/">Сравнить компании →</a> <a href="/ru/litsenzii/">Решения по лицензиям →</a></p>
   </div>
   <div class="dir-tally">
     {% for c in counts %}<a href="#{{ c.code }}"><span class="num">{{ c.n if c.n else '—' }}</span><span>{{ c.name }}</span></a>{% endfor %}

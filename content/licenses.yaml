@@ -1,0 +1,235 @@
+# Лицензионные события страхового рынка: выдача, расширение, переоформление,
+# приостановление, возобновление, отзыв. Только по сообщениям регуляторов (АРРФР, НАПП,
+# Госфиннадзор КР, НБТ) — у каждого события ссылка на сообщение или страницу реестра.
+# date — дата вступления решения в силу, если регулятор её назвал, иначе дата решения или сообщения.
+# date_text — если точной даты нет, как её указал регулятор; date_note — пояснение к дате.
+# kind: issued | extended | reissued | suspended | resumed | revoked | partial
+checked: "2026-12-09"
+since: "2025-01-01"
+sources:
+  kz: {name_ru: "Новости АРРФР о лицензиях страховых организаций и брокеров", url: "https://www.gov.kz/memleket/entities/ardfm/press/news/1?lang=ru"}
+  uz: {name_ru: "Новости НАПП о лицензиях страховых организаций и брокеров", url: "https://napp.uz/ru/category/yangiliklar"}
+  kg: {name_ru: "Сообщения Госфиннадзора КР", url: "https://fsa.gov.kg/"}
+  tj: {name_ru: "Единый государственный реестр профессиональных участников страхового рынка НБТ", url: "https://nbt.tj/ru/sugurta/fehrist.php"}
+notes:
+  kz: "Решений о лишении или приостановлении лицензий страховых организаций с начала 2025 года в новостях АРРФР нет; лицензий лишались МФО и кредитные товарищества."
+  tj: "НБТ не публикует новости о лицензиях страховщиков; события взяты из карточек реестра. У двух записей реестр указывает дату образования организации, а не дату выдачи лицензии."
+events:
+  # ---------------- Казахстан ----------------
+  - date: "2026-09-29"
+    country: kz
+    company: "Centras Life"
+    company_id: kz-centras-life
+    kind: extended
+    text_ru: "Лицензия на страхование жизни выдана с дополнительным классом добровольного страхования (приказ № Б-220)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1301218?lang=ru"
+  - date: "2026-09-08"
+    country: kz
+    company: "Страховой брокер «Senim»"
+    kind: issued
+    text_ru: "Выдана лицензия страхового брокера № 2.3.7 (приказ № Б-204)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1287531?lang=ru"
+  - date: "2026-07-22"
+    country: kz
+    company: "KM Life"
+    company_id: kz-km-life
+    kind: extended
+    text_ru: "Лицензия на страхование жизни выдана с дополнительным классом добровольного страхования (приказ № Б-154)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1262631?lang=ru"
+  - date: "2026-06-18"
+    country: kz
+    company: "Tauran Insurance"
+    company_id: kz-tauran-insurance
+    kind: reissued
+    text_ru: "Лицензия на общее страхование переоформлена в связи со сменой наименования, прежнее — СК «ТрансОйл» (приказ № Б-108)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1243565?lang=ru"
+  - date: "2026-04-22"
+    country: kz
+    company: "Centras Life"
+    company_id: kz-centras-life
+    kind: reissued
+    text_ru: "Лицензия на страхование жизни переоформлена в связи со сменой наименования, прежнее — КСЖ «Коммеск-Өмір» (приказ № Б-81)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1206897?lang=ru"
+  - date: "2026-04-17"
+    country: kz
+    company: "Государственная аннуитетная компания"
+    company_id: kz-gak
+    kind: reissued
+    text_ru: "Переоформлена лицензия № 2.2.20 на перестрахование в отрасли «страхование жизни» (приказ № Б-78)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1204177?lang=ru"
+  - date: "2026-04-09"
+    country: kz
+    company: "Страховой брокер «One»"
+    kind: issued
+    text_ru: "Выдана лицензия страхового брокера № 2.3.6 (приказ № Б-75)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1199568?lang=ru"
+  - date: "2026-01-16"
+    country: kz
+    company: "Sinoasia B&R"
+    company_id: kz-sinoasia-br
+    kind: extended
+    text_ru: "Лицензия на общее страхование оформлена с дополнительными классами, среди них ответственность владельцев водного и воздушного транспорта и страхование убытков финансовых организаций (приказ № Б-9)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1145426?lang=ru"
+  - date: "2025-12-08"
+    country: kz
+    company: "Страховой брокер TezPolis"
+    kind: revoked
+    text_ru: "Прекращено действие лицензии страхового брокера в связи с добровольным возвратом (приказ № Б-314)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1121914?lang=ru"
+  - date: "2025-10-09"
+    country: kz
+    company: "Freedom Finance Insurance"
+    company_id: kz-freedom-finance-insurance
+    kind: extended
+    text_ru: "Лицензия на общее страхование выдана с дополнительным классом добровольного страхования (приказ № Б-246)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1085547?lang=ru"
+  - date: "2025-10-01"
+    country: kz
+    company: "СК «ТрансОйл» (сейчас Tauran Insurance)"
+    company_id: kz-tauran-insurance
+    kind: extended
+    text_ru: "Лицензия на общее страхование выдана с дополнительными классами: страхование от прочих финансовых убытков и профессиональной ответственности (приказ № Б-238)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1079571?lang=ru"
+  - date: "2025-07-28"
+    country: kz
+    company: "Alatau City Garant"
+    company_id: kz-alatau-city-garant
+    kind: reissued
+    text_ru: "Лицензия на общее страхование переоформлена в связи со сменой наименования, прежнее — СК «Jusan Garant» (приказ № Б-193)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1042503?lang=ru"
+  - date: "2025-03-12"
+    country: kz
+    company: "Freedom Finance Insurance"
+    company_id: kz-freedom-finance-insurance
+    kind: extended
+    text_ru: "Выдана лицензия с дополнительными классами: обязательное страхование ответственности частных нотариусов и добровольное страхование убытков финансовых организаций (приказ № Б-60)."
+    url: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/956342?lang=ru"
+
+  # ---------------- Узбекистан ----------------
+  - date: "2026-08-26"
+    country: uz
+    company: "Kapital Sug'urta"
+    company_id: uz-kapital-sugurta
+    kind: suspended
+    text_ru: "Действие лицензии приостановлено на 10 дней; на это время запрещено заключать и продлевать договоры, обязательства по прежним договорам сохраняются."
+    url: "https://napp.uz/ru/news/kapital-sug-urta-aj-litsenziyasi-amal-qilishi-to-xtatildi"
+  - date: "2026-06-26"
+    country: uz
+    company: "Insurance Broker Consulting (страховой брокер)"
+    kind: revoked
+    text_ru: "Лицензия страхового брокера аннулирована на основании решения Ташкентского межрайонного экономического суда."
+    url: "https://napp.uz/ru/news/sug-urta-brokeri-litsenziyasi-bekor-qilindi-2"
+  - date: "2026-05-10"
+    country: uz
+    company: "Leo Finance Sug'urta Broker (страховой брокер)"
+    kind: revoked
+    text_ru: "Лицензия страхового брокера аннулирована решением НАПП от 6 мая 2026 года."
+    url: "https://napp.uz/ru/news/sug-urta-brokeri-litsenziyasi-bekor-qilindi"
+  - date: "2026-05-09"
+    country: uz
+    company: "Global Insurance Group"
+    company_id: uz-global-insurance-group
+    kind: revoked
+    text_ru: "Лицензия прекращена. Обязательства по ранее заключённым договорам страхования и перестрахования компания должна исполнить."
+    url: "https://napp.uz/ru/news/global-insurance-group-aj-st-litsenziyasi-tugatildi"
+  - date: "2026-04-28"
+    country: uz
+    company: "Insurance Broker Consulting и Altair Insurance Broker (страховые брокеры)"
+    kind: suspended
+    text_ru: "Действие лицензий двух страховых брокеров приостановлено на 10 дней."
+    url: "https://napp.uz/ru/news/ayrim-sug-urta-brokerlarini-litsenziyasi-amal-qilishi-to-xtatildi"
+  - date: "2026-01-19"
+    country: uz
+    company: "Semurg Insurance"
+    kind: suspended
+    text_ru: "Действие лицензии приостановлено на 10 дней."
+    url: "https://napp.uz/ru/news/semurg-insurance-aj-litsenziyasi-amal-qilishi-to-xtatildi"
+  - date: "2025-11-08"
+    country: uz
+    company: "Global Insurance Group"
+    company_id: uz-global-insurance-group
+    kind: suspended
+    text_ru: "Действие лицензии приостановлено на 6 месяцев по заявлению самой компании."
+    url: "https://napp.uz/ru/news/global-insurance-group-aj-st-litsenziyasi-amal-qilishi-to-xtatildi"
+  - date: "2025-10-08"
+    country: uz
+    company: "Global Insurance Group"
+    company_id: uz-global-insurance-group
+    kind: suspended
+    text_ru: "Действие лицензии приостановлено на 10 дней, наложен штраф 35 млн сумов за несоответствие нормативам по итогам проверки отчётности."
+    url: "https://napp.uz/ru/news/global-insurance-group-aj-ct-litsenziyasi-amal-qilishi-to-xtatildi"
+  - date: "2025-10-08"
+    country: uz
+    company: "Semurg Insurance"
+    kind: partial
+    text_ru: "Лицензия аннулирована в части обязательного страхования: компания не сформировала уставный капитал 50 млрд сумов, который с 1 октября 2025 года требуется для обязательных видов. Добровольное общее страхование сохраняется."
+    url: "https://napp.uz/ru/news/semurg-insurance-aj-litsenziyasining-majburiy-sug-urtaga-oid-qismi-bekor-qilindi"
+  - date: "2025-09-02"
+    country: uz
+    company: "Uzbekistan Re (O'zbekiston qayta sug'urta kompaniyasi)"
+    company_id: uz-ozbekiston-qayta-sugurta
+    kind: issued
+    text_ru: "Выдана лицензия исключительно на перестрахование; компания создана по постановлению Президента № ПП-191 от 23 мая 2025 года."
+    url: "https://napp.uz/ru/news/o-zbekiston-qayta-sug-urta-kompaniyasi-aj-mqstga-litsenziya-berildi"
+  - date: "2025-03-07"
+    country: uz
+    company: "TBC Sug'urta"
+    company_id: uz-tbc-sugurta
+    kind: issued
+    text_ru: "Выдана лицензия на страхование жизни по классам I–VII и общее страхование по классам 1, 2 и 18 в добровольной форме."
+    url: "https://napp.uz/ru/news/tbc-sug-urta-ajga-litsenziya-berildi"
+
+  # ---------------- Кыргызстан ----------------
+  - date: "2026-12-04"
+    country: kg
+    company: "НСК"
+    company_id: kg-nsk
+    kind: resumed
+    text_ru: "Действие лицензий возобновлено по итогам внеплановой проверки, проведённой по ходатайству компании."
+    url: "https://fsa.gov.kg/2026/12/04/%d0%be-%d0%b2%d0%be%d0%b7%d0%be%d0%b1%d0%bd%d0%be%d0%b2%d0%bb%d0%b5%d0%bd%d0%b8%d0%b8-%d0%b4%d0%b5%d0%b9%d1%81%d1%82%d0%b2%d0%b8%d1%8f-%d0%bb%d0%b8%d1%86%d0%b5%d0%bd%d0%b7%d0%b8%d0%b8-%d0%b7%d0%b0/"
+  - date: "2026-11-26"
+    country: kg
+    company: "НСК"
+    company_id: kg-nsk
+    kind: suspended
+    text_ru: "Действие лицензий на страховую деятельность приостановлено в рамках надзорных полномочий; причины и срок регулятор не указал."
+    url: "https://fsa.gov.kg/2026/11/26/%d0%be-%d0%bf%d1%80%d0%b8%d0%be%d1%81%d1%82%d0%b0%d0%bd%d0%be%d0%b2%d0%bb%d0%b5%d0%bd%d0%b8%d0%b8-%d0%b4%d0%b5%d0%b9%d1%81%d1%82%d0%b2%d0%b8%d1%8f-%d0%bb%d0%b8%d1%86%d0%b5%d0%bd%d0%b7%d0%b8%d0%b9/"
+  - date: "2025-12-12"
+    date_text: "8–12 дек 2025"
+    country: kg
+    company: "Бакай Страхование"
+    company_id: kg-bakai-strakhovanie
+    kind: issued
+    text_ru: "Выдана лицензия на страховую деятельность по исламским принципам (такафул)."
+    url: "https://fsa.gov.kg/2025/12/16/%d0%bb%d0%b8%d1%86%d0%b5%d0%bd%d0%b7%d0%b8%d0%be%d0%bd%d0%bd%d0%be-%d1%80%d0%b0%d0%b7%d1%80%d0%b5%d1%88%d0%b8%d1%82%d0%b5%d0%bb%d1%8c%d0%bd%d0%b0%d1%8f-%d0%b4%d0%b5%d1%8f%d1%82%d0%b5%d0%bb%d1%8c-19/"
+  - date: "2025-10-14"
+    country: kg
+    company: "Бакай Страхование"
+    company_id: kg-bakai-strakhovanie
+    kind: issued
+    text_ru: "Выдана лицензия на входящее перестрахование, серия ВП № 0006."
+    url: "https://fsa.gov.kg/2026/09/25/1-%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9-%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82-8/"
+
+  # ---------------- Таджикистан ----------------
+  - date: "2026-05-20"
+    date_note: "дата образования по реестру"
+    country: tj
+    company: "Страховой брокер Ориё"
+    company_id: tj-broker-oriyo
+    kind: issued
+    text_ru: "Новая запись в реестре НБТ: лицензия страхового брокера ФС № 0000066, бессрочная."
+    url: "https://nbt.tj/ru/sugurta/dmm-brokeri-sugurtavii-oriye.php"
+  - date: "2025-02-10"
+    country: tj
+    company: "Сугуртаи Шарқ"
+    kind: revoked
+    text_ru: "Действие лицензии аннулировано постановлением Правления НБТ № 27."
+    url: "https://nbt.tj/ru/sugurta/dmm-sugurtai-sharq.php"
+  - date: "2025-01-26"
+    date_note: "дата образования по реестру"
+    country: tj
+    company: "Бохтар Иншуренс"
+    company_id: tj-bokhtar-insurance
+    kind: issued
+    text_ru: "Новая запись в реестре НБТ: лицензия ФС № 0000055, бессрочная; ОСАГО и добровольное страхование транспорта и финансовых убытков."
+    url: "https://nbt.tj/ru/sugurta/dmm-ts-bokhtar-inshurens.php"

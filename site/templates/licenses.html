@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_ru %}
+{% macro kind_badge(k) -%}
+<span class="st {{ 'st-ok' if k in ('issued', 'extended', 'resumed') else ('st-bad' if k == 'revoked' else ('st-warn' if k in ('suspended', 'partial') else 'st-neutral')) }}">{{ LIC_KIND[k] }}</span>
+{%- endmacro %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / Лицензии</nav>
+<h1>Лицензии страховщиков: что решали регуляторы</h1>
+<p class="lead">Выдача, расширение, переоформление, приостановление и отзыв лицензий страховых компаний, перестраховщиков и страховых брокеров Казахстана, Узбекистана, Кыргызстана и Таджикистана с {{ date_ru(d.since) }}. Каждое событие — по сообщению регулятора или карточке его реестра, со ссылкой. Проверено {{ date_ru(d.checked) }}.</p>
+
+<section class="lic-sum">
+  <div class="scroll"><table class="t-rank t-lic-sum">
+    <thead><tr><th class="co">Страна</th><th class="n">Выдано и расширено</th><th class="n">Переоформлено</th><th class="n">Приостановлено</th><th class="n">Отозвано полностью или в части</th></tr></thead>
+    <tbody>{% for code in codes %}{% set c = counts[code] %}<tr>
+      <td class="co"><a href="#" data-lic-filter="{{ code }}">{{ countries[code].name_ru }}</a></td>
+      <td class="n">{{ (c.get('issued', 0) + c.get('extended', 0)) or '—' }}</td>
+      <td class="n">{{ c.get('reissued', 0) or '—' }}</td>
+      <td class="n">{{ c.get('suspended', 0) or '—' }}{% if c.get('resumed') %}<div class="muted small">возобновлено: {{ c.resumed }}</div>{% endif %}</td>
+      <td class="n">{{ (c.get('revoked', 0) + c.get('partial', 0)) or '—' }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="figfoot">Число событий с {{ date_ru(d.since) }} по {{ date_ru(d.checked) }}, включая страховых брокеров. Одна компания может попасть в таблицу несколько раз.</p>
+</section>
+
+<nav class="cmp-tabs lic-tabs" aria-label="Страны"><a class="cmp-tab" aria-selected="true" href="#" data-lic-filter="">Все · {{ d.events|length }}</a>{% for code in codes %}<a class="cmp-tab" href="#" data-lic-filter="{{ code }}">{{ countries[code].name_ru }} · {{ d.events|selectattr('country', 'equalto', code)|list|length }}</a>{% endfor %}</nav>
+
+{% for y in years %}
+<section class="lic-year" data-year="{{ y }}">
+  <h2>{{ y }}</h2>
+  <div class="scroll"><table class="t-rank t-lic">
+    <thead><tr><th>Дата</th><th class="co">Компания</th><th>Событие</th><th>Источник</th></tr></thead>
+    <tbody>{% for e in d.events if e.date[:4] == y %}<tr data-c="{{ e.country }}">
+      <td class="lic-date">{{ e.date_text or date_ru(e.date) }}{% if e.date_note %}<div class="muted small">{{ e.date_note }}</div>{% endif %}</td>
+      <td class="co">{% if e.company_id and e.company_id in card_ids %}<a href="/ru/companies/{{ e.company_id }}/">{{ e.company|rq }}</a>{% else %}{{ e.company|rq }}{% endif %}<div class="muted small">{{ countries[e.country].name_ru }}</div></td>
+      <td>{{ kind_badge(e.kind) }} <span class="lic-text">{{ e.text_ru }}</span></td>
+      <td><a href="{{ e.url|url }}" rel="nofollow">{{ {'kz': 'АРРФР', 'uz': 'НАПП', 'kg': 'Госфиннадзор', 'tj': 'НБТ'}.get(e.country, countries[e.country].regulator_ru) }}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+
+<section class="lic-notes">
+  <h2>Откуда события</h2>
+  <ul class="plain">{% for code in codes %}<li><b>{{ countries[code].name_ru }}.</b> <a href="{{ d.sources[code].url|url }}" rel="nofollow">{{ d.sources[code].name_ru }}</a>.{% if d.notes and d.notes.get(code) %} {{ d.notes[code] }}{% endif %}</li>{% endfor %}</ul>
+  <h2>Как читать</h2>
+  <ul>
+    <li>Дата — день, с которого решение действует, если регулятор его назвал; иначе дата решения или сообщения.</li>
+    <li>«Переоформлена» — лицензия та же, сменилось наименование компании или формулировка видов. «Добавлены классы» — компания получила право на новые виды страхования.</li>
+    <li>Приостановление запрещает заключать и продлевать договоры, но обязательства по уже заключённым сохраняются.</li>
+    <li>Текущий статус лицензии каждой компании — в <a href="/ru/companies/">каталоге компаний</a>. Нашли неточность — напишите на editor@centralasiainsurance.org.</li>
+  </ul>
+</section>
+{% endblock %}

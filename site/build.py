@@ -477,6 +477,7 @@ class Site:
         self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides", "posts")}
         self.events = load_events()
         self.registry = load_registry()
+        self.licenses = load_licenses({r["id"] for r in self.registry})
         self.directory = self.build_directory()
         # одна страница на компанию — карточка в каталоге; таблицы стран ведут на неё
         self.card_of = {(d["country"], d["ranked"]["id"]): d["id"] for d in self.directory if d["ranked"]}
@@ -494,6 +495,7 @@ class Site:
         self.compare_page()
         self.companies_compare_page()
         self.compulsory_page()
+        self.licenses_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -787,6 +789,7 @@ class Site:
             self.render("company_card.html", p, "ru", f"{r.get('short_name') or r['name']} — карточка компании", d, ld,
                         alt={"ru": p, "en": p}, text_for_ai=d + (r["profile"]["md"] if r["profile"] else ""),
                         r=r, cname=cname, rk=rk, types=TYPE_RU, series=series, METRIC=METRIC,
+                        lic=[e for e in self.licenses["events"] if e.get("company_id") == r["id"]], LIC_KIND=LIC_KIND,
                         og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
 
@@ -844,6 +847,29 @@ class Site:
                         {"@type": "ListItem", "position": 2, "name": "Обязательное страхование", "item": self.base + "/ru/obyazatelnoe-strahovanie/"}]}],
                     alt={"ru": "/ru/obyazatelnoe-strahovanie/", "en": "/ru/obyazatelnoe-strahovanie/"}, text_for_ai=text,
                     d=d, cls_codes=set(self.classes))
+
+    # ---------- лицензионные события ----------
+    def licenses_page(self):
+        d = self.licenses
+        if not d["events"]:
+            return
+        codes = [c for c in self.cfg["countries"] if any(e["country"] == c for e in d["events"])]
+        counts = {c: {} for c in codes}
+        for e in d["events"]:
+            counts[e["country"]][e["kind"]] = counts[e["country"]].get(e["kind"], 0) + 1
+        years = sorted({e["date"][:4] for e in d["events"]}, reverse=True)
+        title = "Лицензии страховщиков Центральной Азии: выдача, приостановление и отзыв"
+        desc = ("Лицензионные события страхового рынка Казахстана, Узбекистана, Кыргызстана и Таджикистана с 2025 года: "
+                "новые лицензии, приостановления, отзывы — по сообщениям регуляторов, со ссылками.")
+        text = " ".join(f"{e['date']}: {e['company']} ({self.cfg['countries'][e['country']]['name_ru']}) — "
+                        f"{LIC_KIND[e['kind']]}. {e['text_ru']}" for e in d["events"])
+        self.render("licenses.html", "/ru/litsenzii/", "ru", title, desc,
+                    [{"@type": "BreadcrumbList", "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Главная", "item": self.base + "/"},
+                        {"@type": "ListItem", "position": 2, "name": "Лицензии", "item": self.base + "/ru/litsenzii/"}]}],
+                    alt={"ru": "/ru/litsenzii/", "en": "/ru/litsenzii/"}, text_for_ai=text,
+                    d=d, codes=codes, counts=counts, years=years, LIC_KIND=LIC_KIND,
+                    card_ids={r["id"] for r in self.directory})
 
     # ---------- цифра недели ----------
     def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:
@@ -963,6 +989,7 @@ class Site:
         items = [{"t": c["name_ru"], "s": "Страна", "u": f"/ru/{code}/", "k": f"{code} {c.get('name_en', '')} {c['regulator_ru']}"}
                  for code, c in self.cfg["countries"].items()]
         items.append({"t": "Сравнение рынков в долларах", "s": "Раздел", "u": "/ru/compare/", "k": "compare usd доллар сравнение"})
+        items.append({"t": "Лицензии: выдача, приостановление, отзыв", "s": "Хроника", "u": "/ru/litsenzii/", "k": "лицензия отзыв приостановление выдача лишение license revoked suspended"})
         items.append({"t": "Обязательное страхование: виды и законы", "s": "Справочник", "u": "/ru/obyazatelnoe-strahovanie/", "k": "обязательное страхование осаго огпо втс закон compulsory insurance"})
         items.append({"t": "Сравнить страховые компании", "s": "Раздел", "u": "/ru/companies/compare/", "k": "сравнение компаний compare companies"})
         for r in self.directory:
@@ -1184,6 +1211,28 @@ def load_registry() -> list[dict]:
     if not p.exists():
         return []
     return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("companies") or []
+
+
+LIC_KIND = {"issued": "Выдана лицензия", "extended": "Добавлены классы", "reissued": "Переоформлена",
+            "suspended": "Приостановлена", "resumed": "Возобновлена", "revoked": "Отозвана или прекращена",
+            "partial": "Отозвана в части"}
+
+
+def load_licenses(known_ids: set | None = None) -> dict:
+    """content/licenses.yaml: события по сообщениям регуляторов, новые сверху."""
+    p = CONTENT / "licenses.yaml"
+    if not p.exists():
+        return {"events": []}
+    d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    ev = d.get("events") or []
+    for e in ev:
+        if e["kind"] not in LIC_KIND:
+            raise ValueError(f"licenses.yaml: неизвестный kind {e['kind']}")
+        if known_ids is not None and e.get("company_id") and e["company_id"] not in known_ids:
+            raise ValueError(f"licenses.yaml: нет компании {e['company_id']} в реестре")
+    ev.sort(key=lambda e: e["date"], reverse=True)
+    d["events"] = ev
+    return d
 
 
 def _sources_public():

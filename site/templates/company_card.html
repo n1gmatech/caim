@@ -16,6 +16,14 @@
   </dl>
 </div>
 
+{% if lic %}
+<section class="card-sec lic-card">
+  <div class="sec-head"><h2>Решения регулятора по лицензии</h2></div>
+  <ul class="lic-list">{% for e in lic %}<li><span class="lic-date">{{ e.date_text or date_ru(e.date) }}{% if e.date_note %} ({{ e.date_note }}){% endif %}</span> <span class="st {{ 'st-ok' if e.kind in ('issued', 'extended', 'resumed') else ('st-bad' if e.kind == 'revoked' else ('st-warn' if e.kind in ('suspended', 'partial') else 'st-neutral')) }}">{{ LIC_KIND[e.kind] }}</span> {{ e.text_ru }} <a href="{{ e.url|url }}" rel="nofollow">Источник</a></li>{% endfor %}</ul>
+  <p class="cmp-link"><a href="/ru/litsenzii/#{{ r.country }}">Все лицензионные события →</a></p>
+</section>
+{% endif %}
+
 {% if r.ranked %}
 {% set x = r.ranked %}
 <section class="figs">
