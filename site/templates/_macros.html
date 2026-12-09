@@ -26,11 +26,12 @@
   <span class="pslot-tag">Партнёр раздела</span>
   <div class="pslot-body">{% if p.logo %}<img src="{{ p.logo|url }}" alt="" width="40" height="40">{% endif %}<div><b>{{ p.name }}</b>{% if p.text %}<span>{{ p.text }}</span>{% endif %}</div></div>
   {% if p.url %}<a class="btn btn-quiet" href="{{ p.url|url }}" rel="sponsored noopener" target="_blank">{{ p.cta or 'Перейти на сайт' }}</a>{% endif %}
+  <span class="pslot-note">Партнёр не влияет на данные и порядок компаний</span>
 </aside>
 {%- else -%}
 <aside class="pslot" aria-label="Место для партнёра">
   <span class="pslot-tag">Партнёр раздела</span>
-  <span class="pslot-free">Здесь может быть ваша компания: одно место на раздел, с пометкой «партнёр», без влияния на цифры</span>
+  <span class="pslot-free">Здесь может быть ваша компания: одно место на раздел, с пометкой «Партнёр раздела». Партнёр не влияет на данные и порядок компаний</span>
   <a href="/ru/partners/#section">Условия</a>
 </aside>
 {%- endif -%}
@@ -39,4 +40,19 @@
 {# Подпись под графиком или таблицей, как в изданиях с данными: источник, период, дата обновления, выгрузка #}
 {% macro figfoot(src, period, code=none, note=none) -%}
 <p class="figfoot">{% if note %}<span>{{ note }}.</span> {% endif %}<span>Источник: <a href="{{ src.url|url }}" rel="nofollow">{{ src.title }}</a></span>{% if period %}<span> · {{ period_ru(period) }}</span>{% endif %}{% if src.retrieved %}<span> · обновлено {{ date_ru(src.retrieved) }}</span>{% endif %}{% if code %}<span class="figfoot-dl"> · <a href="/data/{{ code }}.csv">CSV</a> · <a href="/data/{{ code }}.json">JSON</a></span>{% endif %}</p>
+{%- endmacro %}
+
+
+{# Подписка на новые отчёты регулятора: RSS по стране, Telegram — если в config/site.yaml задан публичный канал #}
+{% macro subscribe(cfg, code=none, name=none) -%}
+<aside class="subs" aria-label="Подписка на новые отчёты">
+  <div>
+    <h3>Новый отчёт регулятора{% if name %}: {{ name }}{% endif %}</h3>
+    <p>Сообщим, когда {{ 'регулятор опубликует' if code else 'регуляторы опубликуют' }} новые цифры и они появятся на сайте</p>
+  </div>
+  <div class="subs-act">
+    {% if cfg.telegram_public_url %}<a class="btn btn-primary" href="{{ cfg.telegram_public_url|url }}" rel="noopener">Telegram</a>{% endif %}
+    <a class="btn btn-quiet" href="/rss/reports{{ '-' ~ code if code else '' }}.xml" type="application/rss+xml">RSS</a>
+  </div>
+</aside>
 {%- endmacro %}

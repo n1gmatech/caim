@@ -9,6 +9,7 @@ default_lang: ru
 languages: [ru, en]                       # tg, uz, kk, ky добавляются сюда же
 contact_email: "editor@centralasiainsurance.org"
 telegram_channel: "@caimonitor"            # канал для автопостинга
+telegram_public_url: ""                     # ссылка вида https://t.me/имя_канала — когда публичный канал заведён, на сайте появится кнопка «Telegram»
 
 # Защита от публикации тестовых данных на боевом сайте
 allow_demo_data: false

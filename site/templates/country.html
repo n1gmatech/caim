@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stamp, period_ru, partner_slot, figfoot %}
+{% from "_macros.html" import stamp, period_ru, partner_slot, figfoot, subscribe %}
 {% block main %}
 <nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / {{ name }}</nav>
 <div class="chead-wrap">{{ art_country(code)|safe }}</div>
@@ -70,6 +70,8 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 <tbody>{% for h in history|reverse %}<tr><td>{{ period_ru(h.period) }}</td>{% for k in mcols %}<td class="n">{{ (h.market or {}).get(k)|fmt }}</td>{% endfor %}<td>{{ stamp(h.source, none) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="figfoot">Суммы в {{ u }}. Отчёты регулятора — нарастающим итогом с начала года. <a href="/data/{{ code }}.csv">CSV</a> · <a href="/data/{{ code }}.json">JSON</a></p>
 <p class="cite">Как цитировать: Central Asia Insurance Market по данным {{ c.regulator_ru }}, {{ period_ru(r.period) }}, centralasiainsurance.org/ru/{{ code }}/</p>
+{% if lang == 'ru' %}<p class="cmp-link"><a href="/ru/compare/">Сравнить с другими странами в долларах →</a></p>
+{{ subscribe(cfg, code, name) }}{% endif %}
 
 {% if infographic %}
 <figure class="info-fig">

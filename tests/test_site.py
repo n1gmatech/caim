@@ -27,3 +27,19 @@ def test_chart_quarters_when_one_year():
     c = build.comparable_chart([_f("2026-Q1", 10, 2), _f("2026-H1", 25, 6)])
     assert [b["p"] for b in c["bars"]] == [10, 15]
     assert c["bars"][1]["label"] == "2 кв. 2026"
+
+
+def test_fx_period_end():
+    from pipeline.fx import period_end
+    assert period_end("2026-Q1") == "2026-03-31"
+    assert period_end("2025-H1") == "2025-06-30"
+    assert period_end("2025-Q3") == "2025-09-30"
+    assert period_end("2024") == "2024-12-31"
+
+
+def test_fx_cache_has_rates_for_common_periods():
+    from pipeline.fx import load, rate
+    c = load()
+    for ccy in ("KZT", "UZS", "KGS", "TJS"):
+        r = rate(c, ccy, "2026-03-31")
+        assert r and r["rate"] > 0 and r["url"].startswith("https://")

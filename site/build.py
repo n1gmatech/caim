@@ -28,7 +28,7 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import rank  # noqa: E402
+from pipeline import fx, rank  # noqa: E402
 from pipeline.common import CONTENT, all_facts, methodology, period_key, site_config  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -47,6 +47,16 @@ def date_ru(d) -> str:
         return f"{int(dd)} {MONTHS_RU[int(m) - 1]} {y}"
     except (ValueError, IndexError):
         return ""
+
+
+def _rfc822(ts) -> str:
+    from email.utils import format_datetime
+    from datetime import datetime, timezone
+    try:
+        d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    return format_datetime(d if d.tzinfo else d.replace(tzinfo=timezone.utc))
 
 
 def period_words(p: str) -> str:
@@ -373,9 +383,11 @@ class Site:
         self.companies_pages()
         self.events_page()
         self.partners_page()
+        self.compare_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
+        self.find_index()
         return len(self.pages)
 
     def alt(self, path_ru: str) -> dict:
@@ -398,7 +410,7 @@ class Site:
         self.render("home.html", path, lang, title, self.cfg[f"tagline_{lang}"], ld,
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
                     latest={k: v[:16] for k, v in self.articles.items()},
-                    keyfig=self.key_figures(), events=self.upcoming_events()[:4],
+                    keyfig=(kf := self.key_figures()), weekfig=self.week_figure(exclude=kf and kf["code"]), events=self.upcoming_events()[:4],
                     dir_counts=self.directory_counts(),
                     regulators=sorted(_sources_public(), key=lambda s: list(self.cfg["countries"]).index(s["country"])
                                       if s["country"] in self.cfg["countries"] else 99))
@@ -629,6 +641,123 @@ class Site:
                         r=r, cname=cname, rk=rk, types=TYPE_RU, series=series, METRIC=METRIC,
                         og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
+
+    # ---------- цифра недели ----------
+    def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:
+        """Одна цифра из свежего отчёта регулятора. Если за последние 7 дней пришёл новый отчёт — берём его,
+        иначе по неделе года чередуем последние отчёты стран. Только то, что прямо следует из отчёта."""
+        today = today or date.today()
+        cands = []
+        for code in self.cfg["countries"]:
+            r = self.ranks.get(code)
+            if not r:
+                continue
+            f = r["facts"]
+            mk = f.get("market") or {}
+            if not mk.get("premiums"):
+                continue
+            y, _, rest = r["period"].partition("-")
+            prev = next((g for g in self.facts if g["country"] == code and g["period"] == f"{int(y) - 1}{'-' + rest if rest else ''}"), None)
+            pm = (prev or {}).get("market") or {}
+            name = self.cfg["countries"][code]
+            when = period_words(r["period"])
+            item = {"code": code, "period": r["period"], "source": f["source"], "retrieved": (f["source"].get("retrieved") or "")[:10]}
+            g = (mk["premiums_yoy"] / 100 if mk.get("premiums_yoy") is not None
+                 else (mk["premiums"] / pm["premiums"] - 1) if pm.get("premiums") and not _rounded(pm["premiums"]) else None)
+            prev_when = period_words(f"{int(y) - 1}{'-' + rest if rest else ''}")
+            if g is not None:
+                item.update(value=signed_pct(g), label=f"{'Рост' if g >= 0 else 'Снижение'} страховых премий за год",
+                            text=f"{name['name_ru']}, {when} к {prev_when}: страховщики собрали "
+                                 f"{' '.join(compact(mk['premiums'], f.get('unit'))).strip()} {f.get('currency')}")
+            elif mk.get("claims_paid") is not None:
+                item.update(value=pct(mk["claims_paid"] / mk["premiums"]), label="Уровень выплат",
+                            text=f"{name['name_ru']}, {when}: доля премий, вернувшаяся клиентам в виде выплат")
+            else:
+                continue
+            cands.append(item)
+        if not cands:
+            return None
+        # страна из полосы ключевых цифр ниже уже показана — берём другую, если есть
+        cands = [c for c in cands if c["code"] != exclude] or cands
+        cands.sort(key=lambda c: c["retrieved"], reverse=True)
+        fresh = [c for c in cands if c["retrieved"] and (today - date.fromisoformat(c["retrieved"])).days <= 7]
+        if fresh:
+            return fresh[0]
+        return cands[today.isocalendar()[1] % len(cands)]
+
+    # ---------- сравнение рынков в долларах ----------
+    def compare_data(self) -> list[dict]:
+        rates = fx.load()
+        codes = list(self.cfg["countries"])
+        by = {(f["country"], f["period"]): f for f in self.facts if f["country"] in codes}
+        periods = sorted({p for (_, p) in by}, key=period_key, reverse=True)
+        out = []
+        for p in periods:
+            rows = []
+            for code in codes:
+                f = by.get((code, p))
+                mk = (f or {}).get("market") or {}
+                if not mk.get("premiums"):
+                    continue
+                mult = {"one": 1e-6, "thousand": 1e-3, "million": 1, "billion": 1e3}.get(f.get("unit"), None)
+                fxr = fx.rate(rates, f.get("currency"), fx.period_end(p))
+                y, _, rest = p.partition("-")
+                prev = by.get((code, f"{int(y) - 1}{'-' + rest if rest else ''}"))
+                pm = (prev or {}).get("market") or {}
+                g = (mk["premiums_yoy"] / 100 if mk.get("premiums_yoy") is not None
+                     else (mk["premiums"] / pm["premiums"] - 1) if pm.get("premiums") and not _rounded(pm["premiums"]) else None)
+                usd = lambda v: (v * mult / fxr["rate"]) if (v is not None and fxr and mult) else None
+                rows.append({"code": code, "name": self.cfg["countries"][code]["name_ru"], "currency": f.get("currency"),
+                             "unit": f.get("unit"), "premiums": mk["premiums"], "claims": mk.get("claims_paid"),
+                             "fx": fxr, "premiums_usd": usd(mk["premiums"]), "claims_usd": usd(mk.get("claims_paid")),
+                             "payout": (mk["claims_paid"] / mk["premiums"]) if mk.get("claims_paid") is not None else None,
+                             "growth": g, "source": f["source"]})
+            if len(rows) < 3:   # сравнение двух стран из пяти мало что говорит о регионе
+                continue
+            total = sum(r["premiums_usd"] or 0 for r in rows)
+            top = max((r["premiums_usd"] or 0) for r in rows) or 1
+            for r in rows:
+                r["share"] = (r["premiums_usd"] / total) if r["premiums_usd"] and total else None
+                r["bar"] = (r["premiums_usd"] or 0) / top
+            rows.sort(key=lambda r: -(r["premiums_usd"] or 0))
+            out.append({"period": p, "rows": rows, "n": len(rows), "end": fx.period_end(p)})
+        return out
+
+    def compare_page(self):
+        data = self.compare_data()
+        if not data:
+            return
+        full = max(d["n"] for d in data)
+        default = next(d["period"] for d in data if d["n"] == full)
+        title = "Страховые рынки Центральной Азии в долларах: сравнение стран"
+        desc = ("Премии, выплаты, уровень выплат и рост рынков Казахстана, Узбекистана, Кыргызстана и Таджикистана "
+                "за один период, в долларах США по официальным курсам центральных банков.")
+        d0 = next(d for d in data if d["period"] == default)
+        text = f"Сравнение рынков за {period_words(default)} в долларах США: " + " ".join(
+            f"{r['name']} — премии {fmt(r['premiums_usd'])} млн USD, уровень выплат {pct(r['payout'])}." for r in d0["rows"])
+        self.render("compare.html", "/ru/compare/", "ru", title, desc,
+                    [{"@type": "BreadcrumbList", "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Главная", "item": self.base + "/"},
+                        {"@type": "ListItem", "position": 2, "name": "Сравнение рынков", "item": self.base + "/ru/compare/"}]}],
+                    alt={"ru": "/ru/compare/", "en": "/ru/compare/"}, text_for_ai=text,
+                    data=data, default=default, period_words=period_words)
+
+    # ---------- поиск в шапке ----------
+    def find_index(self):
+        """Лёгкий индекс для поиска в шапке: страны, компании (кириллица и латиница), материалы."""
+        items = [{"t": c["name_ru"], "s": "Страна", "u": f"/ru/{code}/", "k": f"{code} {c.get('name_en', '')} {c['regulator_ru']}"}
+                 for code, c in self.cfg["countries"].items()]
+        items.append({"t": "Сравнение рынков в долларах", "s": "Раздел", "u": "/ru/compare/", "k": "compare usd доллар сравнение"})
+        for r in self.directory:
+            names = {r["name"], r.get("short_name") or "", r.get("name_en") or "", (r["ranked"] or {}).get("name_full") or ""}
+            items.append({"t": r.get("short_name") or r["name"], "s": "Компания · " + self.cfg["countries"].get(r["country"], {}).get("name_ru", ""),
+                          "u": f"/ru/companies/{r['id']}/", "k": " ".join(n for n in names if n)})
+        for kind, label in (("news", "Новость"), ("reviews", "Обзор"), ("guides", "Гайд")):
+            for a in self.articles[kind]:
+                items.append({"t": a["meta"].get("title", ""), "s": f"{label} · {date_ru(a['meta'].get('date', ''))}",
+                              "u": f"/ru/{kind}/{a['slug']}/", "k": ""})
+        (OUT / "find.json").write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     # ---------- мероприятия ----------
     def upcoming_events(self) -> list[dict]:
         today = date.today().isoformat()
@@ -734,6 +863,23 @@ class Site:
                                      f"<title>{self.cfg['brand']}</title><link>{b}/</link>"
                                      f"<description>{html.escape(self.cfg['tagline_ru'])}</description>{items}</channel></rss>",
                                      encoding="utf-8")
+        # Ленты «Новый отчёт регулятора»: общая и по каждой стране — на них можно подписаться в любом RSS-ридере
+        (OUT / "rss").mkdir(exist_ok=True)
+        rep = sorted((f for f in self.facts if f["country"] in self.cfg["countries"]),
+                     key=lambda f: (f["source"].get("retrieved") or "", period_key(f["period"])), reverse=True)
+        def feed(fs, title, link):
+            it = "".join(
+                f"<item><title>{html.escape(self.cfg['countries'][f['country']]['name_ru'] + ': ' + period_words(f['period']) + ' — новые данные регулятора')}</title>"
+                f"<link>{b}/ru/{f['country']}/</link><guid isPermaLink=\"false\">{f['country']}-{f['period']}-{f['source'].get('sha256', '')[:12]}</guid>"
+                f"<description>{html.escape(f['source']['title'])}</description>"
+                f"<pubDate>{_rfc822(f['source'].get('retrieved'))}</pubDate></item>" for f in fs[:40])
+            return (f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{html.escape(title)}</title>'
+                    f"<link>{b}{link}</link><description>{html.escape(title)}</description>{it}</channel></rss>")
+        (OUT / "rss" / "reports.xml").write_text(feed(rep, f"{self.cfg['brand']}: новые отчёты регуляторов", "/"), encoding="utf-8")
+        for code, c in self.cfg["countries"].items():
+            (OUT / "rss" / f"reports-{code}.xml").write_text(
+                feed([f for f in rep if f["country"] == code], f"Новые отчёты регулятора: {c['name_ru']}", f"/ru/{code}/"),
+                encoding="utf-8")
         # старые адреса страниц компаний внутри страны → единая карточка (301)
         (OUT / "_redirects").write_text("".join(f"{a} {b} 301\n" for a, b in self.redirects), encoding="utf-8")
         (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"

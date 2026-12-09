@@ -90,3 +90,69 @@
   document.querySelector(".dir-reset")?.addEventListener("click", () => { q.value = ""; type = ""; apply(); q.focus(); });
   apply();
 })();
+// Поиск в шапке: компании (кириллица и латиница), страны, материалы. Индекс /find.json грузится при первом открытии.
+(() => {
+  const btn = document.querySelector(".find-btn"), box = document.getElementById("find");
+  if (!btn || !box) return;
+  const q = document.getElementById("find-q"), list = document.getElementById("find-r");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const T = {а:"a",б:"b",в:"v",г:"g",ғ:"g",д:"d",е:"e",ё:"e",ж:"j",з:"z",и:"i",й:"i",ӣ:"i",і:"i",к:"k",қ:"k",л:"l",м:"m",н:"n",ң:"n",
+    о:"o",ө:"o",ӯ:"u",п:"p",р:"r",с:"s",т:"t",у:"u",ү:"u",ұ:"u",ў:"u",ф:"f",х:"h",ҳ:"h",һ:"h",ц:"ts",ч:"ch",ҷ:"j",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ә:"a",ю:"yu",я:"ya"};
+  // Обе стороны сводятся к одному «латинскому скелету»: Халык = Halyk = Khalyk, Kommesk = Коммеск
+  const norm = s => String(s).toLowerCase().replace(/[^\s]/g, ch => T[ch] ?? ch)
+    .replace(/kh/g, "h").replace(/x/g, "h").replace(/q/g, "k").replace(/w/g, "v").replace(/[yj]/g, "i")
+    .replace(/[ʻʼ‘’'`]/g, "").replace(/(.)\1+/g, "$1").replace(/[^a-z0-9]+/g, " ").trim();
+  let idx = null, sel = -1;
+  const load = async () => {
+    if (idx) return;
+    try { idx = (await (await fetch("/find.json")).json()).map(x => ({...x, n: norm(x.t + " " + x.k)})); } catch { idx = []; }
+  };
+  const open = async () => { box.hidden = false; btn.setAttribute("aria-expanded", "true"); q.focus(); await load(); run(); };
+  const close = () => { box.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const run = () => {
+    const words = norm(q.value).split(" ").filter(Boolean);
+    sel = -1;
+    if (!words.length || !idx) { list.innerHTML = ""; return; }
+    const hits = idx.filter(x => words.every(w => x.n.includes(w)))
+      .sort((a, b) => (b.n.startsWith(words[0]) - a.n.startsWith(words[0])) || (a.s.startsWith("Нов") - b.s.startsWith("Нов"))).slice(0, 12);
+    list.innerHTML = hits.length ? hits.map(x => `<li role="option"><a href="${esc(x.u)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a></li>`).join("")
+      : `<li class="find-none">${document.documentElement.lang === "ru" ? "Ничего не нашлось" : "Nothing found"}</li>`;
+  };
+  btn.addEventListener("click", () => box.hidden ? open() : close());
+  q.addEventListener("input", run);
+  q.addEventListener("keydown", e => {
+    const links = [...list.querySelectorAll("a")];
+    if (e.key === "Escape") { close(); btn.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (!links.length) return;
+      sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+      links.forEach((a, i) => a.classList.toggle("on", i === sel));
+    } else if (e.key === "Enter" && links.length) { e.preventDefault(); location.href = links[Math.max(sel, 0)].href; }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "/" && !/input|textarea/i.test(e.target.tagName)) { e.preventDefault(); open(); } });
+  document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) close(); });
+})();
+// Сравнение рынков: вкладки периодов, выбранный период — в адресе (#2026-Q1)
+(() => {
+  const tabs = [...document.querySelectorAll(".cmp-tab")];
+  if (!tabs.length) return;
+  const show = (t, push) => {
+    tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+    if (push) history.replaceState(null, "", "#" + t.id.slice(4));
+  };
+  tabs.forEach(t => t.addEventListener("click", () => show(t, true)));
+  const h = document.getElementById("tab-" + location.hash.slice(1));
+  if (h) show(h, false);
+})();
+// Заявка партнёра: форма собирает письмо в почтовой программе, данные никуда не отправляются с сайта
+(() => {
+  const f = document.getElementById("partner-form");
+  if (!f) return;
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = new FormData(f), v = k => (d.get(k) || "").toString().trim();
+    const body = [`Компания: ${v("company")}`, `Контакт: ${v("name")}, ${v("contact")}`, `Формат: ${d.getAll("format").join(", ") || "—"}`,
+      `Страны: ${d.getAll("country").join(", ") || "—"}`, "", v("message")].join("\n");
+    location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent("Партнёрство: " + (v("company") || "заявка"))}&body=${encodeURIComponent(body)}`;
+  });
+})();

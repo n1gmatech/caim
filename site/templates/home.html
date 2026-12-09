@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "_macros.html" import period_ru, stamp, date_ru %}
+{% from "_macros.html" import period_ru, stamp, date_ru, subscribe %}
 {% block main %}
 {% set with_data = cards|selectattr('period')|list %}
 <section class="hero hero-wide">
   <div>
     <h1>{{ 'Страховой рынок Центральной Азии в одном месте' if lang == 'ru' else 'The Central Asian insurance market in one place' }}</h1>
-    <p class="lead">{{ 'Статистика регуляторов пяти стран, каталог страховых компаний, новости и мероприятия региона. Каждая цифра ведёт на отчёт, из которого она взята' if lang == 'ru' else 'Regulator statistics for five countries, a directory of insurers, regional news and events. Every figure links to its source report' }}</p>
+    <p class="lead">{{ 'Статистика регуляторов пяти стран, каталог страховых компаний, новости и мероприятия региона. Каждая цифра ведёт на отчёт, из которого она взята.' if lang == 'ru' else 'Regulator statistics for five countries, a directory of insurers, regional news and events. Every figure links to its source report' }}</p>
     <div class="actions">
       <a class="btn btn-primary" href="/ru/data/">{{ 'Открыть данные' if lang == 'ru' else 'Open the data' }}</a>
       <a class="btn btn-quiet" href="/ru/companies/">{{ 'Каталог компаний' if lang == 'ru' else 'Company directory' }}</a>
@@ -29,6 +29,18 @@
     {% endfor %}
   </div>
 </section>
+
+{% if weekfig and lang == 'ru' %}{% set w = weekfig %}
+<section class="weekfig" aria-label="Цифра недели">
+  <div class="wf-tag">Цифра недели</div>
+  <div class="wf-num num">{{ w.value }}</div>
+  <div class="wf-body">
+    <b>{{ w.label }}</b>
+    <p>{{ w.text }}{{ stamp(w.source, w.period) }}</p>
+    <a href="/ru/compare/">Сравнить страны в долларах →</a>
+  </div>
+</section>
+{% endif %}
 
 {% if keyfig and lang == 'ru' %}
 {% set k = keyfig %}{% set u = k.unit ~ ' ' ~ k.currency %}
@@ -141,5 +153,6 @@
 </section>
 
 
+{{ subscribe(cfg) }}
 {% endif %}
 {% endblock %}

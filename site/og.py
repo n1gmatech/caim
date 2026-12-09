@@ -18,7 +18,8 @@ from PIL import Image, ImageDraw, ImageFont
 import art
 
 FONT_DIR = Path(__file__).parent / ".fonts"
-PLEX = "https://github.com/google/fonts/raw/main/ofl/ibmplexsans/IBMPlexSans-{}.ttf"
+# В Google Fonts Plex Sans теперь один вариативный файл: начертание выбираем осью wght
+PLEX = "https://github.com/google/fonts/raw/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf"
 FALLBACK = {"Regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "Medium": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"}
 
@@ -27,10 +28,10 @@ BAR_BG = "#ebe6db"
 
 
 def _font_path(style: str) -> str | None:
-    p = FONT_DIR / f"IBMPlexSans-{style}.ttf"
+    p = FONT_DIR / "IBMPlexSans-VF.ttf"
     if not p.exists():
         try:
-            r = requests.get(PLEX.format(style), timeout=20)
+            r = requests.get(PLEX, timeout=30)
             if r.ok and r.content[:4] in (b"\x00\x01\x00\x00", b"true", b"OTTO"):
                 FONT_DIR.mkdir(exist_ok=True)
                 p.write_bytes(r.content)
@@ -50,7 +51,15 @@ def font(size: int, medium: bool = False):
         path = _font_path("Medium" if medium else "Regular")
         if not path:
             raise RuntimeError("нет шрифта с кириллицей")
-        _FONTS[key] = ImageFont.truetype(path, size)
+        f = ImageFont.truetype(path, size)
+        if path.endswith("-VF.ttf"):
+            try:
+                axes = f.get_variation_axes()
+                want = {"weight": 500 if medium else 400, "wght": 500 if medium else 400, "width": 100, "wdth": 100}
+                f.set_variation_by_axes([want.get(str(a.get("name", b"")).strip("b'").lower(), a.get("default", 0)) for a in axes])
+            except Exception:  # noqa: BLE001 — без поддержки осей останется начертание по умолчанию (Regular)
+                pass
+        _FONTS[key] = f
     return _FONTS[key]
 
 

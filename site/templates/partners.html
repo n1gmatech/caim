@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Партнёрам</h1>
-    <p class="lead">Ресурс сделан для страховщиков, перестраховщиков, брокеров, регуляторов и инвесторов пяти стран. Пять форматов, в которых компания работает с этой аудиторией, не влияя на данные</p>
+    <p class="lead">Ресурс сделан для страховщиков, перестраховщиков, брокеров, регуляторов и инвесторов пяти стран. Ниже пять форматов, в которых компания работает с этой аудиторией. Ни один из них не влияет на данные и порядок компаний.</p>
   </div>
 </div>
 
@@ -12,7 +12,7 @@
   <section class="offer" id="webinars">
     <div class="offer-n num">01</div>
     <h2>Вебинары</h2>
-    <p>Разбор квартальной отчётности регуляторов или тема партнёра: МСФО 17, перестрахование, цифровые продажи. Запись остаётся на сайте</p>
+    <p>Разбор квартальной отчётности регуляторов или тема партнёра: МСФО 17, перестрахование, цифровые продажи. Запись остаётся на сайте.</p>
     <ul>
       <li>Логотип партнёра в анонсе, рассылке и записи</li>
       <li>Спикер партнёра в дискуссии</li>
@@ -22,7 +22,7 @@
   <section class="offer" id="reports">
     <div class="offer-n num">02</div>
     <h2>Спонсорские отчёты</h2>
-    <p>Квартальный и годовой обзор рынков пяти стран на русском и английском. Партнёр поддерживает выпуск и получает отдельную главу с пометкой «Материал партнёра»</p>
+    <p>Квартальный и годовой обзор рынков пяти стран на русском и английском. Партнёр поддерживает выпуск и получает отдельную главу с пометкой «Материал партнёра».</p>
     <ul>
       <li>Цифры и выводы редакции партнёр не согласует</li>
       <li>Глава партнёра отделена от редакционного текста</li>
@@ -32,7 +32,7 @@
   <section class="offer" id="cards">
     <div class="offer-n num">03</div>
     <h2>Карточки компаний</h2>
-    <p>Базовая карточка есть у каждой лицензированной компании бесплатно. Расширенная добавляет описание, руководство, продукты, контакты и статьи компании</p>
+    <p>Базовая карточка есть у каждой лицензированной компании бесплатно. Расширенная добавляет описание, руководство, продукты, контакты и статьи компании.</p>
     <ul>
       <li>Пометка «Карточка компании» в каталоге</li>
       <li>Статьи компании в разделе «Статьи компаний»</li>
@@ -42,7 +42,7 @@
   <section class="offer" id="section">
     <div class="offer-n num">04</div>
     <h2>Партнёр раздела</h2>
-    <p>Одно место на страницу страны или в ленте новостей: логотип, строка о компании и ссылка. Блок помечен «Партнёр раздела» и стоит под таблицами, а не внутри них</p>
+    <p>Одно место на страницу страны или в ленте новостей: логотип, строка о компании и ссылка. Блок помечен «Партнёр раздела» и стоит под таблицами, а не внутри них.</p>
     <ul>
       <li>Пять стран и лента новостей — шесть мест в квартал</li>
       <li>Ссылка с пометкой rel="sponsored", как требуют поисковики</li>
@@ -52,9 +52,37 @@
   <section class="offer offer-soon" id="conferences">
     <div class="offer-n num">05</div>
     <h2>Конференции</h2>
-    <p>Собственные отраслевые встречи рынка Центральной Азии. Форматы и даты объявим отдельно</p>
+    <p>Собственные отраслевые встречи рынка Центральной Азии. Форматы и даты объявим отдельно.</p>
   </section>
 </div>
+
+<section class="mock">
+  <h2>Как выглядит размещение</h2>
+  <p class="muted">Схема страницы страны. Партнёрский блок стоит под таблицей, а не внутри неё, и всегда подписан.</p>
+  <div class="mock-grid">
+    <figure class="mock-frame" aria-label="Пример: партнёр раздела на странице страны">
+      <div class="mock-page">
+        <div class="mock-h"></div>
+        <div class="mock-t">{% for i in range(5) %}<div class="mock-row"><i>{{ i + 1 }}</i><span></span><b></b></div>{% endfor %}</div>
+        <div class="pslot pslot-on mock-slot">
+          <span class="pslot-tag">Партнёр раздела</span>
+          <div class="pslot-body"><span class="mock-logo" aria-hidden="true"></span><div><b>Ваша компания</b><span>Одна строка о компании</span></div></div>
+          <span class="btn btn-quiet">Перейти на сайт</span>
+          <span class="pslot-note">Партнёр не влияет на данные и порядок компаний</span>
+        </div>
+      </div>
+      <figcaption>Партнёр раздела: страница страны или лента новостей</figcaption>
+    </figure>
+    <figure class="mock-frame" aria-label="Пример: расширенная карточка компании">
+      <div class="mock-page">
+        <div class="mock-card-head"><span class="mock-logo" aria-hidden="true"></span><div><b>Ваша компания</b><span class="muted">Карточка компании · страна</span></div></div>
+        <div class="mock-facts">{% for l in ['Лицензия', 'Руководство', 'Продукты', 'Контакты'] %}<div><span>{{ l }}</span><i></i></div>{% endfor %}</div>
+        <div class="mock-note">Показатели и место в таблицах — только из отчёта регулятора, как у всех</div>
+      </div>
+      <figcaption>Расширенная карточка компании в каталоге</figcaption>
+    </figure>
+  </div>
+</section>
 
 <section class="rules">
   <h2>Что не продаётся</h2>
@@ -65,11 +93,23 @@
   </div>
 </section>
 
-<aside class="note-box">
-  <div>
-    <h3>Обсудить сотрудничество</h3>
-    <p>Напишите, какой формат интересен, и мы пришлём условия и календарь выпусков</p>
+<section class="preq" id="request">
+  <div class="preq-head">
+    <h2>Заявка</h2>
+    <p>Отметьте форматы и страны. Кнопка откроет письмо в вашей почте с заполненными полями, с сайта ничего не отправляется. Или напишите напрямую: <a href="mailto:{{ cfg.contact_email }}?subject=Сотрудничество">{{ cfg.contact_email }}</a></p>
   </div>
-  <a class="btn btn-primary" href="mailto:{{ cfg.contact_email }}?subject=Сотрудничество">{{ cfg.contact_email }}</a>
-</aside>
+  <form id="partner-form" class="preq-form" data-to="{{ cfg.contact_email }}">
+    <label>Компания<input name="company" required autocomplete="organization"></label>
+    <label>Имя<input name="name" autocomplete="name"></label>
+    <label>Телефон или почта<input name="contact" required autocomplete="email"></label>
+    <fieldset><legend>Формат</legend>
+      {% for v in ['Вебинар', 'Спонсорский отчёт', 'Карточка компании', 'Партнёр раздела', 'Конференции'] %}<label class="chk"><input type="checkbox" name="format" value="{{ v }}">{{ v }}</label>{% endfor %}
+    </fieldset>
+    <fieldset><legend>Страны</legend>
+      {% for code, c in countries.items() %}<label class="chk"><input type="checkbox" name="country" value="{{ c.name_ru }}">{{ c.name_ru }}</label>{% endfor %}
+    </fieldset>
+    <label class="preq-wide">Комментарий<textarea name="message" rows="3"></textarea></label>
+    <button class="btn btn-primary">Подготовить письмо</button>
+  </form>
+</section>
 {% endblock %}

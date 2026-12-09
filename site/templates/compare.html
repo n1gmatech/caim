@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import period_ru, date_ru %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / Сравнение рынков</nav>
+<h1>Страховые рынки Центральной Азии в долларах</h1>
+<p class="lead">Премии и выплаты из отчётов регуляторов, пересчитанные в доллары США по официальному курсу центрального банка каждой страны на последний день периода. Сравниваются только одинаковые периоды: отчётность во всех странах идёт нарастающим итогом с начала года.</p>
+
+<div class="cmp-tabs" role="tablist" aria-label="Период">
+  {% for d in data %}<button type="button" role="tab" class="cmp-tab" id="tab-{{ d.period }}" aria-controls="p-{{ d.period }}" aria-selected="{{ 'true' if d.period == default else 'false' }}">{{ period_ru(d.period) }}</button>{% endfor %}
+</div>
+
+{% for d in data %}
+<section class="cmp-panel" id="p-{{ d.period }}" role="tabpanel" aria-labelledby="tab-{{ d.period }}"{% if d.period != default %} hidden{% endif %}>
+  <h2>{{ period_ru(d.period) }}: премии в млн долларов</h2>
+  <div class="hbars">
+    {% for r in d.rows %}
+    <a class="hbar" href="/ru/{{ r.code }}/">
+      <span class="hbar-name">{{ r.name }}</span>
+      <span class="hbar-track"><i style="width:{{ (r.bar * 100)|round(1) }}%"></i></span>
+      <span class="hbar-val num">{% if r.premiums_usd is not none %}{{ r.premiums_usd|fmt }}{% else %}—{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="scroll"><table class="t-cmp">
+    <thead><tr>
+      <th>Страна</th><th class="n">Премии, млн USD</th><th class="n">Доля среди стран</th><th class="n">Выплаты, млн USD</th>
+      <th class="n">Уровень выплат</th><th class="n">Рост премий за год</th><th class="n">Премии в нац. валюте</th><th class="n">Курс ЦБ за 1 USD</th>
+    </tr></thead>
+    <tbody>{% for r in d.rows %}
+      <tr>
+        <td class="co"><a href="/ru/{{ r.code }}/">{{ r.name }}</a></td>
+        <td class="n">{{ r.premiums_usd|fmt }}</td>
+        <td class="n">{{ r.share|pct }}</td>
+        <td class="n">{{ r.claims_usd|fmt }}</td>
+        <td class="n">{{ r.payout|pct }}</td>
+        <td class="n">{{ r.growth|spct if r.growth is not none else '—' }}</td>
+        <td class="n">{{ r.premiums|cmp(r.unit) }} {{ r.currency }}</td>
+        <td class="n">{% if r.fx %}<a href="{{ r.fx.url|url }}" rel="nofollow" title="Курс на {{ date_ru(r.fx.date) }}">{{ r.fx.rate|float|fmt(2) }} {{ r.currency }}</a>{% else %}нет курса{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="figfoot"><span>Источники цифр: {% for r in d.rows %}<a href="{{ r.source.url|url }}" rel="nofollow">{{ r.source.title.split(' — ')[0] }}</a>{{ ', ' if not loop.last }}{% endfor %}</span><span> · курсы центральных банков на {{ date_ru(d.end) }} или ближайший предыдущий рабочий день, ссылка на каждый — в столбце «Курс ЦБ»</span></p>
+</section>
+{% endfor %}
+
+<section class="rules cmp-notes">
+  <h2>Как читать сравнение</h2>
+  <div class="rules-grid">
+    <p><b>Рост за год</b> Считается в национальной валюте, к тому же периоду прошлого года, поэтому не зависит от курса. Если регулятор публикует рост сам, берём его цифру</p>
+    <p><b>Курс</b> Один курс на конец периода. Премии собираются весь период, поэтому при резких движениях курса долларовая сумма приблизительна</p>
+    <p><b>Уровень выплат</b> Выплаты, делённые на премии за тот же период. Это описание рынка, а не оценка его качества</p>
+  </div>
+</section>
+{% endblock %}

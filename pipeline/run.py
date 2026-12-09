@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import sys
 
-from . import extract, fetch, tables, geo_monitor, news, questions, rank, write
+from . import extract, fetch, fx, tables, geo_monitor, news, questions, rank, write
 from .common import DATA, site_config
 
 
@@ -84,6 +84,11 @@ def daily() -> list[str]:
     log += docs_log
     for path in news.process(res["news"]):
         log.append(f"- 📰 {path}")
+    # курсы ЦБ для страницы сравнения рынков в долларах; сбой источника курса не мешает остальному
+    try:
+        log += fx.update()
+    except Exception as e:  # noqa: BLE001
+        log.append(f"- ⚠️ курсы валют не обновлены: {e}")
     for e in res["errors"]:
         log.append(f"- ❌ источник {e['source']}: {e['error']}")
     log.append("")

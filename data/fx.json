@@ -1,0 +1,252 @@
+{
+ "rates": {
+  "KGS": {
+   "2023-12-31": {
+    "date": "2023-12-31",
+    "rate": 89.0853,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2024-03-31": {
+    "date": "2024-03-31",
+    "rate": 89.4708,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2024-06-30": {
+    "date": "2024-06-30",
+    "rate": 86.4454,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2024-09-30": {
+    "date": "2024-09-30",
+    "rate": 84.2,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2024-12-31": {
+    "date": "2024-12-31",
+    "rate": 87,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2025-03-31": {
+    "date": "2025-03-31",
+    "rate": 86.4,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2025-06-30": {
+    "date": "2025-06-30",
+    "rate": 87.394,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2025-09-30": {
+    "date": "2025-09-30",
+    "rate": 87.4019,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2025-12-31": {
+    "date": "2025-12-31",
+    "rate": 87.4177,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2026-03-31": {
+    "date": "2026-03-31",
+    "rate": 87.45,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2026-06-30": {
+    "date": "2026-06-30",
+    "rate": 87.45,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   },
+   "2026-09-30": {
+    "date": "2026-09-30",
+    "rate": 87.4483,
+    "url": "https://www.nbkr.kg/EXCEL/dailyrus.xls"
+   }
+  },
+  "KZT": {
+   "2023-12-31": {
+    "date": "2023-12-31",
+    "rate": 454.56,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.12.2023"
+   },
+   "2024-03-31": {
+    "date": "2024-03-31",
+    "rate": 446.78,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.03.2024"
+   },
+   "2024-06-30": {
+    "date": "2024-06-30",
+    "rate": 471.46,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.06.2024"
+   },
+   "2024-09-30": {
+    "date": "2024-09-30",
+    "rate": 479.23,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.09.2024"
+   },
+   "2024-12-31": {
+    "date": "2024-12-31",
+    "rate": 523.54,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.12.2024"
+   },
+   "2025-03-31": {
+    "date": "2025-03-31",
+    "rate": 503.42,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.03.2025"
+   },
+   "2025-06-30": {
+    "date": "2025-06-30",
+    "rate": 520.39,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.06.2025"
+   },
+   "2025-09-30": {
+    "date": "2025-09-30",
+    "rate": 548.79,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.09.2025"
+   },
+   "2025-12-31": {
+    "date": "2025-12-31",
+    "rate": 502.57,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.12.2025"
+   },
+   "2026-03-31": {
+    "date": "2026-03-31",
+    "rate": 481.54,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=31.03.2026"
+   },
+   "2026-06-30": {
+    "date": "2026-06-30",
+    "rate": 485.82,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.06.2026"
+   },
+   "2026-09-30": {
+    "date": "2026-09-30",
+    "rate": 439.37,
+    "url": "https://nationalbank.kz/rss/get_rates.cfm?fdate=30.09.2026"
+   }
+  },
+  "TJS": {
+   "2023-12-31": {
+    "date": "2023-12-31",
+    "rate": 10.9571,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2023-12-31&export=xmlout"
+   },
+   "2024-03-31": {
+    "date": "2024-03-31",
+    "rate": 10.9511,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2024-03-31&export=xmlout"
+   },
+   "2024-06-30": {
+    "date": "2024-06-30",
+    "rate": 10.6638,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2024-06-30&export=xmlout"
+   },
+   "2024-09-30": {
+    "date": "2024-09-30",
+    "rate": 10.6506,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2024-09-30&export=xmlout"
+   },
+   "2024-12-31": {
+    "date": "2024-12-31",
+    "rate": 10.9325,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2024-12-31&export=xmlout"
+   },
+   "2025-03-31": {
+    "date": "2025-03-31",
+    "rate": 10.9042,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2025-03-31&export=xmlout"
+   },
+   "2025-06-30": {
+    "date": "2025-06-30",
+    "rate": 9.9002,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2025-06-30&export=xmlout"
+   },
+   "2025-09-30": {
+    "date": "2025-09-30",
+    "rate": 9.3983,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2025-09-30&export=xmlout"
+   },
+   "2025-12-31": {
+    "date": "2025-12-31",
+    "rate": 9.2513,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2025-12-31&export=xmlout"
+   },
+   "2026-03-31": {
+    "date": "2026-03-31",
+    "rate": 9.5981,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2026-03-31&export=xmlout"
+   },
+   "2026-06-30": {
+    "date": "2026-06-30",
+    "rate": 9.2674,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2026-06-30&export=xmlout"
+   },
+   "2026-09-30": {
+    "date": "2026-09-30",
+    "rate": 9.235,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2026-09-30&export=xmlout"
+   }
+  },
+  "UZS": {
+   "2023-12-31": {
+    "date": "2023-12-29",
+    "rate": 12338.77,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2023-12-31/"
+   },
+   "2024-03-31": {
+    "date": "2024-03-29",
+    "rate": 12620.09,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2024-03-31/"
+   },
+   "2024-06-30": {
+    "date": "2024-06-28",
+    "rate": 12555.16,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2024-06-30/"
+   },
+   "2024-09-30": {
+    "date": "2024-09-30",
+    "rate": 12715.42,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2024-09-30/"
+   },
+   "2024-12-31": {
+    "date": "2024-12-27",
+    "rate": 12920.48,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2024-12-31/"
+   },
+   "2025-03-31": {
+    "date": "2025-03-28",
+    "rate": 12913.19,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2025-03-31/"
+   },
+   "2025-06-30": {
+    "date": "2025-06-30",
+    "rate": 12654.13,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2025-06-30/"
+   },
+   "2025-09-30": {
+    "date": "2025-09-30",
+    "rate": 12067.76,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2025-09-30/"
+   },
+   "2025-12-31": {
+    "date": "2025-12-30",
+    "rate": 12025.33,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2025-12-31/"
+   },
+   "2026-03-31": {
+    "date": "2026-03-31",
+    "rate": 12210.71,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2026-03-31/"
+   },
+   "2026-06-30": {
+    "date": "2026-06-30",
+    "rate": 12060.84,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2026-06-30/"
+   },
+   "2026-09-30": {
+    "date": "2026-09-30",
+    "rate": 11821.18,
+    "url": "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/2026-09-30/"
+   }
+  }
+ }
+}

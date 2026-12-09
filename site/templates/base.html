@@ -14,11 +14,12 @@
 {% if og_image %}<meta property="og:image" content="{{ og_image }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{ og_image }}">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
 <script type="application/ld+json">{{ ld|tojson_ld|safe }}</script>
 </head>
 <body>
+<a class="skip" href="#main">{{ 'Перейти к содержанию' if lang == 'ru' else 'Skip to content' }}</a>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="{{ '/' if lang == 'ru' else '/en/' }}" aria-label="{{ cfg.brand }}"><span class="brand-mark">CA</span><span class="brand-name"><span class="brand-pre">Central Asia </span><b>Insurance Market</b></span></a>
@@ -27,7 +28,8 @@
         <summary>{{ t.markets }}</summary>
         <div class="menu">
           {% for code, c in countries.items() %}<a href="/{{ lang }}/{{ code }}/">{{ c['name_' ~ lang] }}<span class="code">{{ code|upper }}</span></a>{% endfor %}
-          <a class="menu-sep" href="/ru/data/">{{ t.data }}<span class="code">CSV</span></a>
+          <a class="menu-sep" href="/ru/compare/">{{ 'Сравнение стран' if lang == 'ru' else 'Compare markets' }}<span class="code">USD</span></a>
+          <a href="/ru/data/">{{ t.data }}<span class="code">CSV</span></a>
         </div>
       </details>
       <a href="/ru/companies/"{% if path.startswith('/ru/companies/') %} aria-current="page"{% endif %}>{{ t.companies }}</a>
@@ -36,11 +38,19 @@
       <a href="/ru/events/"{% if path.startswith('/ru/events/') %} aria-current="page"{% endif %}>{{ t.events }}</a>
       <a class="nav-end" href="/ru/partners/"{% if path.startswith('/ru/partners/') %} aria-current="page"{% endif %}>{{ t.partners }}</a>
     </nav>
+    <button class="find-btn" type="button" aria-haspopup="dialog" aria-controls="find" aria-label="{{ 'Поиск' if lang == 'ru' else 'Search' }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>{{ 'Поиск' if lang == 'ru' else 'Search' }}</span></button>
     <button class="burger" type="button" aria-controls="nav" aria-expanded="false">{{ 'Меню' if lang == 'ru' else 'Menu' }}</button>
     <a class="lang" href="{{ alt.get('en' if lang == 'ru' else 'ru', '/') }}" hreflang="{{ 'en' if lang == 'ru' else 'ru' }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>
   </div>
+  <div class="find" id="find" role="dialog" aria-label="{{ 'Поиск по сайту' if lang == 'ru' else 'Site search' }}" hidden>
+    <div class="find-in">
+      <input id="find-q" type="search" autocomplete="off" spellcheck="false" placeholder="{{ 'Компания, страна или новость' if lang == 'ru' else 'Company, country or news' }}" aria-label="{{ 'Поиск' if lang == 'ru' else 'Search' }}" aria-controls="find-r">
+      <ul id="find-r" class="find-r" role="listbox"></ul>
+      <p class="find-hint">{{ 'Можно латиницей и кириллицей: «Халык» или «Halyk»' if lang == 'ru' else 'Latin or Cyrillic both work' }}</p>
+    </div>
+  </div>
 </header>
-<main>{% block main %}{% endblock %}</main>
+<main id="main" tabindex="-1">{% block main %}{% endblock %}</main>
 <section class="ask" id="ask">
   <div class="ask-in">
     <div>
