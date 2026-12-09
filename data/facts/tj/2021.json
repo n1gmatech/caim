@@ -1,0 +1,74 @@
+{
+  "country": "tj",
+  "period": "2021",
+  "period_type": "cumulative",
+  "currency": "TJS",
+  "unit": "million",
+  "market": {
+    "assets": 527.3,
+    "liabilities": 206.8,
+    "charter_capital": 235.6,
+    "premiums": 287.0,
+    "claims_paid": 91.8,
+    "contracts": 1970600
+  },
+  "companies": [
+    {
+      "name": "ООО \"СО Бима\"",
+      "metrics": {
+        "assets": null,
+        "liabilities": null,
+        "charter_capital": null,
+        "premiums": null,
+        "claims_paid": 80.6,
+        "contracts": null
+      },
+      "id": "bima"
+    },
+    {
+      "name": "ГУП «Точиксугурта»",
+      "metrics": {
+        "assets": null,
+        "liabilities": null,
+        "charter_capital": null,
+        "premiums": null,
+        "claims_paid": 6.3,
+        "contracts": null
+      },
+      "id": "tochiksugurta"
+    },
+    {
+      "name": "ЗАО «СО «Сугуртаи аввалини милли»",
+      "metrics": {
+        "assets": null,
+        "liabilities": null,
+        "charter_capital": null,
+        "premiums": null,
+        "claims_paid": 2.2,
+        "contracts": null
+      },
+      "id": "sugurtai-avvalini-milli"
+    }
+  ],
+  "notes": "Данные на 31 декабря 2021 года, то есть итог за 2021 год. Суммы указаны в млн сомони. Количество договоров в документе дано как 1 970,6 тыс. единиц, поэтому записано 1970600 штук. По отдельным компаниям в документе приведены только приросты активов и премий, а не их абсолютные значения, поэтому эти показатели равны null. Страховые выплаты по компаниям: Бима 80,6, Точиксугурта 6,3, Сугуртаи аввалини милли 2,2, остальные компании вместе 2,7 млн сомони. Лицензия ООО «Центра поддержки взаимного страхования» аннулирована. ГУСП «Таджиксармоягузор» отказано в продлении лицензии. Количество страховых организаций: 19 (2 государственные, 17 негосударственных), филиалов 72.",
+  "source": {
+    "id": "tj_nbt_market",
+    "title": "НБТ — Обзор развития страховой системы (квартальные PDF)",
+    "url": "https://www.nbt.tj/files/sugurta/bozori-sugurtavi/2021/Sharhi_nizom_solona_2021.ru.pdf",
+    "trust": "A",
+    "sha256": "6b574c157788fd6f422ad034d4b740af11ad0c5f93fbad95123d4d6bc5c04b43",
+    "retrieved": "2026-12-09T14:45:17+00:00",
+    "archive": "6b574c157788fd6f.pdf"
+  },
+  "extraction": {
+    "agreement": 1.0,
+    "mismatches": []
+  },
+  "validation": {
+    "score": 0.971,
+    "issues": [
+      "сумма по компаниям (89.1) отличается от итога (91.8) по 'claims_paid' на 2.9%"
+    ]
+  },
+  "confidence": 0.971
+}
