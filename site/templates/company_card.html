@@ -4,9 +4,9 @@
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">{{ t.companies }}</a> / <a href="/ru/companies/#{{ r.country }}">{{ cname }}</a></nav>
 {% set pr = r.profile %}
 {% if sample %}<p class="sample-banner"><b>Образец.</b> Компания и все сведения вымышленные — так выглядит расширенный профиль в каталоге. Цифры регулятора, решения по лицензии и новости на настоящей карточке берутся из официальных источников и от профиля не зависят.</p>{% endif %}
-<div class="card-head">
+<div class="card-head{{ ' card-head-prof' if pr and pr.logo else '' }}">
   <div{% if pr and pr.logo %} class="card-head-logo"{% endif %}>
-    {% if pr and pr.logo %}<img class="co-logo" src="{{ pr.logo|url }}" alt="Логотип {{ r.short_name or r.name }}" width="64" height="64" loading="lazy">{% endif %}
+    {% if pr and pr.logo %}<img class="co-logo" src="{{ pr.logo|url }}" alt="Логотип {{ r.short_name or r.name }}" width="88" height="88" loading="lazy">{% endif %}
     <div>
     <div class="card-meta"><span class="chip">{{ cname }}</span><span>{{ types.get(r.type, 'страховая компания') }}</span>
       {% if sample %}{% elif r.status == 'active' %}<span class="st st-ok">Лицензия действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Лицензия приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Лицензия отозвана</span>{% endif %}</div>
@@ -60,31 +60,65 @@
 </section>
 {% endif %}
 {% else %}
-<p class="note-line">{% if sample %}Здесь на настоящей карточке — премии, выплаты, доля рынка и история показателей из отчётности регулятора{% else %}Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям{% endif %}</p>
+{% if sample %}
+<section class="figs figs-ghost" aria-label="Место для цифр регулятора">
+  <div class="figs-head"><h2>По отчётности регулятора</h2><span class="muted">На настоящей карточке — цифры регулятора со ссылкой на источник</span></div>
+  <div class="figs-grid">
+    <div class="fig"><div class="fig-label">Премии</div><div class="fig-num">—</div><div class="fig-sub">и место по премиям в стране</div></div>
+    <div class="fig"><div class="fig-label">Уровень выплат</div><div class="fig-num">—</div><div class="fig-sub">доля премий, вернувшаяся клиентам</div></div>
+    <div class="fig"><div class="fig-label">Доля рынка</div><div class="fig-num">—</div><div class="fig-sub">по премиям</div></div>
+    <div class="fig"><div class="fig-label">Период</div><div class="fig-num">—</div><div class="fig-sub">и история показателей по периодам</div></div>
+  </div>
+</section>
+{% else %}
+<p class="note-line">Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям</p>
+{% endif %}
 {% endif %}
 
-{% if pr and (pr.description_ru or pr.tier == 'extended') %}
-<section class="profile{{ ' profile-ext' if pr.tier == 'extended' else '' }}">
-  <div class="sec-head"><h2>О компании</h2><span class="tag-partner">{{ 'Материал компании · на правах рекламы' if pr.tier == 'extended' else 'Сведения компании' }}</span></div>
-  {% if pr.description_ru %}<p class="prof-desc">{{ pr.description_ru }}</p>{% endif %}
-  {% if pr.description_en %}<details class="prof-en"><summary>English</summary><p lang="en">{{ pr.description_en }}</p></details>{% endif %}
-  {% if pr.tier == 'extended' %}
-    {% if pr.management %}<h3>Руководство</h3>
-    <ul class="mgmt">{% for m in pr.management %}<li>{% if m.photo and m.consent %}<img src="{{ m.photo|url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="mgmt-ph" aria-hidden="true">{{ m.name[:1] }}</span>{% endif %}<div><b>{{ m.name }}</b><span class="muted">{{ m.role }}</span>{% if m.bio_ru and m.consent %}<p>{{ m.bio_ru }}</p>{% endif %}</div></li>{% endfor %}</ul>{% endif %}
-    {% if pr.products %}<h3>Продукты</h3>
-    <ul class="prod">{% for x in pr.products %}<li>{% if x.url %}<a href="{{ x.url|url }}" rel="nofollow">{{ x.name }}</a>{% else %}{{ x.name }}{% endif %}{% if x.note_ru %}<span class="muted"> — {{ x.note_ru }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
-    {% if pr.ratings or pr.reinsurance_ru %}<h3>Рейтинги и перестрахование</h3>
-    {% if pr.ratings %}<div class="scroll"><table class="t-prof"><thead><tr><th>Агентство</th><th>Рейтинг</th><th>Прогноз</th><th>Дата</th></tr></thead><tbody>{% for x in pr.ratings %}<tr><td>{{ x.agency }}</td><td><a href="{{ x.url|url }}" rel="nofollow">{{ x.rating }}</a></td><td>{{ x.outlook or '—' }}</td><td>{{ date_ru(x.date) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-    {% if pr.reinsurance_ru %}<p>{{ pr.reinsurance_ru }}</p>{% endif %}{% endif %}
-    {% if pr.company_data %}<h3>Данные компании</h3>
-    <p class="muted small">Из отчётности компании, не из данных регулятора; в таблицах и сравнениях сайта не участвуют.</p>
-    <div class="scroll"><table class="t-prof"><tbody>{% for x in pr.company_data %}<tr><td>{{ x.label }}</td><td class="n">{{ x.value }} {{ x.unit or '' }}</td><td>{{ x.period }}</td><td><a href="{{ x.source_url|url }}" rel="nofollow">источник</a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
-    {% if pr.reports %}<h3>Отчётность</h3>
-    <ul class="prod">{% for x in pr.reports %}<li><a href="{{ x.url|url }}" rel="nofollow">{{ x.title }}</a>{% if x.year %}<span class="muted"> · {{ x.year }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
-    {% if pr.contacts %}<h3>Контакты по направлениям</h3>
-    <div class="scroll"><table class="t-prof"><tbody>{% for x in pr.contacts %}<tr><td>{{ x.dept }}</td><td>{{ x.name or '' }}</td><td>{% if x.email %}<a href="mailto:{{ x.email }}">{{ x.email }}</a>{% endif %}{% if x.phone %}{% if x.email %}<br>{% endif %}{{ x.phone }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-  {% endif %}
-  <p class="muted small">Текст и сведения предоставлены компанией. Цифры регулятора, место в таблицах и решения по лицензии от профиля не зависят.</p>
+{% if pr and pr.tier == 'extended' %}
+<section class="pro" id="profile" aria-labelledby="pro-title">
+  <header class="pro-bar">
+    <div><span class="pro-ad">Материал компании · на правах рекламы</span><h2 id="pro-title">Профиль компании</h2></div>
+    <nav class="pro-nav" aria-label="Разделы профиля">
+      {% if pr.description_ru %}<a href="#p-about">О компании</a>{% endif %}{% if pr.management %}<a href="#p-team">Руководство</a>{% endif %}{% if pr.products %}<a href="#p-prod">Продукты</a>{% endif %}{% if pr.ratings or pr.reinsurance_ru %}<a href="#p-rate">Рейтинги</a>{% endif %}{% if pr.reports %}<a href="#p-docs">Отчётность</a>{% endif %}{% if pr.contacts %}<a href="#p-cont">Контакты</a>{% endif %}
+    </nav>
+  </header>
+  <div class="pro-grid">
+    <div class="pro-main">
+      {% if pr.description_ru %}<div class="pro-blk" id="p-about">
+        <div class="pro-h"><h3>О компании</h3>{% if pr.description_en %}<div class="lang-sw" role="tablist" aria-label="Язык описания"><button type="button" role="tab" aria-selected="true" aria-controls="p-desc-ru">RU</button><button type="button" role="tab" aria-selected="false" aria-controls="p-desc-en">EN</button></div>{% endif %}</div>
+        <p class="prof-desc" id="p-desc-ru" role="tabpanel">{{ pr.description_ru }}</p>
+        {% if pr.description_en %}<p class="prof-desc" id="p-desc-en" role="tabpanel" lang="en" hidden>{{ pr.description_en }}</p>{% endif %}
+        {% if pr.company_data %}<dl class="pro-stats">{% for x in pr.company_data %}<div><dt>{{ x.label }}</dt><dd>{{ x.value }}{% if x.unit %}<span> {{ x.unit }}</span>{% endif %}</dd><dd class="pro-stat-src">{{ x.period }} · <a href="{{ x.source_url|url }}" rel="nofollow">источник</a></dd></div>{% endfor %}</dl>
+        <p class="pro-note">Данные компании, не регулятора; в таблицах и сравнениях сайта не участвуют</p>{% endif %}
+      </div>{% endif %}
+      {% if pr.management %}<div class="pro-blk" id="p-team"><div class="pro-h"><h3>Руководство</h3></div>
+        <ul class="mgmt">{% for m in pr.management %}<li>{% if m.photo and m.consent %}<img src="{{ m.photo|url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="mgmt-ph" aria-hidden="true">{{ m.name.split()|map('first')|join('') }}</span>{% endif %}<div><b>{{ m.name }}</b><span class="mgmt-role">{{ m.role }}</span>{% if m.bio_ru and m.consent %}<p>{{ m.bio_ru }}</p>{% endif %}</div></li>{% endfor %}</ul>
+      </div>{% endif %}
+      {% if pr.products %}<div class="pro-blk" id="p-prod"><div class="pro-h"><h3>Продукты</h3><span class="pro-count">{{ pr.products|length }}</span></div>
+        <ul class="prod-grid">{% for x in pr.products %}<li>{% if x.url %}<a href="{{ x.url|url }}" rel="nofollow">{{ x.name }}</a>{% else %}<b>{{ x.name }}</b>{% endif %}{% if x.note_ru %}<span>{{ x.note_ru }}</span>{% endif %}</li>{% endfor %}</ul>
+      </div>{% endif %}
+      {% if pr.reports %}<div class="pro-blk" id="p-docs"><div class="pro-h"><h3>Отчётность</h3></div>
+        <ul class="docs">{% for x in pr.reports %}<li><a href="{{ x.url|url }}" rel="nofollow"><span class="doc-ext">{{ 'PDF' if x.url.lower().endswith('.pdf') else 'WEB' }}</span><span class="doc-t">{{ x.title }}</span>{% if x.year %}<span class="doc-y">{{ x.year }}</span>{% endif %}</a></li>{% endfor %}</ul>
+      </div>{% endif %}
+    </div>
+    <aside class="pro-side">
+      {% if pr.ratings or pr.reinsurance_ru %}<div class="side-card" id="p-rate"><h3>Рейтинги</h3>
+        {% for x in pr.ratings %}<a class="rate" href="{{ x.url|url }}" rel="nofollow"><span class="rate-v">{{ x.rating }}</span><span class="rate-m"><b>{{ x.agency }}</b><span>{{ x.outlook or 'прогноз не указан' }} · {{ date_ru(x.date) }}</span></span></a>{% endfor %}
+        {% if pr.reinsurance_ru %}<div class="side-sub"><h4>Перестрахование</h4><p>{{ pr.reinsurance_ru }}</p></div>{% endif %}
+      </div>{% endif %}
+      {% if pr.contacts %}<div class="side-card" id="p-cont"><h3>Контакты по направлениям</h3>
+        <ul class="cont">{% for x in pr.contacts %}<li><span class="cont-d">{{ x.dept }}</span>{% if x.name %}<span class="cont-n">{{ x.name }}</span>{% endif %}{% if x.email %}<a href="mailto:{{ x.email }}">{{ x.email }}</a>{% endif %}{% if x.phone %}<a href="tel:{{ x.phone|replace(' ', '') }}">{{ x.phone }}</a>{% endif %}</li>{% endfor %}</ul>
+      </div>{% endif %}
+    </aside>
+  </div>
+  <p class="pro-foot">Текст и сведения предоставлены компанией. Цифры регулятора, место в таблицах и решения по лицензии от профиля не зависят</p>
+</section>
+{% elif pr and pr.description_ru %}
+<section class="profile">
+  <div class="sec-head"><h2>О компании</h2><span class="tag-partner">Сведения компании</span></div>
+  <p class="prof-desc">{{ pr.description_ru }}</p>
+  <p class="muted small">Текст предоставлен компанией. Цифры регулятора, место в таблицах и решения по лицензии от него не зависят.</p>
 </section>
 {% endif %}
 
@@ -92,6 +126,7 @@
   <div class="sec-head"><h2>Новости</h2></div>
   {% if r.news %}
   <ul class="news-list">{% for a in r.news %}<li><a href="/ru/news/{{ a.slug }}/">{{ a.meta.title }}</a><time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></li>{% endfor %}</ul>
+  {% elif sample %}<p class="note-line">Здесь — новости о компании с сайта: материалы редакции и сообщения регулятора</p>
   {% else %}<p class="empty">Новостей о компании пока нет</p>{% endif %}
 </section>
 

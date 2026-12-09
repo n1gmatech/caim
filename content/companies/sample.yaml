@@ -26,15 +26,20 @@ profile:
     - {name: "Анна Образцова", role: "Главный актуарий", bio_ru: "Член Ассоциации актуариев, в компании с 2012 года.", consent: true}
     - {name: "Тимур Пробный", role: "Директор по перестрахованию", consent: true}
   products:
-    - {name: "Страхование имущества юридических лиц", note_ru: "включая перерыв в производстве"}
+    - {name: "Страхование имущества юридических лиц", note_ru: "включая перерыв в производстве", url: "https://example.com/property"}
     - {name: "Страхование грузов", note_ru: "внутренние и международные перевозки"}
     - {name: "Строительно-монтажные риски"}
     - {name: "ОГПО владельцев транспортных средств"}
   ratings:
     - {agency: "Рейтинговое агентство (пример)", rating: "B+", outlook: "Стабильный", date: "2026-06-15", url: "https://example.com/rating"}
   reinsurance_ru: "Облигаторная перестраховочная защита по имуществу; ведущий перестраховщик — компания с рейтингом A (пример)."
+  company_data:
+    - {label: "Филиалы", value: "14", period: "на 1 дек 2026", source_url: "https://example.com/branches"}
+    - {label: "Сотрудники", value: "620", period: "на 1 дек 2026", source_url: "https://example.com/annual-2025.pdf"}
+    - {label: "Выплаты клиентам", value: "3,4", unit: "млрд KZT", period: "2025, по МСФО", source_url: "https://example.com/ifrs-2025.pdf"}
   reports:
     - {title: "Годовой отчёт", year: 2025, url: "https://example.com/annual-2025.pdf"}
+    - {title: "Раскрытие информации для страхователей", year: 2026, url: "https://example.com/disclosure"}
     - {title: "Финансовая отчётность по МСФО с аудиторским заключением", year: 2025, url: "https://example.com/ifrs-2025.pdf"}
   contacts:
     - {dept: "Перестрахование", name: "Тимур Пробный", email: "re@example.com"}

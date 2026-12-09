@@ -283,3 +283,13 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
     location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   });
 })();
+// Профиль компании: переключатель RU/EN описания
+(() => {
+  document.querySelectorAll(".lang-sw").forEach(sw => {
+    const bs = [...sw.querySelectorAll("button[aria-controls]")];
+    bs.forEach(b => b.addEventListener("click", () => bs.forEach(x => {
+      const on = x === b; x.setAttribute("aria-selected", on);
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+    })));
+  });
+})();
