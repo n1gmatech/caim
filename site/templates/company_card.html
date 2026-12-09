@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% from "_macros.html" import date_ru, period_ru, stamp %}
+{% from "_macros.html" import date_ru, period_ru, stamp, figfoot %}
 {% block main %}
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">{{ t.companies }}</a> / <a href="/ru/companies/#{{ r.country }}">{{ cname }}</a></nav>
 <div class="card-head">
   <div>
     <div class="card-meta"><span class="chip">{{ cname }}</span><span>{{ types.get(r.type, 'страховая компания') }}</span>
       {% if r.status == 'active' %}<span class="st st-ok">Лицензия действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Лицензия приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Лицензия отозвана</span>{% endif %}</div>
-    <h1>{{ r.short_name or r.name }}</h1>
-    {% if r.short_name and r.short_name != r.name %}<p class="muted">{{ r.name }}</p>{% endif %}
+    <h1>{{ (r.short_name or r.name)|rq }}</h1>
+    {% if r.short_name and r.short_name != r.name %}<p class="muted">{{ r.name|rq }}{% if r.ranked and r.ranked.name_full and r.ranked.name_full != r.name %} · в отчёте регулятора: {{ r.ranked.name_full|rq }}{% endif %}</p>{% endif %}
   </div>
   <dl class="facts">
     {% if r.website %}<div><dt>Сайт</dt><dd><a href="{{ r.website|url }}" rel="nofollow">{{ r.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
@@ -21,14 +21,22 @@
 <section class="figs">
   <div class="figs-head"><h2>По отчётности регулятора</h2><span class="muted">{{ stamp(rk.facts.source, rk.period) }}</span></div>
   <div class="figs-grid">
-    <div class="fig"><div class="fig-label">Премии</div>{% set cv = x.metrics.premiums|compact(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}</div><div class="fig-sub">{{ cv[1] }} {{ rk.facts.currency }} · {{ x.rank }}-е место из {{ x.of or rk.rows|length }}{% if x.group_ru %} ({{ x.group_ru|lower }}){% endif %}</div></div>
+    <div class="fig"><div class="fig-label">Премии</div>{% set cv = x.metrics.premiums|compact(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">{{ x.rank }}-е место из {{ x.of or rk.rows|length }}{% if x.group_ru %} ({{ x.group_ru|lower }}){% endif %}</div></div>
     <div class="fig"><div class="fig-label">Уровень выплат</div><div class="fig-num">{{ x.raw.payout_ratio|pct }}</div><div class="fig-sub">доля премий, вернувшаяся клиентам</div></div>
     {% set m = x.raw %}
     <div class="fig"><div class="fig-label">Доля рынка</div><div class="fig-num">{{ x.raw.scale|pct }}</div><div class="fig-sub">{{ 'внутри группы' if x.group_ru else 'по премиям' }}</div></div>
     <div class="fig"><div class="fig-label">Период</div><div class="fig-num fig-num-sm">{{ period_ru(rk.period) }}</div><div class="fig-sub">нарастающим итогом</div></div>
   </div>
-  <a class="figs-more" href="/ru/{{ r.country }}/{{ x.id }}/">Все показатели и история →</a>
 </section>
+{% if series %}
+<section class="card-sec">
+  <div class="sec-head"><h2>Показатели по периодам</h2></div>
+  {% set cols = [] %}{% for k in ['premiums','claims_paid','net_premiums','net_claims','net_profit','assets','reserves','equity','liabilities','charter_capital'] %}{% for s in series if s.m.get(k) is not none %}{% if loop.first %}{% set _ = cols.append(k) %}{% endif %}{% endfor %}{% endfor %}
+  <div class="scroll"><table><thead><tr><th>Период</th>{% for k in cols %}<th class="n">{{ METRIC[k][0] }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for s in series|reverse %}<tr><td>{{ period_ru(s.period) }}</td>{% for k in cols %}<td class="n">{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  {{ figfoot(rk.facts.source, none, r.country, 'Суммы в млн ' ~ rk.facts.currency ~ ', нарастающим итогом с начала года') }}
+</section>
+{% endif %}
 {% else %}
 <p class="note-line">Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям</p>
 {% endif %}

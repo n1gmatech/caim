@@ -94,13 +94,100 @@ def fmt(v, digits=1):
     """Русский формат: пробел между разрядами, запятая перед дробной частью."""
     if v is None:
         return "—"
-    if isinstance(v, float) and not v.is_integer():
+    if isinstance(v, float):
         return f"{v:,.{digits}f}".replace(",", NBSP).replace(".", ",")
     return f"{int(v):,}".replace(",", NBSP)
 
 
 def pct(v):
     return "—" if v is None else f"{v * 100:.1f}%".replace(".", ",")
+
+
+def signed_pct(v):
+    """Изменение в процентах с русской запятой и настоящим минусом: +28,2% / −3,1%."""
+    return "—" if v is None else ("+" if v >= 0 else "−") + f"{abs(v) * 100:.1f}%".replace(".", ",")
+
+
+LEGAL = re.compile(r"^(ЗАО|ОАО|АО|ООО|ОсОО|ЧСК|ГУП|ГУ|ПАО|АҶ|ҶСК|ҶДММ|СП ООО|AJ|MChJ|QK)\s+", re.I)
+
+
+def ru_quotes(s: str) -> str:
+    """Прямые кавычки → «ёлочки», вложенные тоже: СК "Арсеналъ" → СК «Арсеналъ»."""
+    out, depth = [], 0
+    for i, ch in enumerate(s):
+        if ch != '"':
+            out.append(ch)
+            continue
+        prev = s[i - 1] if i else " "
+        opening = prev in " («(\u00a0-" or (depth == 0)
+        if opening and not (depth and i + 1 < len(s) and s[i + 1] in " ,.;)»"):
+            out.append("«")
+            depth += 1
+        else:
+            out.append("»")
+            depth = max(0, depth - 1)
+    return "".join(out)
+
+
+def display_name(name: str) -> str:
+    """Название для таблиц: без организационно-правовой формы, в «ёлочках».
+    «ЗАО СК "Кыргызстан"» → «СК «Кыргызстан»», «ОАО "Государственная страховая организация"» →
+    «Государственная страховая организация». Полное название остаётся в name_full."""
+    n = (name or "").strip()
+    n2 = LEGAL.sub("", n)
+    if n2 != n and n2.count('"') % 2 == 1 and n2.startswith('"'):
+        n2 = n2[1:]  # «ЗАО "СК "Арсеналъ-Кыргызстан"» — вложенные кавычки слиплись
+    if n2.startswith('"') and n2.endswith('"') and n2.count('"') == 2:
+        n2 = n2[1:-1]
+    n2 = ru_quotes(n2)
+    if n2.count("«") > n2.count("»"):
+        n2 += "»" * (n2.count("«") - n2.count("»"))
+    return n2 or n
+
+
+QUARTER = {"Q1": 1, "H1": 2, "Q3": 3, "": 4}
+
+
+def comparable_chart(history: list[dict]) -> dict | None:
+    """Данные для графика без «пилы»: регуляторы публикуют нарастающий итог с начала года, поэтому
+    сравниваем либо один и тот же период по годам (9 мес. 2024 → 2025 → 2026), либо, если год один,
+    кварталы, посчитанные как разница нарастающих итогов."""
+    hs = [h for h in history if (h.get("market") or {}).get("premiums")]
+    if not hs:
+        return None
+    y, _, suf = hs[-1]["period"].partition("-")
+    same = [h for h in hs if h["period"].partition("-")[2] == suf]
+    m = lambda h, k: (h.get("market") or {}).get(k)
+    if len(same) >= 2:
+        same = same[-6:]
+        bars = [{"label": period_words(h["period"]), "p": m(h, "premiums"), "c": m(h, "claims_paid")} for h in same]
+        name = period_words(hs[-1]["period"]).replace(y, "").strip()
+        title = f"Премии и выплаты за {name} по годам" if suf else "Премии и выплаты по годам"
+        note = "Один и тот же период каждого года — так рост виден без искажений нарастающего итога"
+    else:
+        chain = {h["period"].partition("-")[2]: h for h in hs if h["period"].startswith(y)}
+        bars, prev = [], None
+        for q in ("Q1", "H1", "Q3", ""):
+            h = chain.get(q)
+            if not h or (q != "Q1" and prev is None):
+                break
+            p, c = m(h, "premiums"), m(h, "claims_paid")
+            if prev:
+                p = p - prev[0] if p is not None and prev[0] is not None else None
+                c = c - prev[1] if c is not None and prev[1] is not None else None
+            bars.append({"label": f"{QUARTER[q]} кв. {y}", "p": p, "c": c})
+            prev = (m(h, "premiums"), m(h, "claims_paid"))
+        if not bars:
+            return None
+        title = f"Премии и выплаты по кварталам {y}"
+        note = ("Регулятор публикует итог с начала года; второй и следующие кварталы посчитаны как разница "
+                "соседних отчётов" if len(bars) > 1 else "Пока опубликован один отчёт за этот год")
+    top = max((b["p"] or 0) for b in bars) or 1
+    for b in bars:
+        b["hp"] = round((b["p"] or 0) / top * 100, 1)
+        b["hc"] = round((b["c"] or 0) / top * 100, 1)
+        b["ratio"] = (b["c"] / b["p"]) if b["p"] and b["c"] is not None else None
+    return {"title": title, "note": note, "bars": bars, "top": top}
 
 
 SCALE = {"one": 1, "thousand": 1e3, "million": 1e6, "billion": 1e9}
@@ -210,7 +297,8 @@ class Site:
         self.demo = demo
         self.env = Environment(loader=FileSystemLoader(HERE / "templates"),
                                autoescape=select_autoescape(["html"]))
-        self.env.filters.update(fmt=fmt, pct=pct, tojson_ld=json_ld, url=safe_url, compact=lambda v, u: compact(v, u))
+        self.env.filters.update(fmt=fmt, pct=pct, spct=signed_pct, tojson_ld=json_ld, url=safe_url,
+                                rq=ru_quotes, compact=lambda v, u: compact(v, u), cmp=lambda v, u: " ".join(compact(v, u)).strip())
         # Версия статики: /static/* кэшируется навсегда, поэтому меняем адрес при каждом изменении файлов.
         import hashlib
         self.env.globals["asset_v"] = hashlib.sha256(b"".join(
@@ -261,11 +349,20 @@ class Site:
             (OUT / "og").mkdir()
             og.home_card(OUT / "og" / "home.png", self.cfg["tagline_ru"])
         self.ranks = rank.compute()
+        self.facts = facts
+        self.redirects: list[tuple[str, str]] = []
+        for rr in self.ranks.values():
+            for x in (rr or {}).get("rows", []):
+                x["name_full"] = x.get("name_full") or x["name"]
+                x["name"] = display_name(x["name"])
         self.meth = methodology()
         self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides", "posts")}
         self.events = load_events()
         self.registry = load_registry()
         self.directory = self.build_directory()
+        # одна страница на компанию — карточка в каталоге; таблицы стран ведут на неё
+        self.card_of = {(d["country"], d["ranked"]["id"]): d["id"] for d in self.directory if d["ranked"]}
+        self.env.globals["card_url"] = lambda code, xid: f"/ru/companies/{self.card_of.get((code, xid), code + '-' + xid)}/"
         for lang in self.cfg["languages"]:
             self.home(lang)
             for code in self.cfg["countries"]:
@@ -325,7 +422,7 @@ class Site:
             ch = lambda a, b: (a / b - 1) if a and b and not _rounded(b) else None
             pr = lambda m: (m["claims_paid"] / m["premiums"]) if m.get("claims_paid") is not None and m.get("premiums") else None
             return {"code": code, "name": self.cfg["countries"][code]["name_ru"], "period": r["period"],
-                    "unit": UNIT_RU.get(f.get("unit"), ""), "currency": f.get("currency"), "source": f["source"],
+                    "unit": UNIT_RU.get(f.get("unit"), ""), "unit_code": f.get("unit"), "currency": f.get("currency"), "source": f["source"],
                     "premiums": mk.get("premiums"),
                     # Рост, опубликованный регулятором, точнее нашего расчёта по округлённым итогам
                     "premiums_ch": (mk["premiums_yoy"] / 100 if mk.get("premiums_yoy") is not None
@@ -359,31 +456,18 @@ class Site:
                     + " ".join(f"{x['rank']}. {x['name']} — премии {fmt(x['metrics'].get('premiums'))}, уровень выплат "
                                f"{pct(x['raw']['payout_ratio'])}." for x in r["rows"]))
         pics = self.country_pictures(code, r, history) if lang == "ru" else {}
+        chart = comparable_chart(history)
+        # столбцы «Рынка в цифрах», где у всех периодов прочерк, не показываем
+        mcols = [k for k in ("premiums", "claims_paid", "assets", "liabilities")
+                 if any((h.get("market") or {}).get(k) is not None for h in history)]
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
                     code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth,
-                    og_image=pics.get("card"), infographic=pics.get("infographic"))
+                    og_image=pics.get("card"), infographic=pics.get("infographic"), chart=chart, mcols=mcols)
         if not r:
             return
         for row in r["rows"]:
-            cp = f"/{lang}/{code}/{row['id']}/"
-            series = []
-            for f in history:
-                for comp in f["companies"]:
-                    if comp.get("id") == row["id"]:
-                        series.append({"period": f["period"], "m": comp.get("metrics") or {}})
-            t = (f"{row['name']} ({name}): премии, выплаты, показатели по данным регулятора"
-                 if lang == "ru" else f"{row['name']} ({name}): premiums, claims, regulator data")
-            d = (f"{row['name']}: {row['rank']}-е место по премиям "
-                 f"из {row.get('of', len(r['rows']))}{' (' + row['group_ru'].lower() + ')' if row.get('group_ru') else ''}, уровень выплат {pct(row['raw']['payout_ratio'])} за {r['period']}.")
-            ld = [{"@type": "Organization", "name": row["name"], "address": {"@type": "PostalAddress", "addressCountry": code.upper()}},
-                  {"@type": "BreadcrumbList", "itemListElement": [
-                      {"@type": "ListItem", "position": 1, "name": T[lang]["home"], "item": self.base + "/"},
-                      {"@type": "ListItem", "position": 2, "name": name, "item": self.base + p},
-                      {"@type": "ListItem", "position": 3, "name": row["name"], "item": self.base + cp}]}]
-            self.render("company.html", cp, lang, t, d, ld, alt=self.alt(f"/ru/{code}/{row['id']}/"),
-                        og_image=f"/og/{code}.png" if (OUT / "og" / f"{code}.png").exists() else None,
-                        text_for_ai=d + f" Источник: {r['facts']['source']['title']}.", row=row, r=r, name=name,
-                        code=code, series=series, METRIC=METRIC, units=units, meth=self.meth, c=c)
+            self.redirects.append((f"/{lang}/{code}/{row['id']}/", self.env.globals["card_url"](code, row["id"])))
+        return
 
     def country_pictures(self, code, r, history) -> dict:
         """Карточка для соцсетей и квартальная инфографика страны — из тех же цифр, что на странице."""
@@ -499,8 +583,11 @@ class Site:
                                  "ranked": x, "profile": None, "featured": False,
                                  "news": [a for a in self.articles["news"] if mentions(a, {"name": x["name"], "short_name": x["name"]})][:6]})
         order = list(self.cfg["countries"])
-        rows.sort(key=lambda r: (order.index(r["country"]) if r["country"] in order else 99, not r["featured"],
-                                 (r.get("short_name") or r["name"]).lower()))
+        # Как и в таблицах стран — по размеру премий; компании без отчётности — по алфавиту ниже.
+        # Платный профиль место в списке не меняет.
+        prem = lambda r: ((r["ranked"] or {}).get("metrics") or {}).get("premiums")
+        rows.sort(key=lambda r: (order.index(r["country"]) if r["country"] in order else 99, prem(r) is None,
+                                 -(prem(r) or 0), (r.get("short_name") or r["name"]).lower()))
         return rows
 
     def directory_counts(self) -> list[dict]:
@@ -525,9 +612,22 @@ class Site:
             ld = [{"@type": "Organization", "name": r["name"], **({"url": r["website"]} if r.get("website") else {}),
                    "address": {"@type": "PostalAddress", "addressCountry": r["country"].upper()}}]
             rk = self.ranks.get(r["country"])
+            # история показателей по всем опубликованным отчётам (раньше была на отдельной странице)
+            series = []
+            if r["ranked"]:
+                for f in sorted((f for f in self.facts if f["country"] == r["country"]), key=lambda f: period_key(f["period"])):
+                    for comp in f["companies"]:
+                        if comp.get("id") == r["ranked"]["id"]:
+                            series.append({"period": f["period"], "m": comp.get("metrics") or {}})
+                x = r["ranked"]
+                d = (f"{r['name']} — {TYPE_RU.get(r.get('type'), 'страховая компания')}, {cname}. "
+                     f"{x['rank']}-е место по премиям из {x.get('of') or len(rk['rows'])}"
+                     f"{' (' + x['group_ru'].lower() + ')' if x.get('group_ru') else ''} за {period_words(rk['period'])}, "
+                     f"уровень выплат {pct(x['raw']['payout_ratio'])}. Лицензия, история показателей, новости.")
             self.render("company_card.html", p, "ru", f"{r.get('short_name') or r['name']} — карточка компании", d, ld,
                         alt={"ru": p, "en": p}, text_for_ai=d + (r["profile"]["md"] if r["profile"] else ""),
-                        r=r, cname=cname, rk=rk, types=TYPE_RU)
+                        r=r, cname=cname, rk=rk, types=TYPE_RU, series=series, METRIC=METRIC,
+                        og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
     # ---------- мероприятия ----------
     def upcoming_events(self) -> list[dict]:
@@ -634,6 +734,8 @@ class Site:
                                      f"<title>{self.cfg['brand']}</title><link>{b}/</link>"
                                      f"<description>{html.escape(self.cfg['tagline_ru'])}</description>{items}</channel></rss>",
                                      encoding="utf-8")
+        # старые адреса страниц компаний внутри страны → единая карточка (301)
+        (OUT / "_redirects").write_text("".join(f"{a} {b} 301\n" for a, b in self.redirects), encoding="utf-8")
         (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
                                       "/static/*\n  Cache-Control: public, max-age=31536000, immutable\n"
                                       "/data/*\n  Access-Control-Allow-Origin: *\n", encoding="utf-8")

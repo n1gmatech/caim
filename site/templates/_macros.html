@@ -35,3 +35,8 @@
 </aside>
 {%- endif -%}
 {%- endmacro %}
+
+{# Подпись под графиком или таблицей, как в изданиях с данными: источник, период, дата обновления, выгрузка #}
+{% macro figfoot(src, period, code=none, note=none) -%}
+<p class="figfoot">{% if note %}<span>{{ note }}.</span> {% endif %}<span>Источник: <a href="{{ src.url|url }}" rel="nofollow">{{ src.title }}</a></span>{% if period %}<span> · {{ period_ru(period) }}</span>{% endif %}{% if src.retrieved %}<span> · обновлено {{ date_ru(src.retrieved) }}</span>{% endif %}{% if code %}<span class="figfoot-dl"> · <a href="/data/{{ code }}.csv">CSV</a> · <a href="/data/{{ code }}.json">JSON</a></span>{% endif %}</p>
+{%- endmacro %}

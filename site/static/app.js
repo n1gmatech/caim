@@ -57,19 +57,36 @@
   });
 })();
 
-// Каталог компаний: поиск по названию и фильтр по виду деятельности, без перезагрузки.
+// Каталог компаний: поиск по названию и фильтр по виду деятельности, без перезагрузки; состояние — в адресе.
 (() => {
   const q = document.getElementById("dir-q");
   if (!q) return;
   const rows = [...document.querySelectorAll("table.dir tbody tr")];
+  const secs = [...document.querySelectorAll(".dir-sec")];
   const btns = [...document.querySelectorAll(".seg button")];
-  let type = "";
+  const none = document.querySelector(".dir-none");
+  const url = new URL(location.href);
+  let type = url.searchParams.get("type") || "";
+  q.value = url.searchParams.get("q") || "";
   const apply = () => {
     const v = q.value.trim().toLowerCase();
-    rows.forEach(r => r.classList.toggle("hide", (v && !r.dataset.name.includes(v)) || (type && !r.dataset.type.split(" ").includes(type))));
+    let shown = 0;
+    rows.forEach(r => {
+      const hide = (v && !r.dataset.name.includes(v)) || (type && !r.dataset.type.split(" ").includes(type));
+      r.classList.toggle("hide", hide);
+      if (!hide) shown++;
+    });
+    secs.forEach(s => { const t = s.querySelector("tbody"); if (t) s.hidden = !t.querySelector("tr:not(.hide)"); });
+    btns.forEach(x => { x.classList.toggle("on", x.dataset.type === type); x.setAttribute("aria-pressed", x.dataset.type === type); });
+    document.body.classList.toggle("f-reinsurer", type === "reinsurer");
+    if (none) none.hidden = shown > 0;
+    const u = new URL(location.href);
+    v ? u.searchParams.set("q", v) : u.searchParams.delete("q");
+    type ? u.searchParams.set("type", type) : u.searchParams.delete("type");
+    history.replaceState(null, "", u);
   };
   q.addEventListener("input", apply);
-  btns.forEach(b => b.addEventListener("click", () => {
-    btns.forEach(x => x.classList.toggle("on", x === b)); type = b.dataset.type; document.body.classList.toggle("f-reinsurer", type === "reinsurer"); apply();
-  }));
+  btns.forEach(b => b.addEventListener("click", () => { type = b.dataset.type; apply(); }));
+  document.querySelector(".dir-reset")?.addEventListener("click", () => { q.value = ""; type = ""; apply(); q.focus(); });
+  apply();
 })();

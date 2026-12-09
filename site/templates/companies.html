@@ -32,13 +32,14 @@
   {% if list %}
   <div class="scroll">
   <table class="dir">
-    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Доля рынка</th><th>Статус</th></tr></thead>
+    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Премии</th><th class="n">Доля</th><th>Статус</th></tr></thead>
     <tbody>
     {% for r in list %}
       <tr data-type="{{ r.type or '' }}{% if r.reinsurance %} reinsurer{% endif %}" data-name="{{ (r.name ~ ' ' ~ (r.short_name or ''))|lower }}">
-        <td><a class="co" href="/ru/companies/{{ r.id }}/">{{ r.short_name or r.name }}</a>{% if r.featured %} <span class="tag-partner">Карточка компании</span>{% endif %}{% if r.short_name and r.short_name != r.name %}<div class="co-legal">{{ r.name }}</div>{% endif %}</td>
+        <td><a class="co" href="/ru/companies/{{ r.id }}/">{{ (r.short_name or r.name)|rq }}</a>{% if r.featured %} <span class="tag-partner">Карточка компании</span>{% endif %}{% if r.short_name and r.short_name != r.name %}<div class="co-legal">{{ r.name|rq }}</div>{% endif %}</td>
         <td class="muted">{{ types.get(r.type, '—') if r.type else '—' }}{% if r.reinsurance == 'inward' %}<div class="co-legal">+ входящее перестрахование</div>{% endif %}</td>
-        <td class="n num">{{ r.ranked.raw.scale|pct if r.ranked else '—' }}</td>
+        <td class="n">{% if r.ranked %}{{ r.ranked.metrics.premiums|cmp('million') }}{% else %}—{% endif %}</td>
+        <td class="n">{{ r.ranked.raw.scale|pct if r.ranked else '—' }}</td>
         <td>{% if r.status == 'active' %}<span class="st st-ok">Действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Отозвана</span>{% else %}—{% endif %}</td>
       </tr>
     {% endfor %}
@@ -52,6 +53,8 @@
   {% endif %}
 </section>
 {% endfor %}
+<p class="empty dir-none" hidden>Ничего не найдено. Попробуйте часть названия или латиницу, например «Halyk» вместо «Халык». <button type="button" class="linkbtn dir-reset">Сбросить</button></p>
+<p class="figfoot">Внутри страны компании идут по размеру премий за последний отчётный период регулятора, без оценок и баллов. Доля считается внутри своей группы, если регулятор разделяет страхование жизни и общее. Компании без отчётности — по алфавиту ниже. Платная карточка место в списке не меняет.</p>
 
 <aside class="note-box">
   <div>

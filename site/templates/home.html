@@ -40,12 +40,12 @@
   <div class="figs-grid">
     <div class="fig">
       <div class="fig-label">Страховые премии</div>
-      <div class="fig-num">{{ k.premiums|fmt }}</div>
-      <div class="fig-sub">{{ u }}</div>
+      {% set cv = k.premiums|compact(k.unit_code) %}<div class="fig-num" title="{{ k.premiums|fmt }} {{ u }}">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ k.currency }}</span></div>
+      <div class="fig-sub">с начала года</div>
     </div>
     <div class="fig">
       <div class="fig-label">Рост премий за год</div>
-      <div class="fig-num">{% if k.premiums_ch is not none %}{{ '+' if k.premiums_ch >= 0 else '−' }}{{ ((k.premiums_ch|abs * 100)|round(1))|string|replace('.', ',') }}%{% else %}—{% endif %}</div>
+      <div class="fig-num">{{ k.premiums_ch|spct }}</div>
       <div class="fig-sub">к {{ period_ru(k.period)|replace(k.period[:4], (k.period[:4]|int - 1)|string) }}</div>
     </div>
     <div class="fig">
@@ -55,8 +55,8 @@
     </div>
     <div class="fig">
       <div class="fig-label">Активы страховщиков</div>
-      <div class="fig-num">{{ k.assets|fmt }}</div>
-      <div class="fig-sub">{{ u }}{% if k.assets_ch is not none %} · {{ '+' if k.assets_ch >= 0 else '−' }}{{ ((k.assets_ch|abs * 100)|round(1))|string|replace('.', ',') }}% за год{% endif %}</div>
+      {% set ca = k.assets|compact(k.unit_code) %}<div class="fig-num" title="{{ k.assets|fmt }} {{ u }}">{{ ca[0] }}<span class="fig-u">{{ ca[1] }} {{ k.currency }}</span></div>
+      <div class="fig-sub">{% if k.assets_ch is not none %}{{ k.assets_ch|spct }} за год{% else %}на конец периода{% endif %}</div>
     </div>
   </div>
   <a class="figs-more" href="/ru/{{ k.code }}/">Все показатели рынка: {{ k.name }} →</a>
