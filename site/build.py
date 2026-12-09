@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 sys.path.insert(0, str(HERE))
 import art  # noqa: E402
+import profiles  # noqa: E402
 import og  # noqa: E402
 
 MONTHS_RU = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
@@ -448,6 +449,8 @@ class Site:
             countries=self.cfg["countries"],
             og_image=og_url, **ctx)
         self.write(path, html_out)
+        if ctx.get("noindex"):
+            return  # служебная страница: не в sitemap, не в поиск по сайту
         self.pages.append({"path": path, "lang": lang, "title": title, "description": description, "alt": alt or {}})
         if text_for_ai:
             self.chunks.append({"url": url, "title": title, "lang": lang, "text": text_for_ai[:6000]})
@@ -500,6 +503,8 @@ class Site:
         self.companies_compare_page()
         self.compulsory_page()
         self.licenses_page()
+        self.confirm_page()
+        self.sample_profile_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -729,15 +734,15 @@ class Site:
         """Реестр регуляторов + данные индекса. Каждая лицензированная компания получает карточку."""
         rows = []
         ranked = {code: r["rows"] for code, r in self.ranks.items() if r}
-        profiles = {a["slug"]: a for a in read_md(CONTENT / "companies" / "profiles")}
+        profs = profiles.load(CONTENT / "companies" / "profiles", {c["id"] for c in self.registry})
         matches = {}
         for code in {c["country"] for c in self.registry}:
             matches.update(match_rows([c for c in self.registry if c["country"] == code], ranked.get(code, [])))
         for c in self.registry:
             match = matches.get(c["id"])
-            prof = profiles.get(c["id"])
+            prof = profiles.view(profs[c["id"]]) if c["id"] in profs else None
             rows.append({**c, "ranked": match, "profile": prof,
-                         "featured": bool(prof and prof["meta"].get("paid")),
+                         "featured": bool(prof and prof["tier"] == "extended"),
                          "news": [a for a in self.articles["news"] if mentions(a, c)][:6]})
         # Компании из отчётов регулятора, которых нет в реестре (реестр ещё не загружен) — тоже в каталог
         known = {(r["country"], r["ranked"]["id"]) for r in rows if r["ranked"]}
@@ -775,8 +780,13 @@ class Site:
             p = f"/ru/companies/{r['id']}/"
             cname = self.cfg["countries"].get(r["country"], {}).get("name_ru", "")
             d = f"{r['name']} — {TYPE_RU.get(r.get('type'), 'страховая компания')}, {cname}. Лицензия, показатели по данным регулятора, новости."
-            ld = [{"@type": "Organization", "name": r["name"], **({"url": r["website"]} if r.get("website") else {}),
-                   "address": {"@type": "PostalAddress", "addressCountry": r["country"].upper()}}]
+            pr = r["profile"] or {}
+            web = pr.get("website") or r.get("website")
+            pld = profiles.json_ld(pr) if pr.get("fresh") else {}
+            addr = {"@type": "PostalAddress", "addressCountry": r["country"].upper()}
+            if pld.pop("address_text", None):
+                addr["streetAddress"] = pr["address"]
+            ld = [{"@type": "Organization", "name": r["name"], **({"url": web} if web else {}), "address": addr, **pld}]
             rk = self.ranks.get(r["country"])
             # история показателей по всем опубликованным отчётам (раньше была на отдельной странице)
             series = []
@@ -791,9 +801,10 @@ class Site:
                      f"{' (' + x['group_ru'].lower() + ')' if x.get('group_ru') else ''} за {period_words(rk['period'])}, "
                      f"уровень выплат {pct(x['raw']['payout_ratio'])}. Лицензия, история показателей, новости.")
             self.render("company_card.html", p, "ru", f"{r.get('short_name') or r['name']} — карточка компании", d, ld,
-                        alt={"ru": p, "en": p}, text_for_ai=d + (r["profile"]["md"] if r["profile"] else ""),
+                        alt={"ru": p, "en": p}, text_for_ai=d + (" Сведения компании: " + r["profile"]["description_ru"] if r["profile"] and r["profile"]["description_ru"] else ""),
                         r=r, cname=cname, rk=rk, types=TYPE_RU, series=series, METRIC=METRIC,
                         lic=[e for e in self.licenses["events"] if e.get("company_id") == r["id"]], LIC_KIND=LIC_KIND,
+                        reg_ids={c["id"] for c in self.registry},
                         og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
 
@@ -874,6 +885,29 @@ class Site:
                     alt={"ru": "/ru/litsenzii/", "en": "/ru/litsenzii/"}, text_for_ai=text,
                     d=d, codes=codes, counts=counts, years=years, LIC_KIND=LIC_KIND,
                     card_ids={r["id"] for r in self.directory})
+
+    # ---------- профиль компании: форма подтверждения и образец ----------
+    def confirm_page(self):
+        cos = [{"id": c["id"], "n": c.get("short_name") or c["name"], "c": self.cfg["countries"][c["country"]]["name_ru"],
+                "w": c.get("website") or ""}
+               for c in self.registry if c.get("status") != "revoked" and c["country"] in self.cfg["countries"]]
+        self.render("confirm.html", "/ru/companies/podtverdit/", "ru", "Подтвердить карточку компании",
+                    "Компания бесплатно подтверждает сведения о себе в каталоге CAIM: логотип, сайт, контакты, короткое описание.",
+                    [], alt={"ru": "/ru/companies/podtverdit/", "en": "/ru/companies/podtverdit/"}, noindex=True,
+                    cos=cos)
+
+    def sample_profile_page(self):
+        p = CONTENT / "companies" / "sample.yaml"
+        if not p.exists():
+            return
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        prof = profiles.view(profiles.validate("obrazec", d["profile"]), today=profiles._d(d["profile"]["confirmed"], "", ""))
+        r = {**d["company"], "id": "obrazec", "ranked": None, "news": [], "profile": prof, "status": "active"}
+        self.render("company_card.html", "/ru/companies/obrazec/", "ru", "Образец расширенного профиля компании",
+                    "Как выглядит расширенный профиль страховой компании в каталоге CAIM. Компания вымышленная.",
+                    [], alt={"ru": "/ru/companies/obrazec/", "en": "/ru/companies/obrazec/"}, noindex=True,
+                    r=r, cname="Образец", rk=None, types=TYPE_RU, series=[], METRIC=METRIC, lic=[], LIC_KIND=LIC_KIND,
+                    reg_ids=set(), sample=True)
 
     # ---------- цифра недели ----------
     def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:

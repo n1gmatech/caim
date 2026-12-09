@@ -1,0 +1,43 @@
+# Образец расширенного профиля для страницы /ru/companies/obrazec/. Компания вымышленная.
+company:
+  name: "АО «Страховая компания «Образец»"
+  short_name: "СК «Образец»"
+  country: kz
+  type: nonlife
+  website: null
+  source_url: null
+profile:
+  tier: extended
+  confirmed: "2026-12-09"
+  paid_until: "2027-12-31"
+  logo: "/static/sample-logo.svg"
+  website: "https://example.com"
+  phone: "+7 727 000 00 00"
+  email: "info@example.com"
+  address: "г. Алматы, пр. Примерный, 1"
+  founded: 2005
+  disclosure_url: "https://example.com/disclosure"
+  social:
+    - {name: "LinkedIn", url: "https://www.linkedin.com/"}
+  description_ru: "Компания работает в общем страховании с 2005 года: имущество юридических лиц, грузы, строительно-монтажные риски, ответственность. 14 филиалов в регионах. Основные клиенты — промышленные и логистические компании. Входящее перестрахование ведёт с 2019 года."
+  description_en: "General insurer since 2005 covering commercial property, cargo, construction and liability risks. 14 regional branches. Core clients are industrial and logistics companies. Accepts inward reinsurance since 2019."
+  management:
+    - {name: "Иван Примеров", role: "Председатель правления", bio_ru: "В страховании с 2003 года, ранее руководил андеррайтингом имущественных рисков.", consent: true}
+    - {name: "Анна Образцова", role: "Главный актуарий", bio_ru: "Член Ассоциации актуариев, в компании с 2012 года.", consent: true}
+    - {name: "Тимур Пробный", role: "Директор по перестрахованию", consent: true}
+  products:
+    - {name: "Страхование имущества юридических лиц", note_ru: "включая перерыв в производстве"}
+    - {name: "Страхование грузов", note_ru: "внутренние и международные перевозки"}
+    - {name: "Строительно-монтажные риски"}
+    - {name: "ОГПО владельцев транспортных средств"}
+  ratings:
+    - {agency: "Рейтинговое агентство (пример)", rating: "B+", outlook: "Стабильный", date: "2026-06-15", url: "https://example.com/rating"}
+  reinsurance_ru: "Облигаторная перестраховочная защита по имуществу; ведущий перестраховщик — компания с рейтингом A (пример)."
+  reports:
+    - {title: "Годовой отчёт", year: 2025, url: "https://example.com/annual-2025.pdf"}
+    - {title: "Финансовая отчётность по МСФО с аудиторским заключением", year: 2025, url: "https://example.com/ifrs-2025.pdf"}
+  contacts:
+    - {dept: "Перестрахование", name: "Тимур Пробный", email: "re@example.com"}
+    - {dept: "Корпоративные продажи", email: "corporate@example.com", phone: "+7 727 000 00 01"}
+    - {dept: "Урегулирование убытков", phone: "+7 727 000 00 02"}
+    - {dept: "Пресс-служба", email: "press@example.com"}

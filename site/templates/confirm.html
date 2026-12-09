@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">{{ t.companies }}</a> / Подтвердить карточку</nav>
+<h1>Подтвердить карточку компании</h1>
+<p class="lead">Бесплатно. Компания подтверждает и дополняет сведения о себе: логотип, сайт, контакты, адрес, год основания и короткое описание. На карточке появится пометка «Сведения подтверждены компанией» с датой. Цифры регулятора, место в таблицах и решения по лицензии от этого не меняются.</p>
+
+<ol class="conf-steps">
+  <li>Заполните форму. Кнопка внизу соберёт письмо в вашей почтовой программе — с сайта ничего не отправляется.</li>
+  <li>Отправьте письмо <b>с корпоративной почты на домене компании</b> (например, имя@сайт-компании). Так мы проверяем, что пишет компания. Логотип приложите к письму файлом (SVG или PNG от 256×256).</li>
+  <li>Редакция сверит сведения с реестром регулятора и сайтом компании и опубликует их. Если что-то не сходится, ответим на письмо.</li>
+</ol>
+
+<form id="confirm-form" class="preq-form conf-form" data-to="{{ cfg.contact_email }}" novalidate>
+  <fieldset>
+    <legend>Компания</legend>
+    <label>Компания из каталога
+      <select name="company" required>
+        <option value="">Выберите компанию</option>
+        {% for c in cos %}<option value="{{ c.id }}" data-w="{{ c.w }}">{{ c.n }} · {{ c.c }}</option>{% endfor %}
+      </select>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Кто подтверждает</legend>
+    <label>Имя и фамилия<input name="sender" required autocomplete="name"></label>
+    <label>Должность<input name="role" required autocomplete="organization-title"></label>
+    <label>Корпоративная почта, с которой отправите письмо<input name="sender_email" type="email" required autocomplete="email"></label>
+    <p class="field-hint" id="conf-domain" hidden></p>
+  </fieldset>
+  <fieldset>
+    <legend>Сведения для карточки</legend>
+    <label>Официальный сайт<input name="website" type="url" placeholder="https://"></label>
+    <label>Телефон для клиентов и партнёров<input name="phone" type="tel"></label>
+    <label>Общая почта компании<input name="email" type="email"></label>
+    <label>Адрес головного офиса<input name="address"></label>
+    <label>Год основания<input name="founded" inputmode="numeric" maxlength="4"></label>
+    <label>Страница раскрытия информации на сайте компании<input name="disclosure_url" type="url" placeholder="https://"></label>
+    <label>Соцсети (ссылки через запятую)<input name="social" placeholder="https://"></label>
+    <label>Описание компании, до 300 знаков<textarea name="description_ru" maxlength="300" rows="4"></textarea><span class="field-hint"><span id="conf-n">0</span> / 300 · только проверяемые факты: чем занимается компания, с какого года, где работает. Без «лучших» и обещаний.</span></label>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="ok" required> Я представляю эту компанию и подтверждаю, что сведения верны. Компания согласна на их публикацию в каталоге CAIM и на перевод описания на английский.</label>
+  <button class="btn" type="submit">Сформировать письмо</button>
+  <p class="field-hint" id="conf-err" hidden></p>
+  <details class="conf-copy" id="conf-copy" hidden><summary>Почта не открылась? Скопируйте текст письма</summary><p>Отправьте его на <a href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a> с темой «Подтверждение карточки».</p><textarea readonly rows="12"></textarea></details>
+</form>
+
+<section class="conf-next">
+  <h2>Что дальше</h2>
+  <p>Подтверждённые сведения действуют 12 месяцев; обновить их можно в любой момент тем же письмом. Расширенный профиль — руководство, продукты, рейтинги, отчётность, контакты по направлениям и английская версия — описан на странице <a href="/ru/partners/#cards">«Партнёрам»</a>. <a href="/ru/companies/obrazec/">Как выглядит расширенный профиль</a>.</p>
+</section>
+{% endblock %}

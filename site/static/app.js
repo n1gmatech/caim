@@ -238,3 +238,48 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
   const h = location.hash.slice(1);
   if (h && ctl.some(a => a.dataset.licFilter === h)) f(h);
 })();
+// Подтверждение карточки: форма собирает письмо в почтовой программе, с сайта ничего не отправляется
+(() => {
+  const f = document.getElementById("confirm-form");
+  if (!f) return;
+  const sel = f.elements.company, err = document.getElementById("conf-err"), dom = document.getElementById("conf-domain");
+  const c = new URLSearchParams(location.search).get("c");
+  if (c && [...sel.options].some(o => o.value === c)) sel.value = c;
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const site = () => host(f.elements.website.value) || host(sel.selectedOptions[0]?.dataset.w || "");
+  const checkDomain = () => {
+    const m = (f.elements.sender_email.value.split("@")[1] || "").toLowerCase(), s = site();
+    dom.hidden = !(m && s && !(m === s || m.endsWith("." + s)));
+    dom.textContent = `Домен почты (${m}) не совпадает с сайтом компании (${s}). Письмо с другого домена мы попросим подтвердить официальным письмом компании.`;
+  };
+  ["input", "change"].forEach(ev => f.addEventListener(ev, checkDomain));
+  const desc = f.elements.description_ru, n = document.getElementById("conf-n");
+  desc.addEventListener("input", () => { n.textContent = desc.value.length; });
+  const q = v => JSON.stringify(v.trim());
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = k => (f.elements[k].value || "").trim();
+    const miss = ["company", "sender", "role", "sender_email"].filter(k => !v(k));
+    if (miss.length || !f.elements.ok.checked) {
+      err.hidden = false;
+      err.textContent = !f.elements.ok.checked && !miss.length ? "Отметьте согласие внизу формы." : "Заполните компанию, имя, должность и корпоративную почту.";
+      return;
+    }
+    err.hidden = true;
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = ["# --- профиль: content/companies/profiles/" + v("company") + ".yaml ---", "tier: confirmed", "confirmed: " + q(today)];
+    for (const k of ["website", "phone", "email", "address", "disclosure_url", "description_ru"]) if (v(k)) lines.push(k + ": " + q(v(k)));
+    if (/^\d{4}$/.test(v("founded"))) lines.push("founded: " + v("founded"));
+    const soc = v("social").split(",").map(s => s.trim()).filter(Boolean);
+    if (soc.length) { lines.push("social:"); soc.forEach(u => lines.push("  - {name: " + q(host(u) || "ссылка") + ", url: " + q(u) + "}")); }
+    lines.push("# --- конец ---");
+    const body = [`Компания: ${sel.selectedOptions[0].textContent.trim()} (${v("company")})`,
+      `Подтверждает: ${v("sender")}, ${v("role")}, ${v("sender_email")}`,
+      "Я представляю компанию и подтверждаю, что сведения верны; компания согласна на публикацию в каталоге CAIM и на перевод описания на английский.",
+      "Логотип — во вложении.", "", ...lines].join("\n");
+    const subj = "Подтверждение карточки " + v("company");
+    const box = document.getElementById("conf-copy");
+    box.hidden = false; box.querySelector("textarea").value = body;
+    location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  });
+})();

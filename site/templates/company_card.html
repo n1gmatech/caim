@@ -2,15 +2,28 @@
 {% from "_macros.html" import date_ru, period_ru, stamp, figfoot %}
 {% block main %}
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">{{ t.companies }}</a> / <a href="/ru/companies/#{{ r.country }}">{{ cname }}</a></nav>
+{% set pr = r.profile %}
+{% if sample %}<p class="sample-banner"><b>Образец.</b> Компания и все сведения вымышленные — так выглядит расширенный профиль в каталоге. Цифры регулятора, решения по лицензии и новости на настоящей карточке берутся из официальных источников и от профиля не зависят.</p>{% endif %}
 <div class="card-head">
-  <div>
+  <div{% if pr and pr.logo %} class="card-head-logo"{% endif %}>
+    {% if pr and pr.logo %}<img class="co-logo" src="{{ pr.logo|url }}" alt="Логотип {{ r.short_name or r.name }}" width="64" height="64" loading="lazy">{% endif %}
+    <div>
     <div class="card-meta"><span class="chip">{{ cname }}</span><span>{{ types.get(r.type, 'страховая компания') }}</span>
-      {% if r.status == 'active' %}<span class="st st-ok">Лицензия действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Лицензия приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Лицензия отозвана</span>{% endif %}</div>
+      {% if sample %}{% elif r.status == 'active' %}<span class="st st-ok">Лицензия действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Лицензия приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Лицензия отозвана</span>{% endif %}</div>
     <h1>{{ (r.short_name or r.name)|rq }}</h1>
     {% if r.short_name and r.short_name != r.name %}<p class="muted">{{ r.name|rq }}{% if r.ranked and r.ranked.name_full and r.ranked.name_full != r.name %} · в отчёте регулятора: {{ r.ranked.name_full|rq }}{% endif %}</p>{% endif %}
+    {% if pr %}<p class="conf-mark{{ '' if pr.fresh else ' conf-old' }}">{% if pr.fresh %}Сведения подтверждены компанией {{ date_ru(pr.confirmed) }}{% else %}Сведения компании на {{ date_ru(pr.confirmed) }} — не обновлялись больше года{% endif %}</p>{% endif %}
+    </div>
   </div>
   <dl class="facts">
-    {% if r.website %}<div><dt>Сайт</dt><dd><a href="{{ r.website|url }}" rel="nofollow">{{ r.website|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
+    {% set web = (pr.website if pr and pr.website else r.website) %}
+    {% if web %}<div><dt>Сайт</dt><dd><a href="{{ web|url }}" rel="nofollow">{{ web|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
+    {% if pr and pr.phone %}<div><dt>Телефон</dt><dd><a href="tel:{{ pr.phone|replace(' ', '') }}">{{ pr.phone }}</a></dd></div>{% endif %}
+    {% if pr and pr.email %}<div><dt>Почта</dt><dd><a href="mailto:{{ pr.email }}">{{ pr.email }}</a></dd></div>{% endif %}
+    {% if pr and pr.address %}<div><dt>Адрес</dt><dd>{{ pr.address }}</dd></div>{% endif %}
+    {% if pr and pr.founded %}<div><dt>Основана</dt><dd>{{ pr.founded }}</dd></div>{% endif %}
+    {% if pr and pr.disclosure_url %}<div><dt>Раскрытие информации</dt><dd><a href="{{ pr.disclosure_url|url }}" rel="nofollow">на сайте компании</a></dd></div>{% endif %}
+    {% if pr and pr.social %}<div><dt>Соцсети</dt><dd>{% for x in pr.social %}<a href="{{ x.url|url }}" rel="nofollow">{{ x.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>{% endif %}
     {% if r.reinsurance %}<div><dt>Перестрахование</dt><dd>{{ 'только перестрахование' if r.reinsurance == 'only' else 'принимает риски в перестрахование' }}{% if r.reinsurance_note %}<span class="muted"> — {{ r.reinsurance_note }}</span>{% endif %}{% if r.reinsurance_source %} <a href="{{ r.reinsurance_source|url }}" rel="nofollow">источник</a>{% endif %}</dd></div>{% endif %}
     {% if r.source_url %}<div><dt>Реестр</dt><dd><a href="{{ r.source_url|url }}" rel="nofollow">{{ countries[r.country].regulator_ru }}</a></dd></div>{% endif %}
   </dl>
@@ -47,13 +60,31 @@
 </section>
 {% endif %}
 {% else %}
-<p class="note-line">Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям</p>
+<p class="note-line">{% if sample %}Здесь на настоящей карточке — премии, выплаты, доля рынка и история показателей из отчётности регулятора{% else %}Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям{% endif %}</p>
 {% endif %}
 
-{% if r.profile %}
-<section class="profile">
-  <div class="sec-head"><h2>О компании</h2><span class="tag-partner">Материал компании</span></div>
-  <div class="prose">{{ r.profile.html|safe }}</div>
+{% if pr and (pr.description_ru or pr.tier == 'extended') %}
+<section class="profile{{ ' profile-ext' if pr.tier == 'extended' else '' }}">
+  <div class="sec-head"><h2>О компании</h2><span class="tag-partner">{{ 'Материал компании · на правах рекламы' if pr.tier == 'extended' else 'Сведения компании' }}</span></div>
+  {% if pr.description_ru %}<p class="prof-desc">{{ pr.description_ru }}</p>{% endif %}
+  {% if pr.description_en %}<details class="prof-en"><summary>English</summary><p lang="en">{{ pr.description_en }}</p></details>{% endif %}
+  {% if pr.tier == 'extended' %}
+    {% if pr.management %}<h3>Руководство</h3>
+    <ul class="mgmt">{% for m in pr.management %}<li>{% if m.photo and m.consent %}<img src="{{ m.photo|url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="mgmt-ph" aria-hidden="true">{{ m.name[:1] }}</span>{% endif %}<div><b>{{ m.name }}</b><span class="muted">{{ m.role }}</span>{% if m.bio_ru and m.consent %}<p>{{ m.bio_ru }}</p>{% endif %}</div></li>{% endfor %}</ul>{% endif %}
+    {% if pr.products %}<h3>Продукты</h3>
+    <ul class="prod">{% for x in pr.products %}<li>{% if x.url %}<a href="{{ x.url|url }}" rel="nofollow">{{ x.name }}</a>{% else %}{{ x.name }}{% endif %}{% if x.note_ru %}<span class="muted"> — {{ x.note_ru }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if pr.ratings or pr.reinsurance_ru %}<h3>Рейтинги и перестрахование</h3>
+    {% if pr.ratings %}<div class="scroll"><table class="t-prof"><thead><tr><th>Агентство</th><th>Рейтинг</th><th>Прогноз</th><th>Дата</th></tr></thead><tbody>{% for x in pr.ratings %}<tr><td>{{ x.agency }}</td><td><a href="{{ x.url|url }}" rel="nofollow">{{ x.rating }}</a></td><td>{{ x.outlook or '—' }}</td><td>{{ date_ru(x.date) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    {% if pr.reinsurance_ru %}<p>{{ pr.reinsurance_ru }}</p>{% endif %}{% endif %}
+    {% if pr.company_data %}<h3>Данные компании</h3>
+    <p class="muted small">Из отчётности компании, не из данных регулятора; в таблицах и сравнениях сайта не участвуют.</p>
+    <div class="scroll"><table class="t-prof"><tbody>{% for x in pr.company_data %}<tr><td>{{ x.label }}</td><td class="n">{{ x.value }} {{ x.unit or '' }}</td><td>{{ x.period }}</td><td><a href="{{ x.source_url|url }}" rel="nofollow">источник</a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    {% if pr.reports %}<h3>Отчётность</h3>
+    <ul class="prod">{% for x in pr.reports %}<li><a href="{{ x.url|url }}" rel="nofollow">{{ x.title }}</a>{% if x.year %}<span class="muted"> · {{ x.year }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if pr.contacts %}<h3>Контакты по направлениям</h3>
+    <div class="scroll"><table class="t-prof"><tbody>{% for x in pr.contacts %}<tr><td>{{ x.dept }}</td><td>{{ x.name or '' }}</td><td>{% if x.email %}<a href="mailto:{{ x.email }}">{{ x.email }}</a>{% endif %}{% if x.phone %}{% if x.email %}<br>{% endif %}{{ x.phone }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% endif %}
+  <p class="muted small">Текст и сведения предоставлены компанией. Цифры регулятора, место в таблицах и решения по лицензии от профиля не зависят.</p>
 </section>
 {% endif %}
 
@@ -64,11 +95,23 @@
   {% else %}<p class="empty">Новостей о компании пока нет</p>{% endif %}
 </section>
 
+{% if r.id in reg_ids %}
 <aside class="note-box">
+  {% if not pr %}
   <div>
     <h3>Представляете {{ r.short_name or r.name }}?</h3>
-    <p>Дополните карточку описанием, руководством и продуктами. Цифры регулятора от этого не зависят. Ошибку в данных исправим бесплатно.</p>
+    <p>Подтвердите карточку бесплатно: логотип, сайт, контакты и короткое описание. Цифры регулятора от этого не зависят, ошибку в них исправим бесплатно.</p>
   </div>
-  <a class="btn btn-quiet" href="/ru/partners/#cards">Дополнить карточку</a>
+  <a class="btn btn-quiet" href="/ru/companies/podtverdit/?c={{ r.id }}">Подтвердить карточку</a>
+  {% elif pr.tier == 'confirmed' %}
+  <div>
+    <h3>Расширенный профиль</h3>
+    <p>Руководство, продукты, рейтинги, отчётность, контакты по направлениям и английская версия. <a href="/ru/companies/obrazec/">Как выглядит</a></p>
+  </div>
+  <a class="btn btn-quiet" href="/ru/partners/#cards">Условия</a>
+  {% else %}
+  <div><p>Обновить сведения профиля: <a href="mailto:{{ cfg.contact_email }}?subject={{ ('Профиль ' ~ r.id)|urlencode }}">{{ cfg.contact_email }}</a></p></div>
+  {% endif %}
 </aside>
+{% endif %}
 {% endblock %}
