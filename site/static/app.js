@@ -221,7 +221,7 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
   });
   fromHash();
 })();
-// Лицензии: фильтр событий по стране (без JS видны все)
+// Лицензии: фильтр событий по стране; без JS видны все события
 (() => {
   const ctl = [...document.querySelectorAll("[data-lic-filter]")];
   if (!ctl.length) return;

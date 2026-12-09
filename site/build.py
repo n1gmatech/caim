@@ -1127,7 +1127,9 @@ class Site:
         # старые адреса страниц компаний внутри страны → единая карточка (301)
         (OUT / "_redirects").write_text("".join(f"{a} {b} 301\n" for a, b in self.redirects), encoding="utf-8")
         (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-                                      "/static/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+                                      # не immutable: сразу после деплоя край CDN может на минуту отдать прежний файл
+                                      # под новым ?v= — тогда ошибка живёт не год, а час
+                                      "/static/*\n  Cache-Control: public, max-age=3600\n"
                                       "/data/*\n  Access-Control-Allow-Origin: *\n", encoding="utf-8")
 
 
