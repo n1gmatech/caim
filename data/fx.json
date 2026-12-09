@@ -125,6 +125,46 @@
    }
   },
   "TJS": {
+   "2021-03-31": {
+    "date": "2021-03-31",
+    "rate": 11.314,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2021-03-31&export=xmlout"
+   },
+   "2021-06-30": {
+    "date": "2021-06-30",
+    "rate": 11.321,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2021-06-30&export=xmlout"
+   },
+   "2021-09-30": {
+    "date": "2021-09-30",
+    "rate": 11.3095,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2021-09-30&export=xmlout"
+   },
+   "2021-12-31": {
+    "date": "2021-12-31",
+    "rate": 11.3,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2021-12-31&export=xmlout"
+   },
+   "2022-12-31": {
+    "date": "2022-12-31",
+    "rate": 10.2024,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2022-12-31&export=xmlout"
+   },
+   "2023-03-31": {
+    "date": "2023-03-31",
+    "rate": 10.9136,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2023-03-31&export=xmlout"
+   },
+   "2023-06-30": {
+    "date": "2023-06-30",
+    "rate": 10.914,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2023-06-30&export=xmlout"
+   },
+   "2023-09-30": {
+    "date": "2023-09-30",
+    "rate": 10.9582,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2023-09-30&export=xmlout"
+   },
    "2023-12-31": {
     "date": "2023-12-31",
     "rate": 10.9571,
