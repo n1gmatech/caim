@@ -98,19 +98,18 @@ def test_nbk_kz_table(tmp_path):
 
 
 def test_life_and_nonlife_ranked_separately():
-    """Где тип известен, жизнь и общее страхование — разные группы со своими местами и коридором выплат."""
+    """Где тип известен, жизнь и общее страхование — разные таблицы со своими местами и долями."""
     from pipeline import rank
-    meth = rank.methodology()
     comp = lambda i, kind, prem, claims: {"id": i, "name": i, "kind": kind,
                                           "metrics": {"premiums": prem, "claims_paid": claims, "equity": 50, "reserves": 100}}
     f = {"country": "kz", "period": "2026-Q3", "market": {"premiums": 1000},
          "companies": [comp("a", "nonlife", 600, 300), comp("b", "nonlife", 200, 20),
                        comp("c", "life", 150, 30), comp("d", "life", 50, 2)]}
-    rows = rank.rank_country(f, None, meth)
+    rows = rank.rank_country(f)
     by = {r["id"]: r for r in rows}
     assert [by[x]["rank"] for x in "abcd"] == [1, 2, 1, 2]
     assert by["c"]["group"] == "life" and by["c"]["of"] == 2
-    assert by["c"]["parts"]["payout_ratio"] == 100.0      # 20% выплат — норма для жизни
+    assert by["c"]["raw"]["payout_ratio"] == 0.2
     assert abs(by["c"]["raw"]["scale"] - 0.75) < 1e-9     # доля внутри группы жизни
-    single = rank.rank_country({**f, "companies": [comp("x", None, 100, 50)]}, None, meth)
+    single = rank.rank_country({**f, "companies": [comp("x", None, 100, 50)]})
     assert single[0]["group"] == "" and single[0]["rank"] == 1

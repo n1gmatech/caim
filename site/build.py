@@ -29,7 +29,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import fx, rank  # noqa: E402
-from pipeline.common import CONTENT, all_facts, methodology, period_key, site_config  # noqa: E402
+from pipeline.common import CONTENT, all_facts, period_key, site_config  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -86,13 +86,13 @@ T = {
            "market": "Рынок в цифрах", "source": "Источник", "retrieved": "Получено", "methodology": "Как собираем данные",
            "data": "Открытые данные", "news": "Новости", "reviews": "Аналитика", "guides": "Гайды",
            "about": "О проекте", "ask": "Спросить CAIM", "markets": "Рынки", "companies": "Компании",
-           "events": "Мероприятия", "partners": "Партнёрам", "company_posts": "Статьи компаний", "score": "Балл", "grade": "Класс",
+           "events": "Мероприятия", "partners": "Партнёрам", "company_posts": "Статьи компаний",
            "period": "Период", "cite": "Как цитировать", "download": "Скачать", "updated": "Обновлено"},
     "en": {"home": "Home", "countries": "Countries", "ranking": "Reliability index", "company": "Company",
            "market": "Market in numbers", "source": "Source", "retrieved": "Retrieved", "methodology": "How we collect data",
            "data": "Open data", "news": "News", "reviews": "Analysis", "guides": "Guides",
            "about": "About", "ask": "Ask CAIM", "markets": "Markets", "companies": "Companies",
-           "events": "Events", "partners": "Partners", "company_posts": "Company articles", "score": "Score", "grade": "Grade",
+           "events": "Events", "partners": "Partners", "company_posts": "Company articles",
            "period": "Period", "cite": "How to cite", "download": "Download", "updated": "Updated"},
 }
 
@@ -454,7 +454,6 @@ class Site:
             for x in (rr or {}).get("rows", []):
                 x["name_full"] = x.get("name_full") or x["name"]
                 x["name"] = display_name(x["name"])
-        self.meth = methodology()
         self.articles = {k: read_md(CONTENT / k / "ru") for k in ("reviews", "news", "guides", "posts")}
         self.events = load_events()
         self.registry = load_registry()
@@ -570,7 +569,7 @@ class Site:
         mcols = [k for k in ("premiums", "claims_paid", "assets", "liabilities")
                  if any((h.get("market") or {}).get(k) is not None for h in history)]
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
-                    code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth,
+                    code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units,
                     og_image=pics.get("card"), infographic=pics.get("infographic"), chart=chart, mcols=mcols,
                     quarters=quarters, structure=structure)
         if not r:
@@ -651,12 +650,10 @@ class Site:
                                   "contentUrl": f"{self.base}/data/{f['country']}.json"}]}
 
     def methodology_page(self):
-        md = self.meth
-        text = " ".join(f"{v['title_ru']} ({v['formula']}, вес {v['weight']}): {v['why_ru']}" for v in md["indicators"].values())
         text = "Откуда берутся цифры, как они проверяются и как сообщить об ошибке."
         self.render("methodology.html", "/ru/methodology/", "ru", "Как мы собираем данные",
                     "Откуда берутся цифры о страховом рынке Центральной Азии, как они проверяются и как сообщить об ошибке.",
-                    [], alt={"ru": "/ru/methodology/", "en": "/ru/methodology/"}, text_for_ai=text, m=md)
+                    [], alt={"ru": "/ru/methodology/", "en": "/ru/methodology/"}, text_for_ai=text)
 
     def articles_pages(self):
         kinds = {"reviews": ("Article", "Аналитика"), "news": ("NewsArticle", "Новости"), "guides": ("Article", "Гайды"),

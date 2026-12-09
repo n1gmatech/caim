@@ -1,6 +1,6 @@
-"""Тесты ключевых защит: сверка двух извлечений, арифметика, рейтинг, защита от выдуманных цифр."""
-from pipeline.rank import indicator_score, rank_country
-from pipeline.common import methodology, slugify, period_key
+"""Тесты ключевых защит: сверка двух извлечений, арифметика, порядок по премиям, защита от выдуманных цифр."""
+from pipeline.rank import rank_country
+from pipeline.common import slugify, period_key
 from pipeline.validate import agreement, check_facts
 from pipeline.write import grounding_check, enrich
 
@@ -32,27 +32,24 @@ def test_sum_check():
     assert rep["score"] < 1.0 and any("сумма" in i for i in rep["issues"])
 
 
-def test_ranking_is_deterministic_and_ordered():
-    rows = rank_country(facts(), None, methodology())
-    assert [r["rank"] for r in rows] == [1, 2, 3]
-    assert rows == rank_country(facts(), None, methodology())
-    assert all(0 <= r["score"] <= 100 for r in rows)
-
-
-def test_payout_band():
-    cfg = methodology()["indicators"]["payout_ratio"]
-    assert indicator_score("payout_ratio", cfg, 0.5) == 100
-    assert indicator_score("payout_ratio", cfg, 0.05) < 30
+def test_table_is_deterministic_and_ordered_by_premiums():
+    rows = rank_country(facts())
+    assert [r["id"] for r in rows] == ["a", "b", "c"] and [r["rank"] for r in rows] == [1, 2, 3]
+    assert rows == rank_country(facts())
+    # никаких оценок: только простые доли из цифр регулятора
+    assert all(set(r) == {"id", "name", "kind", "group", "group_ru", "raw", "metrics", "rank", "of"} for r in rows)
+    assert set(rows[0]["raw"]) == {"payout_ratio", "scale", "growth"}
+    assert rows[0]["raw"]["payout_ratio"] == 0.5
 
 
 def test_grounding_blocks_invented_numbers():
-    cr = {"facts": facts(), "rows": rank_country(facts(), None, methodology())}
+    cr = {"facts": facts(), "rows": rank_country(facts())}
     f = enrich(cr)
     ok = "Премии составили 300 тыс. сомони, выплаты 120, уровень выплат 40%. Лидер — A с долей 66.7% в 2026 году."
     assert grounding_check(ok, f) == []
     bad = "Премии выросли на 23,4% и составили 315 тыс."
     assert set(grounding_check(bad, f)) == {"23,4%", "315"}
-    # баллы индекса не должны «масштабироваться» в денежные суммы (балл 73.9 ≠ 73 900)
+    # доли не должны «масштабироваться» в денежные суммы
     assert grounding_check("Сборы составили 77 000.", f) == ["77 000"]
 
 

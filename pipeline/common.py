@@ -32,8 +32,6 @@ def sources() -> list[dict]:
     return load_yaml(CONFIG / "sources.yaml")["sources"]
 
 
-def methodology() -> dict:
-    return load_yaml(CONFIG / "methodology.yaml")
 
 
 def sha256_bytes(b: bytes) -> str:
