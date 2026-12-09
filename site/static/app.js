@@ -156,3 +156,10 @@
     location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent("Партнёрство: " + (v("company") || "заявка"))}&body=${encodeURIComponent(body)}`;
   });
 })();
+// Ссылка на график: копируем адрес страницы с якорем
+document.querySelectorAll(".copy-link").forEach(b => b.addEventListener("click", async () => {
+  const url = location.origin + location.pathname + "#" + b.dataset.anchor;
+  try { await navigator.clipboard.writeText(url); b.textContent = "Скопировано"; } catch { prompt("Ссылка на график", url); }
+  setTimeout(() => (b.textContent = "Ссылка на график"), 2000);
+}));
+document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListener("focus", () => t.select()));

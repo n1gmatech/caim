@@ -1,0 +1,25 @@
+{% from "_macros.html" import period_ru, date_ru %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Страховой рынок: {{ c.name_ru }} — премии по кварталам · {{ cfg.brand }}</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="{{ base }}/ru/{{ code }}/#quarters">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
+</head><body class="embed">
+<div class="emb">
+  <div class="emb-head"><b>{{ c.name_ru }}: страховые премии по кварталам</b><span>{{ currency }}, расчёт из отчётов регулятора</span></div>
+  <figure class="chart">
+    <div class="legend"><span><i style="background:var(--lapis)"></i>Премии</span><span><i style="background:var(--lapis-mid)"></i>Выплаты</span></div>
+    <div class="bars" style="--n:{{ q.rows|length }}">
+      <div class="bars-grid" aria-hidden="true">{% for g in [1, 0.5, 0] %}<span style="bottom:{{ g * 100 }}%"><b>{{ (q.top * g)|cmp(unit) if g else '0' }}</b></span>{% endfor %}</div>
+      {% for b in q.rows %}
+      <div class="bar-col">
+        <div class="bar-pair"><i class="bp" style="height:{{ b.hp }}%"></i><i class="bc" style="height:{{ b.hc }}%"></i></div>
+        <div class="bar-lab">{{ b.label }}</div>
+        <div class="bar-val">{{ b.p|cmp(unit) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </figure>
+  <p class="emb-foot">Источник: <a href="{{ src.url|url }}" target="_blank" rel="nofollow noopener">{{ src.title.split(' — ')[0] }}</a>, последний отчёт — {{ period_ru(period) }}. Данные на {{ today }}. <a href="{{ base }}/ru/{{ code }}/" target="_blank" rel="noopener">{{ cfg.brand }}</a></p>
+</div>
+</body></html>

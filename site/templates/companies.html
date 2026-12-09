@@ -27,12 +27,12 @@
 {% for code, c in countries.items() %}
 {% set list = rows|selectattr('country', 'equalto', code)|list %}
 <section class="dir-sec" id="{{ code }}">
-  <div class="sec-head"><h2>{{ c.name_ru }}</h2><span class="muted">{{ list|length }} · реестр: {{ c.regulator_ru }}</span></div>
+  <div class="sec-head"><h2>{{ c.name_ru }}</h2>{% set active = list|rejectattr('status', 'equalto', 'revoked')|list|length %}<span class="muted">{{ active }} действующих{% if active != list|length %} · ещё {{ list|length - active }} с отозванной лицензией{% endif %} · реестр: {{ c.regulator_ru }}</span></div>
   {% if c.reinsurance_ru %}<p class="muted re-note">{{ c.reinsurance_ru }}</p>{% endif %}
   {% if list %}
   <div class="scroll">
   <table class="dir">
-    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Премии</th><th class="n">Доля</th><th>Статус</th></tr></thead>
+    <thead><tr><th>Компания</th><th>Вид деятельности</th><th class="n">Премии, {{ c.currency }}</th><th class="n">Доля</th><th>Статус</th></tr></thead>
     <tbody>
     {% for r in list %}
       <tr data-type="{{ r.type or '' }}{% if r.reinsurance %} reinsurer{% endif %}" data-name="{{ (r.name ~ ' ' ~ (r.short_name or ''))|lower }}">

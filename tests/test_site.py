@@ -43,3 +43,21 @@ def test_fx_cache_has_rates_for_common_periods():
     for ccy in ("KZT", "UZS", "KGS", "TJS"):
         r = rate(c, ccy, "2026-03-31")
         assert r and r["rate"] > 0 and r["url"].startswith("https://")
+
+
+def test_nice_ceiling():
+    from build import nice_ceiling
+    assert nice_ceiling(898) == 1000
+    assert nice_ceiling(175) == 200
+    assert nice_ceiling(2.3) == 2.5
+
+
+def test_quarterly_series_and_rolling():
+    from build import quarterly_series
+    h = lambda p, v: {"period": p, "market": {"premiums": v, "claims_paid": v / 10}}
+    q = quarterly_series([h("2024-Q3", 300), h("2024", 400), h("2025-Q1", 120), h("2025-H1", 250), h("2025-Q3", 390)])
+    rows = {r["key"]: r for r in q["rows"]}
+    assert rows["2024-Q4"]["p"] == 100
+    assert rows["2025-Q2"]["p"] == 130 and rows["2025-Q3"]["p"] == 140
+    assert rows["2025-Q3"]["roll"] == 400 - 300 + 390   # год(t−1) − итог(t−1) + итог(t)
+    assert "2025-Q2" in rows and rows["2025-Q1"]["roll"] is None

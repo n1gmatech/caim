@@ -605,3 +605,29 @@ main:focus{outline:none}
 @media (min-width:641px) and (max-width:900px){.mock-grid{grid-template-columns:1fr}.preq-form{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.top-in{gap:8px}.find-btn{width:40px;padding:0;justify-content:center}.brand{gap:6px}}
 @media (max-width:640px){.cmp-tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scrollbar-width:none}.cmp-tab{flex:none}}
+.basis-note{max-width:72ch;margin:-4px 0 8px;padding:10px 14px;border-left:2px solid var(--line-strong);font-size:14px;color:var(--ink-2)}
+.basis-note b{font-weight:500;color:var(--ink)}
+/* Поквартально, структура, инструменты графика, встраивание */
+.sec-lead{max-width:72ch;color:var(--ink-2);font-size:15px;margin:-4px 0 16px}
+.bar-roll{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line-strong);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:14px}
+.chart-tools a,.copy-link,.embed-code summary{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink-2);font:500 14px var(--sans);cursor:pointer;list-style:none}
+.embed-code summary::-webkit-details-marker{display:none}
+.chart-tools a:hover,.copy-link:hover,.embed-code summary:hover{background:var(--sunken);text-decoration:none;color:var(--ink)}
+.embed-code[open]{flex-basis:100%}
+.embed-code p{margin:8px 0;color:var(--ink-2)}
+.embed-code textarea{width:100%;padding:10px;border:1px solid var(--line-strong);border-radius:8px;font:400 12px/1.5 var(--mono);background:var(--bg);color:var(--ink)}
+.struct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.struct{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.struct h3{font-weight:500;margin:0 0 8px}
+.struct dl{margin:0}
+.struct dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.struct dt{color:var(--ink-2)}
+.struct dd{margin:0;font-weight:500}
+body.embed{background:var(--surface)}
+.emb{padding:16px}
+.emb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-bottom:12px;font-size:15px}
+.emb-head span{font-size:13px;color:var(--ink-3)}
+.emb .chart{padding:0;border:0;background:none}
+.emb-foot{margin:12px 0 0;font-size:12px;color:var(--ink-3)}
+.emb .bar-col{align-items:center}.emb .bar-val,.emb .bar-lab{text-align:center;font-size:12px;white-space:nowrap}.emb .bars{gap:6px}

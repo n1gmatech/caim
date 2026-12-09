@@ -26,6 +26,7 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 {% if r.rows %}Data on {{ r.rows|length }} insurers; largest by premiums is {{ r.rows[0].name }}.{% else %}This regulator report gives market totals only.{% endif %}
 {% endif %}
 </p>
+{% if lang == 'ru' and c.premiums_note_ru %}<p class="basis-note"><b>Что входит в премии.</b> {{ c.premiums_note_ru }}. <a href="{{ c.premiums_note_url|url }}" rel="nofollow">Обзор АРРФР</a></p>{% endif %}
 
 {% if chart and lang == 'ru' %}
 <h2>{{ chart.title }}</h2>
@@ -49,15 +50,65 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 </figure>
 {% endif %}
 
+{% if quarters and lang == 'ru' %}{% set q = quarters %}
+<h2 id="quarters">Премии по кварталам</h2>
+<p class="sec-lead">Сколько рынок собрал в каждом квартале, а не с начала года: так виден разворот внутри года. {% if q.has_roll %}Нижняя строка — сумма за последние 4 квартала, она сглаживает сезонность.{% endif %}</p>
+<figure class="chart">
+  <div class="legend"><span><i style="background:var(--lapis)"></i>Премии</span><span><i style="background:var(--lapis-mid)"></i>Выплаты</span><span class="muted">{{ f.currency }}{% if q.has_roll %} · под чертой — сумма за 4 квартала{% endif %}</span></div>
+  <div class="bars" style="--n:{{ q.rows|length }}">
+    <div class="bars-grid" aria-hidden="true">{% for g in [1, 0.5, 0] %}<span style="bottom:{{ g * 100 }}%"><b>{{ (q.top * g)|cmp(f.unit) if g else '0' }}</b></span>{% endfor %}</div>
+    {% for b in q.rows %}
+    <div class="bar-col">
+      <div class="bar-pair">
+        <i class="bp" style="height:{{ b.hp }}%" title="Премии, {{ b.label }}: {{ b.p|cmp(f.unit) }} {{ f.currency }}"></i>
+        <i class="bc" style="height:{{ b.hc }}%" title="Выплаты, {{ b.label }}: {{ b.c|cmp(f.unit) }} {{ f.currency }}"></i>
+      </div>
+      <div class="bar-lab">{{ b.label }}</div>
+      <div class="bar-val">{{ b.p|cmp(f.unit) }}</div>
+      <div class="bar-ratio">{% if b.yoy is not none %}{{ b.yoy|spct }} г/г{% endif %}</div>
+      {% if q.has_roll %}<div class="bar-roll" title="Сумма за 4 квартала">{{ b.roll|cmp(f.unit) if b.roll else '—' }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <figcaption><p class="figfoot"><span>Расчёт CAIM из отчётов регулятора: квартал = итог периода − итог предыдущего отчёта того же года.</span> <span>Квартал без обоих отчётов не показывается.</span></p>
+  <div class="chart-tools">
+    <a href="/data/charts/{{ code }}-quarters.csv" download>CSV</a>
+    <button type="button" class="copy-link" data-anchor="quarters">Ссылка на график</button>
+    <details class="embed-code"><summary>Встроить</summary>
+      <p>Код для сайта или статьи. Цифры обновляются вместе с CAIM, источник и дата указаны в блоке.</p>
+      <textarea readonly rows="3">&lt;iframe src="{{ cfg.base_url }}/embed/{{ code }}/" width="100%" height="420" style="border:0" title="Страховой рынок: {{ name }} — премии по кварталам" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+    </details>
+  </div></figcaption>
+</figure>
+{% endif %}
+
+{% if structure and lang == 'ru' %}
+<h2 id="structure">Структура рынка, {{ period_ru(r.period) }}</h2>
+<div class="struct-grid">
+{% for g in structure.groups %}
+  <div class="struct">
+    {% if g.group_ru %}<h3>{{ g.group_ru }}</h3>{% endif %}
+    <dl>
+      <div><dt>Компаний с премиями</dt><dd class="num">{{ g.n }}</dd></div>
+      {% if g.top3 is not none %}<div><dt>Доля трёх крупнейших</dt><dd class="num">{{ g.top3|pct }}</dd></div>{% endif %}
+      {% if g.top5 is not none %}<div><dt>Доля пяти крупнейших</dt><dd class="num">{{ g.top5|pct }}</dd></div>{% endif %}
+      <div><dt>Собирают 80% премий</dt><dd class="num">{{ g.n80 }} {{ 'компания' if g.n80 % 10 == 1 and g.n80 % 100 != 11 else ('компании' if g.n80 % 10 in [2,3,4] and g.n80 % 100 not in [12,13,14] else 'компаний') }}</dd></div>
+    </dl>
+  </div>
+{% endfor %}
+</div>
+<p class="figfoot">Описание того, как распределены премии, — не оценка рынка или компаний.{% if structure.groups[0].prev_period %} Изменение доли в таблице ниже — к {{ period_ru(structure.groups[0].prev_period) }}, в процентных пунктах.{% endif %}</p>
+{% endif %}
+
 {% if r.rows %}
 <h2>{{ t.ranking }}, {{ period_ru(r.period) }}</h2>
 {% for g, grows in r.rows|groupby('group')|sort(reverse=true) %}{% set grows = grows|sort(attribute='rank') %}
 {% if grows[0].group_ru %}<h3>{{ grows[0].group_ru if lang == 'ru' else ('Life insurance' if g == 'life' else 'Non-life insurance') }}</h3>{% endif %}
 <div class="scroll"><table class="t-rank">
-<thead><tr><th class="rank">#</th><th class="co">{{ t.company }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th><th class="n">{{ ('Доля в группе' if grows[0].group_ru else 'Доля рынка') if lang == 'ru' else 'Share' }}</th><th class="n">{{ 'Выплаты' if lang == 'ru' else 'Claims' }}</th><th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th></tr></thead>
+<thead><tr><th class="rank">#</th><th class="co">{{ t.company }}</th><th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}</th><th class="n">{{ ('Доля в группе' if grows[0].group_ru else 'Доля рынка') if lang == 'ru' else 'Share' }}</th>{% set has_pp = grows|selectattr('share_pp', 'defined')|rejectattr('share_pp', 'none')|list %}{% if has_pp and lang == 'ru' %}<th class="n">Δ доли, п.п.</th>{% endif %}<th class="n">{{ 'Выплаты' if lang == 'ru' else 'Claims' }}</th><th class="n">{{ 'Уровень выплат' if lang == 'ru' else 'Payout ratio' }}</th></tr></thead>
 <tbody>{% for x in grows %}
 <tr><td class="rank">{{ x.rank }}</td><td class="co"><a href="{{ card_url(code, x.id) }}" title="{{ x.name_full }}">{{ x.name }}</a></td>
-<td class="n">{{ x.metrics.premiums|fmt }}</td><td class="n">{{ x.raw.scale|pct }}</td><td class="n">{{ x.metrics.claims_paid|fmt }}</td><td class="n">{{ x.raw.payout_ratio|pct }}</td></tr>
+<td class="n">{{ x.metrics.premiums|fmt }}</td><td class="n">{{ x.raw.scale|pct }}</td>{% if has_pp and lang == 'ru' %}<td class="n">{{ ('%+.1f'|format(x.share_pp))|replace('.', ',') if x.share_pp is not none else '—' }}</td>{% endif %}<td class="n">{{ x.metrics.claims_paid|fmt }}</td><td class="n">{{ x.raw.payout_ratio|pct }}</td></tr>
 {% endfor %}</tbody></table></div>
 {% endfor %}
 {{ figfoot(r.facts.source, r.period, code, 'Суммы в ' ~ units.get(r.facts.unit, '') ~ ' ' ~ r.facts.currency ~ '. Порядок — по размеру премий, без оценок и баллов') if lang == 'ru' else '' }}

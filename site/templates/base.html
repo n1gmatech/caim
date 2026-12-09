@@ -6,7 +6,7 @@
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="canonical" href="{{ url }}">
-{% for l, u in alt.items() %}<link rel="alternate" hreflang="{{ l }}" href="{{ cfg.base_url }}{{ u }}">
+{% for l, u in alt.items() if l == lang or u != path %}<link rel="alternate" hreflang="{{ l }}" href="{{ cfg.base_url }}{{ u }}">
 {% endfor %}<link rel="alternate" type="application/rss+xml" href="/rss.xml">
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ url }}"><meta property="og:type" content="website">
@@ -40,7 +40,7 @@
     </nav>
     <button class="find-btn" type="button" aria-haspopup="dialog" aria-controls="find" aria-label="{{ 'Поиск' if lang == 'ru' else 'Search' }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>{{ 'Поиск' if lang == 'ru' else 'Search' }}</span></button>
     <button class="burger" type="button" aria-controls="nav" aria-expanded="false">{{ 'Меню' if lang == 'ru' else 'Menu' }}</button>
-    <a class="lang" href="{{ alt.get('en' if lang == 'ru' else 'ru', '/') }}" hreflang="{{ 'en' if lang == 'ru' else 'ru' }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>
+    {% set other = alt.get('en' if lang == 'ru' else 'ru', '/') %}{% if other != path %}<a class="lang" href="{{ other }}" hreflang="{{ 'en' if lang == 'ru' else 'ru' }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>{% endif %}
   </div>
   <div class="find" id="find" role="dialog" aria-label="{{ 'Поиск по сайту' if lang == 'ru' else 'Site search' }}" hidden>
     <div class="find-in">

@@ -158,6 +158,13 @@ def display_name(name: str) -> str:
 QUARTER = {"Q1": 1, "H1": 2, "Q3": 3, "": 4}
 
 
+def nice_ceiling(v: float) -> float:
+    """Ближайшее «круглое» число сверху (1, 2, 2,5, 5 × 10ⁿ) — чтобы подпись шкалы не читали как значение."""
+    import math
+    e = 10 ** math.floor(math.log10(v))
+    return next(k * e for k in (1, 2, 2.5, 5, 10) if k * e >= v)
+
+
 def comparable_chart(history: list[dict]) -> dict | None:
     """Данные для графика без «пилы»: регуляторы публикуют нарастающий итог с начала года, поэтому
     сравниваем либо один и тот же период по годам (9 мес. 2024 → 2025 → 2026), либо, если год один,
@@ -192,7 +199,7 @@ def comparable_chart(history: list[dict]) -> dict | None:
         title = f"Премии и выплаты по кварталам {y}"
         note = ("Регулятор публикует итог с начала года; второй и следующие кварталы посчитаны как разница "
                 "соседних отчётов" if len(bars) > 1 else "Пока опубликован один отчёт за этот год")
-    top = max((b["p"] or 0) for b in bars) or 1
+    top = nice_ceiling(max((b["p"] or 0) for b in bars) or 1)   # круглая шкала: 1 трлн, 200 млн…
     for b in bars:
         b["hp"] = round((b["p"] or 0) / top * 100, 1)
         b["hc"] = round((b["c"] or 0) / top * 100, 1)
@@ -201,6 +208,88 @@ def comparable_chart(history: list[dict]) -> dict | None:
 
 
 SCALE = {"one": 1, "thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+
+def quarterly_series(history: list[dict]) -> dict | None:
+    """Квартальные потоки из нарастающих итогов и сумма за последние 4 квартала.
+    Квартал = итог периода − итог предыдущего периода того же года; считается только при обоих отчётах.
+    Сумма за 4 квартала на дату = год(t−1) − итог(t−1, тот же период) + итог(t)."""
+    cum = {}
+    for h in history:
+        mk = h.get("market") or {}
+        if mk.get("premiums") is None:
+            continue
+        y, _, suf = h["period"].partition("-")
+        k = QUARTER.get(suf)
+        if k is None:
+            continue
+        cum[(int(y), k)] = (mk.get("premiums"), mk.get("claims_paid"), h["period"])
+    if not cum:
+        return None
+    sub = lambda a, b: (a - b) if a is not None and b is not None else None
+    rows = []
+    for (y, k) in sorted(cum):
+        p, c, period = cum[(y, k)]
+        if k > 1:
+            prev = cum.get((y, k - 1))
+            if not prev:
+                continue
+            p, c = sub(p, prev[0]), sub(c, prev[1])
+        roll = None
+        if (y - 1, 4) in cum and (y - 1, k) in cum:
+            roll = cum[(y, k)][0] - cum[(y - 1, k)][0] + cum[(y - 1, 4)][0] if k < 4 else cum[(y, k)][0]
+        yoy = None
+        if k == 1 and (y - 1, 1) in cum:
+            yoy = cum[(y, 1)][0] / cum[(y - 1, 1)][0] - 1
+        elif k > 1 and (y - 1, k) in cum and (y - 1, k - 1) in cum:
+            pq = cum[(y - 1, k)][0] - cum[(y - 1, k - 1)][0]
+            yoy = (p / pq - 1) if p is not None and pq else None
+        rows.append({"label": f"{k} кв. {y}", "key": f"{y}-Q{k}", "period": period, "p": p, "c": c,
+                     "ratio": (c / p) if p and c is not None else None, "roll": roll, "yoy": yoy})
+    if len(rows) < 2:
+        return None
+    rows = rows[-8:]
+    top = nice_ceiling(max((r["p"] or 0) for r in rows) or 1)
+    for r in rows:
+        r["hp"] = round(max(r["p"] or 0, 0) / top * 100, 1)
+        r["hc"] = round(max(r["c"] or 0, 0) / top * 100, 1)
+    return {"rows": rows, "top": top, "has_roll": any(r["roll"] for r in rows)}
+
+
+def market_structure(r: dict, facts: list[dict]) -> dict | None:
+    """Описание структуры рынка за последний период: доля крупнейших, сколько компаний собирают 80% премий,
+    изменение долей к тому же периоду прошлого года (в процентных пунктах). Без оценок."""
+    if not r or not r.get("rows"):
+        return None
+    y, _, rest = r["period"].partition("-")
+    prev = next((f for f in facts if f["country"] == r["facts"]["country"]
+                 and f["period"] == f"{int(y) - 1}{'-' + rest if rest else ''}"), None)
+    groups = []
+    for g in sorted({x["group"] for x in r["rows"]}, reverse=True):
+        rows = sorted([x for x in r["rows"] if x["group"] == g], key=lambda x: -(x["metrics"].get("premiums") or 0))
+        prem = [x["metrics"].get("premiums") or 0 for x in rows]
+        total = sum(prem)
+        if not total:
+            continue
+        acc, n80 = 0, 0
+        for v in prem:
+            acc += v
+            n80 += 1
+            if acc >= 0.8 * total:
+                break
+        prev_share = {}
+        if prev:
+            pc = [c for c in prev["companies"] if not g or (c.get("kind") or "nonlife") == g]
+            pt = sum((c.get("metrics") or {}).get("premiums") or 0 for c in pc)
+            if pt:
+                prev_share = {c["id"]: ((c.get("metrics") or {}).get("premiums") or 0) / pt for c in pc}
+        for x, v in zip(rows, prem):
+            x["share_pp"] = ((v / total - prev_share[x["id"]]) * 100) if x["id"] in prev_share else None
+        groups.append({"group": g, "group_ru": rows[0].get("group_ru"), "n": len(rows),
+                       "top3": sum(prem[:3]) / total if len(rows) > 3 else None,
+                       "top5": sum(prem[:5]) / total if len(rows) > 5 else None, "n80": n80,
+                       "prev_period": prev["period"] if prev_share else None})
+    return {"groups": groups} if groups else None
 
 
 def compact(v, unit):
@@ -453,8 +542,10 @@ class Site:
         units = UNIT_RU if lang == "ru" else UNIT_EN
         title = (f"Страховой рынок: {name} — премии и выплаты страховых компаний"
                  if lang == "ru" else f"{name} insurance market — premiums and claims by insurer")
-        desc = (f"Официальные данные регулятора ({c['regulator_ru']}) по каждой страховой компании: {name}."
-                if lang == "ru" else f"Official regulator data on every insurer in {name}.")
+        by_co = bool(r and r["rows"])
+        desc = ((f"Официальные данные регулятора ({c['regulator_ru']}) по каждой страховой компании: {name}." if by_co else
+                 f"Итоги страхового рынка по данным регулятора ({c['regulator_ru']}): {name} — премии, выплаты, активы.")
+                if lang == "ru" else f"Official regulator data on the {name} insurance market.")
         ld = [{"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": T[lang]["home"], "item": self.base + "/"},
             {"@type": "ListItem", "position": 2, "name": name, "item": self.base + p}]}]
@@ -469,17 +560,45 @@ class Site:
                                f"{pct(x['raw']['payout_ratio'])}." for x in r["rows"]))
         pics = self.country_pictures(code, r, history) if lang == "ru" else {}
         chart = comparable_chart(history)
+        quarters = quarterly_series(history)
+        structure = market_structure(r, facts) if r else None
+        if quarters:
+            self.chart_csv(code, quarters)
+            if lang == "ru":
+                self.embed(code, c, r, quarters, history)
         # столбцы «Рынка в цифрах», где у всех периодов прочерк, не показываем
         mcols = [k for k in ("premiums", "claims_paid", "assets", "liabilities")
                  if any((h.get("market") or {}).get(k) is not None for h in history)]
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
                     code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units, meth=self.meth,
-                    og_image=pics.get("card"), infographic=pics.get("infographic"), chart=chart, mcols=mcols)
+                    og_image=pics.get("card"), infographic=pics.get("infographic"), chart=chart, mcols=mcols,
+                    quarters=quarters, structure=structure)
         if not r:
             return
         for row in r["rows"]:
             self.redirects.append((f"/{lang}/{code}/{row['id']}/", self.env.globals["card_url"](code, row["id"])))
         return
+
+    def chart_csv(self, code: str, q: dict):
+        d = OUT / "data" / "charts"
+        d.mkdir(parents=True, exist_ok=True)
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["quarter", "premiums", "claims_paid", "payout_ratio", "premiums_4q_sum", "premiums_yoy",
+                    "unit", "note"])
+        for r in q["rows"]:
+            rd = lambda v, n=1: round(v, n) if v is not None else ""
+            w.writerow([r["key"], rd(r["p"]), rd(r["c"]), rd(r["ratio"], 4), rd(r["roll"]), rd(r["yoy"], 4), "million national currency",
+                        "CAIM calculation from cumulative regulator reports"])
+        (d / f"{code}-quarters.csv").write_text("\ufeff" + buf.getvalue(), encoding="utf-8")
+
+    def embed(self, code, c, r, quarters, history):
+        """Встраиваемый блок для СМИ: квартальные премии, источник и дата. Не попадает в sitemap."""
+        last = history[-1]
+        html_out = self.env.get_template("embed.html").render(
+            cfg=self.cfg, code=code, c=c, q=quarters, src=last["source"], period=last["period"],
+            unit=last.get("unit"), currency=last.get("currency"), base=self.base, today=date_ru(date.today().isoformat()))
+        self.write(f"/embed/{code}/", html_out)
 
     def country_pictures(self, code, r, history) -> dict:
         """Карточка для соцсетей и квартальная инфографика страны — из тех же цифр, что на странице."""

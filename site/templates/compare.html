@@ -40,6 +40,8 @@
       </tr>{% endfor %}
     </tbody>
   </table></div>
+  {% if d.rows|selectattr('growth', 'none')|list %}<p class="figfoot">«—» в росте: регулятор не публиковал отчёт за тот же период прошлого года, сравнивать не с чем.</p>{% endif %}
+  {% if d.rows|selectattr('code', 'equalto', 'kz')|list %}<p class="figfoot">Премии Казахстана — по таблице Нацбанка РК; в обзорах АРРФР методика другая и сумма на 12–17% ниже, подробнее <a href="/ru/kz/">на странице Казахстана</a>.</p>{% endif %}
   <p class="figfoot"><span>Источники цифр: {% for r in d.rows %}<a href="{{ r.source.url|url }}" rel="nofollow">{{ r.source.title.split(' — ')[0] }}</a>{{ ', ' if not loop.last }}{% endfor %}</span><span> · курсы центральных банков на {{ date_ru(d.end) }} или ближайший предыдущий рабочий день, ссылка на каждый — в столбце «Курс ЦБ»</span></p>
 </section>
 {% endfor %}
