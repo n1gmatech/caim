@@ -481,6 +481,10 @@ class Site:
         self.directory = self.build_directory()
         # одна страница на компанию — карточка в каталоге; таблицы стран ведут на неё
         self.card_of = {(d["country"], d["ranked"]["id"]): d["id"] for d in self.directory if d["ranked"]}
+        # компания из отчёта, сопоставленная с реестром позже, раньше жила по адресу <страна>-<id отчёта> — ведём на карточку
+        for (code, xid), cid in self.card_of.items():
+            if f"{code}-{xid}" != cid:
+                self.redirects.append((f"/ru/companies/{code}-{xid}/", f"/ru/companies/{cid}/"))
         self.env.globals["card_url"] = lambda code, xid: f"/ru/companies/{self.card_of.get((code, xid), code + '-' + xid)}/"
         for lang in self.cfg["languages"]:
             self.home(lang)

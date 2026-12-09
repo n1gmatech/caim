@@ -652,6 +652,7 @@ companies:
   - id: kg-bakai-strakhovanie
     name: "Закрытое акционерное общество «Бакай Страхование»"
     short_name: "Бакай Страхование"
+    aliases: ["Бакай Иншуренс", "BAKAI Страхование"]
     country: kg
     type: nonlife
     website: null
@@ -730,6 +731,7 @@ companies:
   - id: kg-jubilee-kyrgyzstan
     name: "Закрытое акционерное общество «Jubilee Kyrgyzstan Insurance Compsny»"
     short_name: "Jubilee Kyrgyzstan"
+    aliases: ["Джубили Кыргызстан Иншуренс Компани", "Джубили Кыргызстан"]
     country: kg
     type: nonlife
     website: null
