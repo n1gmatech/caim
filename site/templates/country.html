@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stamp, period_ru, partner_slot, figfoot, subscribe %}
+{% from "_macros.html" import stamp, period_ru, partner_slot, figfoot, subscribe, date_ru %}
 {% block main %}
 <nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / {{ name }}</nav>
 <div class="chead-wrap">{{ art_country(code)|safe }}</div>
@@ -82,6 +82,47 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 </figure>
 {% endif %}
 
+{% if dep and lang == 'ru' %}{% set m = dep.macro %}
+<h2 id="depth">Глубина рынка, {{ dep.year }} год</h2>
+<p class="sec-lead">Насколько страхование заметно в экономике: премии за год к ВВП и на одного жителя. Премии — по данным регулятора, ВВП, население и инфляция — по данным статистики.</p>
+<div class="struct-grid">
+  <div class="struct"><dl>
+    <div><dt>Премии к ВВП</dt><dd class="num">{{ '%.2f'|format(dep.penetration * 100)|replace('.', ',') }}%</dd></div>
+    <div><dt>Премии на жителя</dt><dd class="num">{{ dep.density|round|int|fmt }} {{ dep.currency }}</dd></div>
+    {% if dep.density_usd %}<div><dt>То же в долларах</dt><dd class="num">{{ '%.1f'|format(dep.density_usd)|replace('.', ',') }} USD</dd></div>{% endif %}
+  </dl></div>
+  <div class="struct"><dl>
+    {% if dep.growth is not none %}<div><dt>Рост премий за год</dt><dd class="num">{{ dep.growth|spct }}</dd></div>{% endif %}
+    <div><dt>Инфляция, дек. к дек.</dt><dd class="num">{{ ('%.1f'|format(m.cpi_dec_dec))|replace('.', ',') }}%</dd></div>
+    {% if dep.real_growth is not none %}<div><dt>Рост за вычетом инфляции</dt><dd class="num">{{ dep.real_growth|spct }}</dd></div>{% endif %}
+  </dl></div>
+</div>
+<p class="figfoot">Премии: <a href="{{ dep.source.url|url }}" rel="nofollow">{{ dep.source.title }}</a>.
+ВВП: <a href="{{ m.gdp_url|url }}" rel="nofollow">{{ m.gdp_source.rstrip('.') }}</a>.
+Население на {{ date_ru(m.population_date) }}: <a href="{{ m.population_url|url }}" rel="nofollow">{{ m.population_source.rstrip('.') }}</a>.
+Инфляция: <a href="{{ m.cpi_url|url }}" rel="nofollow">{{ m.cpi_source.rstrip('.') }}</a>.
+{% if dep.alt %}По данным {{ dep.alt.source.title.split(' — ')[0] }} премии за {{ dep.year }} год — {{ dep.alt.total|fmt(1) }} {{ units.get(dep.alt.unit, '') }} {{ dep.currency }} (<a href="{{ dep.alt.source.url|url }}" rel="nofollow">источник</a>), тогда премии к ВВП — {{ '%.2f'|format(dep.alt.penetration * 100)|replace('.', ',') }}%. {% endif %}{% if dep.fx %}Доллары — по курсу центрального банка на {{ date_ru(dep.fx.date) }}.{% endif %}
+Рост за вычетом инфляции — приближённый расчёт CAIM: премии собираются весь год, а инфляция взята на декабрь.</p>
+{% endif %}
+
+{% if cls and lang == 'ru' %}{% set rec = cls.rec %}
+<h2 id="classes">Премии по видам страхования, {{ period_ru(cls.period) }}</h2>
+<p class="sec-lead">Как регулятор делит премии по видам страхования. Деление у каждой страны своё, поэтому виды разных стран напрямую не сравниваются.</p>
+<div class="scroll"><table class="t-rank t-cls">
+<thead><tr><th class="co">Вид страхования</th><th class="n">Премии, {{ units.get(rec.unit, '') }} {{ rec.currency }}</th><th class="sharecol">Доля</th>{% if cls.has_yoy %}<th class="n">К тому же периоду прошлого года</th>{% endif %}</tr></thead>
+<tbody>{% for i in cls.rows %}
+<tr><td class="co">{{ i.label }}</td><td class="n">{{ i.premiums|fmt(0 if i.premiums >= 10000 else 1) }}</td>
+<td class="sharecol"><span class="sbar"><i style="width:{{ (i.bar * 100)|round(1) }}%"></i></span><span class="num">{{ i.share|pct }}</span></td>
+{% if cls.has_yoy %}<td class="n">{{ i.yoy|spct }}</td>{% endif %}</tr>
+{% endfor %}<tr class="t-total"><td class="co">Всего</td><td class="n">{{ rec.total|fmt(0 if rec.total >= 10000 else 1) }}</td><td class="sharecol"><span class="num">100%</span></td>{% if cls.has_yoy %}<td></td>{% endif %}</tr></tbody></table></div>
+{% if cls.hist|length > 1 %}
+<details class="cls-hist"><summary>Доли видов за прошлые периоды</summary>
+<div class="scroll"><table class="t-hist"><thead><tr><th>Вид страхования</th>{% for h in cls.hist %}<th class="n">{{ period_ru(h.period) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for i in cls.rows %}<tr><td>{{ i.label }}</td>{% for h in cls.hist %}<td class="n">{{ h.shares.get(i.key)|pct }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</details>{% endif %}
+{{ figfoot(rec.source, cls.period, none, rec.basis ~ (('. Рост к прошлому году посчитан CAIM по файлам регулятора за оба года' if cls.calc_yoy else '')) ~ ('. Итог документа: ' ~ (rec.doc_total|fmt(0 if rec.doc_total >= 10000 else 1)) ~ ', разница — округление в документе' if (rec.doc_total - rec.total)|abs > 0.002 * rec.total else '')) }}
+{% endif %}
+
 {% if structure and lang == 'ru' %}
 <h2 id="structure">Структура рынка, {{ period_ru(r.period) }}</h2>
 <div class="struct-grid">
@@ -112,7 +153,8 @@ In {{ r.period }}, insurers wrote <span class="num">{{ mk.premiums|fmt }}</span>
 {% endfor %}</tbody></table></div>
 {% endfor %}
 {{ figfoot(r.facts.source, r.period, code, 'Суммы в ' ~ units.get(r.facts.unit, '') ~ ' ' ~ r.facts.currency ~ '. Порядок — по размеру премий, без оценок и баллов') if lang == 'ru' else '' }}
-{% if lang == 'ru' %}{{ partner_slot(cfg, code) }}{% endif %}
+{% if lang == 'ru' %}<p class="cmp-link"><a href="/ru/companies/compare/#{{ code }}">Сравнить компании между собой →</a></p>
+{{ partner_slot(cfg, code) }}{% endif %}
 
 {% endif %}
 

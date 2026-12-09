@@ -157,9 +157,67 @@
   });
 })();
 // Ссылка на график: копируем адрес страницы с якорем
-document.querySelectorAll(".copy-link").forEach(b => b.addEventListener("click", async () => {
+document.querySelectorAll(".copy-link[data-anchor]").forEach(b => b.addEventListener("click", async () => {
   const url = location.origin + location.pathname + "#" + b.dataset.anchor;
   try { await navigator.clipboard.writeText(url); b.textContent = "Скопировано"; } catch { prompt("Ссылка на график", url); }
   setTimeout(() => (b.textContent = "Ссылка на график"), 2000);
 }));
 document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListener("focus", () => t.select()));
+// Сравнение компаний: страна и до 4 компаний, выбор хранится в адресе (#kz:id1,id2)
+(() => {
+  const el = document.getElementById("cco-data");
+  if (!el) return;
+  const D = JSON.parse(el.textContent);
+  const cSel = document.getElementById("cco-country"), slots = [...document.querySelectorAll(".cco-co")];
+  const table = document.getElementById("cco-table"), foot = document.getElementById("cco-foot");
+  const nb = " ";
+  const num = (v, d) => v == null ? "—" : Number(v).toLocaleString("ru-RU", {maximumFractionDigits: d, minimumFractionDigits: d}).replace(/\s/g, nb).replace("-", "−");
+  const pct = v => v == null ? "—" : (v * 100).toFixed(1).replace(".", ",") + "%";
+  const spct = v => v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1).replace(".", ",") + "%";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const fill = code => {
+    const d = D[code];
+    slots.forEach(s => {
+      const groups = {};
+      d.rows.forEach(r => (groups[r.g] = groups[r.g] || []).push(r));
+      s.innerHTML = '<option value="">—</option>' + Object.entries(groups).map(([g, rs]) =>
+        (g ? `<optgroup label="${esc(g)}">` : "") + rs.map(r => `<option value="${esc(r.id)}">${esc(r.n)}</option>`).join("") + (g ? "</optgroup>" : "")).join("");
+    });
+  };
+  const render = push => {
+    const code = cSel.value, d = D[code];
+    const picked = slots.map(s => d.rows.find(r => r.id === s.value)).filter(Boolean);
+    if (push) history.replaceState(null, "", "#" + code + (picked.length ? ":" + picked.map(r => r.id).join(",") : ""));
+    if (!picked.length) { table.innerHTML = '<tbody><tr><td class="cco-empty">Выберите компании выше</td></tr></tbody>'; foot.textContent = ""; return; }
+    const head = "<thead><tr><th>Показатель</th>" + picked.map(r => `<th class="n"><a href="${esc(r.u)}">${esc(r.n)}</a></th>`).join("") + "</tr></thead>";
+    const unit = `, ${d.unit} ${d.currency}`.replace(" ,", ",");
+    const line = (lab, f) => `<tr><td>${lab}</td>` + picked.map(r => `<td class="n">${f(r)}</td>`).join("") + "</tr>";
+    const rows = [
+      d.split ? line("Группа", r => esc(r.g || "—")) : "",
+      line("Место по премиям", r => r.rank + (r.of ? ` из ${r.of}` : "")),
+      ...d.keys.map(([k, lab]) => line(lab + (k === "contracts" ? "" : unit), r => num(r.m[k], k === "contracts" ? 0 : 1))),
+      line(d.split ? "Доля в группе" : "Доля рынка по премиям", r => pct(r.share)),
+      line("Уровень выплат", r => pct(r.payout)),
+      line("Рост премий за год", r => spct(r.growth)),
+    ].join("");
+    table.innerHTML = head + "<tbody>" + rows + "</tbody>";
+    foot.innerHTML = `Источник: <a href="${esc(d.src.u)}" rel="nofollow">${esc(d.src.t)}</a> · ${esc(d.period_ru)}. Порядок компаний — как вы выбрали.`;
+  };
+  const fromHash = () => {
+    const [code, ids] = decodeURIComponent(location.hash.slice(1)).split(":");
+    if (D[code]) cSel.value = code;
+    fill(cSel.value);
+    const list = (ids || "").split(",").filter(Boolean);
+    const def = D[cSel.value].rows.slice(0, 2).map(r => r.id);
+    (list.length ? list : def).slice(0, 4).forEach((id, i) => (slots[i].value = id));
+    render(false);
+  };
+  cSel.addEventListener("change", () => { fill(cSel.value); D[cSel.value].rows.slice(0, 2).forEach((r, i) => (slots[i].value = r.id)); render(true); });
+  slots.forEach(s => s.addEventListener("change", () => render(true)));
+  document.getElementById("cco-copy").addEventListener("click", async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Скопировано"; } catch { prompt("Ссылка на сравнение", location.href); }
+    setTimeout(() => (b.textContent = "Скопировать ссылку на сравнение"), 2000);
+  });
+  fromHash();
+})();

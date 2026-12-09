@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import sys
 
-from . import extract, fetch, fx, tables, geo_monitor, news, questions, rank, write
+from . import classes, extract, fetch, fx, tables, geo_monitor, news, questions, rank, write
 from .common import DATA, site_config
 
 
@@ -89,6 +89,12 @@ def daily() -> list[str]:
         log += fx.update()
     except Exception as e:  # noqa: BLE001
         log.append(f"- ⚠️ курсы валют не обновлены: {e}")
+    # премии по видам страхования — из тех же файлов регуляторов, без ИИ
+    try:
+        got = classes.update()
+        log.append(f"- премии по видам: {len(got)} периодов")
+    except Exception as e:  # noqa: BLE001
+        log.append(f"- ⚠️ премии по видам не обновлены: {e}")
     for e in res["errors"]:
         log.append(f"- ❌ источник {e['source']}: {e['error']}")
     log.append("")

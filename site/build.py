@@ -28,7 +28,7 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import fx, rank  # noqa: E402
+from pipeline import classes, depth, fx, rank  # noqa: E402
 from pipeline.common import CONTENT, all_facts, period_key, site_config  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -292,6 +292,24 @@ def market_structure(r: dict, facts: list[dict]) -> dict | None:
     return {"groups": groups} if groups else None
 
 
+def class_view(by_period: dict) -> dict | None:
+    """Последний период разбивки премий по видам: строки по убыванию, ширина полосы от крупнейшего вида."""
+    if not by_period:
+        return None
+    p = max(by_period, key=period_key)
+    rec = by_period[p]
+    items = sorted(rec["items"], key=lambda i: -i["premiums"])
+    top = items[0]["premiums"] or 1
+    for i in items:
+        i["bar"] = i["premiums"] / top
+    hist = []
+    for q in sorted(by_period, key=period_key, reverse=True)[:6]:
+        r = by_period[q]
+        hist.append({"period": q, "shares": {i["key"]: i.get("share") for i in r["items"]}})
+    return {"period": p, "rec": rec, "rows": items, "has_yoy": any(i.get("yoy") is not None for i in items),
+            "calc_yoy": any(i.get("yoy_calc") for i in items), "hist": hist}
+
+
 def compact(v, unit):
     """Крупная сумма в читаемом виде: 4 016 993 млн → «4,02 трлн». Возвращает (число, подпись разряда)."""
     if v is None:
@@ -449,6 +467,8 @@ class Site:
             og.home_card(OUT / "og" / "home.png", self.cfg["tagline_ru"])
         self.ranks = rank.compute()
         self.facts = facts
+        self.depth = depth.compute(facts)
+        self.classes = classes.load()
         self.redirects: list[tuple[str, str]] = []
         for rr in self.ranks.values():
             for x in (rr or {}).get("rows", []):
@@ -472,6 +492,7 @@ class Site:
         self.events_page()
         self.partners_page()
         self.compare_page()
+        self.companies_compare_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -561,6 +582,16 @@ class Site:
         chart = comparable_chart(history)
         quarters = quarterly_series(history)
         structure = market_structure(r, facts) if r else None
+        cls = class_view(self.classes.get(code) or {})
+        dep = (self.depth.get(code) or [None])[0]
+        if dep:   # если у второго регулятора иной итог премий за тот же год (Казахстан: АРРФР и Нацбанк) — показываем оба
+            alt = (self.classes.get(code) or {}).get(dep["year"])
+            mult = depth.MULT.get((alt or {}).get("unit"))
+            if alt and mult and dep["macro"].get("gdp_million") and alt.get("currency") == dep["currency"]:
+                a = (alt.get("doc_total") or alt["total"]) * mult
+                if abs(a / dep["premiums_million"] - 1) > 0.05:
+                    dep = {**dep, "alt": {"total": alt.get("doc_total") or alt["total"], "unit": alt["unit"], "source": alt["source"],
+                                          "penetration": a / dep["macro"]["gdp_million"]}}
         if quarters:
             self.chart_csv(code, quarters)
             if lang == "ru":
@@ -571,7 +602,7 @@ class Site:
         self.render("country.html", p, lang, title, desc, ld, alt=self.alt(f"/ru/{code}/"), text_for_ai=text,
                     code=code, c=c, name=name, r=r, history=history, METRIC=METRIC, units=units,
                     og_image=pics.get("card"), infographic=pics.get("infographic"), chart=chart, mcols=mcols,
-                    quarters=quarters, structure=structure)
+                    quarters=quarters, structure=structure, cls=cls, dep=dep)
         if not r:
             return
         for row in r["rows"]:
@@ -758,6 +789,43 @@ class Site:
                         og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
 
+    # ---------- сравнение компаний ----------
+    def companies_compare_data(self) -> dict:
+        out = {}
+        for code, r in self.ranks.items():
+            if not r or not r.get("rows"):
+                continue
+            f = r["facts"]
+            keys = [k for k in METRIC if any(x["metrics"].get(k) is not None for x in r["rows"])]
+            rows = []
+            for x in sorted(r["rows"], key=lambda x: -(x["metrics"].get("premiums") or 0)):
+                rows.append({"id": x["id"], "n": x["name"], "u": self.env.globals["card_url"](code, x["id"]),
+                             "g": x.get("group_ru") or "", "rank": x["rank"], "of": x.get("of"),
+                             "m": {k: x["metrics"].get(k) for k in keys},
+                             "share": x["raw"].get("scale"), "growth": x["raw"].get("growth"),
+                             "payout": x["raw"].get("payout_ratio")})
+            out[code] = {"name": self.cfg["countries"][code]["name_ru"], "period": r["period"],
+                         "period_ru": period_words(r["period"]), "unit": UNIT_RU.get(f.get("unit"), ""),
+                         "currency": f.get("currency"), "src": {"t": f["source"]["title"], "u": f["source"]["url"]},
+                         "keys": [[k, METRIC[k][0]] for k in keys], "rows": rows,
+                         "split": any(x.get("group_ru") for x in r["rows"])}
+        return out
+
+    def companies_compare_page(self):
+        data = self.companies_compare_data()
+        if not data:
+            return
+        title = "Сравнить страховые компании: премии, выплаты и другие цифры регулятора"
+        desc = ("Выберите до четырёх страховых компаний одной страны и сравните их показатели из последнего "
+                "отчёта регулятора: премии, доля рынка, выплаты, рост, активы и капитал.")
+        self.render("companies_compare.html", "/ru/companies/compare/", "ru", title, desc,
+                    [{"@type": "BreadcrumbList", "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Главная", "item": self.base + "/"},
+                        {"@type": "ListItem", "position": 2, "name": "Компании", "item": self.base + "/ru/companies/"},
+                        {"@type": "ListItem", "position": 3, "name": "Сравнение компаний", "item": self.base + "/ru/companies/compare/"}]}],
+                    alt={"ru": "/ru/companies/compare/", "en": "/ru/companies/compare/"},
+                    data=data, data_json=json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+
     # ---------- цифра недели ----------
     def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:
         """Одна цифра из свежего отчёта регулятора. Если за последние 7 дней пришёл новый отчёт — берём его,
@@ -856,7 +924,19 @@ class Site:
                         {"@type": "ListItem", "position": 1, "name": "Главная", "item": self.base + "/"},
                         {"@type": "ListItem", "position": 2, "name": "Сравнение рынков", "item": self.base + "/ru/compare/"}]}],
                     alt={"ru": "/ru/compare/", "en": "/ru/compare/"}, text_for_ai=text,
-                    data=data, default=default, period_words=period_words)
+                    data=data, default=default, period_words=period_words, **self.depth_table())
+
+    def depth_table(self) -> dict:
+        years = sorted({rows[0]["year"] for rows in self.depth.values() if rows}, reverse=True)
+        if not years:
+            return {"depth_rows": [], "depth_year": None, "missing_depth": ""}
+        y = years[0]
+        rows = [{**rr, "code": code, "name": self.cfg["countries"][code]["name_ru"]}
+                for code, lst in self.depth.items() for rr in lst if rr["year"] == y and code in self.cfg["countries"]]
+        rows.sort(key=lambda r: -(r["penetration"] or 0))
+        have = {r["code"] for r in rows}
+        miss = [c["name_ru"] for k, c in self.cfg["countries"].items() if k not in have and k in {f["country"] for f in self.facts}]
+        return {"depth_rows": rows, "depth_year": y, "missing_depth": ", ".join(miss)}
 
     # ---------- поиск в шапке ----------
     def find_index(self):
@@ -864,6 +944,7 @@ class Site:
         items = [{"t": c["name_ru"], "s": "Страна", "u": f"/ru/{code}/", "k": f"{code} {c.get('name_en', '')} {c['regulator_ru']}"}
                  for code, c in self.cfg["countries"].items()]
         items.append({"t": "Сравнение рынков в долларах", "s": "Раздел", "u": "/ru/compare/", "k": "compare usd доллар сравнение"})
+        items.append({"t": "Сравнить страховые компании", "s": "Раздел", "u": "/ru/companies/compare/", "k": "сравнение компаний compare companies"})
         for r in self.directory:
             names = {r["name"], r.get("short_name") or "", r.get("name_en") or "", (r["ranked"] or {}).get("name_full") or ""}
             items.append({"t": r.get("short_name") or r["name"], "s": "Компания · " + self.cfg["countries"].get(r["country"], {}).get("name_ru", ""),

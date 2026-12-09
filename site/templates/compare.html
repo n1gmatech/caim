@@ -46,6 +46,23 @@
 </section>
 {% endfor %}
 
+{% if depth_rows %}
+<h2 id="depth">Глубина рынков, {{ depth_year }} год</h2>
+<p class="sec-lead">Премии за полный год к ВВП и на одного жителя. Показаны страны, где есть годовой отчёт регулятора и официальные ВВП, население и инфляция за этот год.</p>
+<div class="scroll"><table class="t-cmp">
+  <thead><tr><th>Страна</th><th class="n">Премии к ВВП</th><th class="n">Премии на жителя, USD</th><th class="n">Рост премий</th><th class="n">Инфляция, дек. к дек.</th><th class="n">Рост за вычетом инфляции</th></tr></thead>
+  <tbody>{% for r in depth_rows %}<tr>
+    <td class="co"><a href="/ru/{{ r.code }}/#depth">{{ r.name }}</a></td>
+    <td class="n">{{ '%.2f'|format(r.penetration * 100)|replace('.', ',') }}%</td>
+    <td class="n">{{ '%.1f'|format(r.density_usd)|replace('.', ',') if r.density_usd else '—' }}</td>
+    <td class="n">{{ r.growth|spct }}</td>
+    <td class="n">{{ ('%.1f'|format(r.macro.cpi_dec_dec))|replace('.', ',') }}%</td>
+    <td class="n">{{ r.real_growth|spct }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="figfoot">Премии — по годовым отчётам регуляторов, ВВП, население и инфляция — по данным статведомств и центральных банков; ссылки на каждую цифру — на странице страны. Доллары — по курсу центрального банка на 31 декабря. {% if depth_rows|selectattr('code', 'equalto', 'kz')|list %}Для Казахстана взяты премии из таблицы Нацбанка РК; по данным АРРФР доля к ВВП ниже. {% endif %}{% if missing_depth %}{{ missing_depth }}: среди файлов регулятора, которые собирает сайт, годового итога за {{ depth_year }} год пока нет.{% endif %}</p>
+{% endif %}
+
 <section class="rules cmp-notes">
   <h2>Как читать сравнение</h2>
   <div class="rules-grid">

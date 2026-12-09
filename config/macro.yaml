@@ -1,0 +1,45 @@
+# Макропоказатели для расчёта глубины рынка: ВВП, население, инфляция.
+# Только официальная статистика (статведомства, центральные банки) со ссылкой на публикацию.
+# Если цифру сообщило СМИ со ссылкой на статведомство, это указано в поле source.
+# Обновляется вручную раз в год, когда статведомство публикует итоги года.
+#
+# gdp_million     — номинальный ВВП в текущих ценах, млн в национальной валюте
+# population      — постоянное население на 1 января следующего года (конец отчётного года)
+# cpi_dec_dec     — инфляция за год, декабрь к декабрю прошлого года, %
+years:
+  kz:
+    "2025":
+      gdp_million: 159608552.9
+      gdp_source: "Бюро национальной статистики РК, ВВП методом доходов за 2025 год"
+      gdp_url: "https://stat.gov.kz/ru/industries/economy/national-accounts/publications/509782/"
+      population: 20495975
+      population_date: "2026-01-01"
+      population_source: "Бюро национальной статистики РК, численность населения на 1 января 2026 г."
+      population_url: "https://stat.gov.kz/ru/industries/social-statistics/demography/spreadsheets/?name=19652"
+      cpi_dec_dec: 12.3
+      cpi_source: "Бюро национальной статистики РК, инфляция в 2025 году"
+      cpi_url: "https://stat.gov.kz/ru/news/inflyatsiya-v-respublike-kazakhstan-v-2025-godu/"
+  uz:
+    "2025":
+      gdp_million: 2126800000
+      gdp_source: "Нацкомстат Узбекистана, ВВП 2025 года после пересмотра в ноябре 2026 г. (до пересмотра — 1 849,7 трлн сумов); по сообщению UzDaily"
+      gdp_url: "https://www.uzdaily.uz/ru/v-uzbekistane-pereschitali-vvp-za-2017-2025-gody/"
+      population: 39023600
+      population_date: "2026-01-01"
+      population_source: "Нацкомстат Узбекистана, численность на 1 января 2026 г. после пересчёта по итогам переписи; по сообщению UzDaily"
+      population_url: "https://www.uzdaily.uz/ru/natskomstat-pereschital-naselenie-uzbekistana-s-2010-goda/"
+      cpi_dec_dec: 7.3
+      cpi_source: "Нацкомстат Узбекистана, социально-экономическое положение за январь–декабрь 2025 г."
+      cpi_url: "https://stat.uz/img/news/talil-2025-jil-yanvar-dekabr-ruscha-_p80763.pdf"
+  tj:
+    "2025":
+      gdp_million: 173000
+      gdp_source: "Агентство по статистике при Президенте РТ: ВВП 2025 года — 173 млрд сомони"
+      gdp_url: "https://www.stat.tj/?p=17077"
+      population: 10721000
+      population_date: "2026-01-01"
+      population_source: "Агентство по статистике при Президенте РТ, численность на 1 января 2026 г.; по сообщению «Азия-Плюс»"
+      population_url: "https://asiaplus.news/en/2026/02/20/population-of-tajikistan-increased-by-215000-in-2025/"
+      cpi_dec_dec: 3.5
+      cpi_source: "Национальный банк Таджикистана, обзор инфляции за декабрь 2025 г."
+      cpi_url: "https://nbt.tj/files/monetary_policy/2026/Обзор%20инфляции%20за%20декабрь%20%202025%20года.pdf"

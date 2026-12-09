@@ -35,6 +35,7 @@
   <div class="scroll"><table><thead><tr><th>Период</th>{% for k in cols %}<th class="n">{{ METRIC[k][0] }}</th>{% endfor %}</tr></thead>
   <tbody>{% for s in series|reverse %}<tr><td>{{ period_ru(s.period) }}</td>{% for k in cols %}<td class="n">{{ s.m.get(k)|fmt }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
   {{ figfoot(rk.facts.source, none, r.country, 'Суммы в млн ' ~ rk.facts.currency ~ ', нарастающим итогом с начала года') }}
+  <p class="cmp-link"><a href="/ru/companies/compare/#{{ r.country }}:{{ x.id }}">Сравнить с другими компаниями →</a></p>
 </section>
 {% endif %}
 {% else %}

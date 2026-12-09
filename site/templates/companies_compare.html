@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">Компании</a> / Сравнение</nav>
+<h1>Сравнить страховые компании</h1>
+<p class="lead">Выберите страну и до четырёх компаний. Цифры — из последнего отчёта регулятора этой страны, без оценок и баллов. Ссылку на выбранное сравнение можно отправить коллеге.</p>
+
+<div class="cco" id="cco">
+  <div class="cco-controls">
+    <label class="cco-field"><span>Страна</span>
+      <select id="cco-country">{% for code, d in data.items() %}<option value="{{ code }}">{{ d.name }} · {{ d.period_ru }}</option>{% endfor %}</select>
+    </label>
+    {% for i in range(4) %}
+    <label class="cco-field"><span>Компания {{ i + 1 }}</span><select class="cco-co" data-slot="{{ i }}"><option value="">—</option></select></label>
+    {% endfor %}
+  </div>
+  <div class="scroll"><table class="t-cmp cco-table" id="cco-table" aria-live="polite"></table></div>
+  <p class="figfoot" id="cco-foot"></p>
+  <div class="chart-tools"><button type="button" class="copy-link" id="cco-copy">Скопировать ссылку на сравнение</button></div>
+</div>
+
+<noscript><p>Для сравнения нужен JavaScript. Таблицы компаний по каждой стране: {% for code, d in data.items() %}<a href="/ru/{{ code }}/">{{ d.name }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p></noscript>
+
+<h2>Как читать</h2>
+<ul class="plain">
+  <li><b>Доля</b> — доля компании в премиях рынка{% for code, d in data.items() if d.split %}{% if loop.first %} (там, где регулятор делит компании на страхование жизни и общее страхование, — доля внутри своей группы){% endif %}{% endfor %}.</li>
+  <li><b>Уровень выплат</b> — выплаты, делённые на премии за тот же период. Это описание цифр, не оценка компании.</li>
+  <li><b>Рост премий</b> — к тому же периоду прошлого года, если у регулятора есть оба отчёта.</li>
+  <li>Сравнивать имеет смысл компании одной страны: у регуляторов разные формы отчётов и валюты.</li>
+</ul>
+<script type="application/json" id="cco-data">{{ data_json|safe }}</script>
+{% endblock %}

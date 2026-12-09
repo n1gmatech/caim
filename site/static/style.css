@@ -631,3 +631,21 @@ body.embed{background:var(--surface)}
 .emb .chart{padding:0;border:0;background:none}
 .emb-foot{margin:12px 0 0;font-size:12px;color:var(--ink-3)}
 .emb .bar-col{align-items:center}.emb .bar-val,.emb .bar-lab{text-align:center;font-size:12px;white-space:nowrap}.emb .bars{gap:6px}
+/* Премии по видам, глубина рынка */
+.t-cls .sharecol{min-width:200px}
+.sbar{display:inline-block;vertical-align:middle;width:120px;height:10px;margin-right:10px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--lapis);border-radius:3px;min-width:2px}
+.t-total td{font-weight:500;border-top:1px solid var(--line-strong)}
+.cls-hist{margin:12px 0 0}
+.cls-hist summary{cursor:pointer;color:var(--ink-2);font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.cls-hist[open] summary{margin-bottom:8px}
+@media (max-width:640px){.t-cls .sharecol{min-width:140px}.sbar{width:64px;margin-right:6px}}
+/* Сравнение компаний */
+.cco-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 20px}
+.cco-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+.cco-field select{min-height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:400 15px var(--sans);max-width:100%}
+.cco-table th.n a{color:var(--ink);font-weight:500}
+.cco-table td:first-child{color:var(--ink-2);min-width:180px}
+.cco-empty{color:var(--ink-3);padding:16px}
+ul.plain{padding-left:20px;max-width:72ch}ul.plain li{margin:6px 0}
+@media (max-width:640px){.cco-table td:first-child{min-width:120px}}
