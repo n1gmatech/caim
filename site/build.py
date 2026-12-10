@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import html
 import io
 import json
@@ -505,6 +506,7 @@ class Site:
         self.licenses_page()
         self.confirm_page()
         self.sample_profile_page()
+        self.admin_page()
         self.datasets(facts)
         self.seo_files()
         (OUT / "search-index.json").write_text(json.dumps(self.chunks, ensure_ascii=False), encoding="utf-8")
@@ -909,6 +911,63 @@ class Site:
                     r=r, cname="Образец", rk=None, types=TYPE_RU, series=[], METRIC=METRIC, lic=[], LIC_KIND=LIC_KIND,
                     reg_ids=set(), sample=True)
 
+    # ---------- админка ----------
+    def admin_page(self):
+        """/admin/: оболочка админки и снимок данных сайта на момент сборки. Доступ закрывает
+        functions/admin/_middleware.js (пароль); в sitemap и поиск по сайту не попадает."""
+        src = HERE / "admin"
+        if not src.exists():
+            return
+        dst = OUT / "admin"
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in src.iterdir():
+            if f.suffix in (".js", ".css"):
+                shutil.copy(f, dst / f.name)
+        ver = hashlib.sha256(b"".join(f.read_bytes() for f in sorted(src.iterdir()) if f.suffix in (".js", ".css"))).hexdigest()[:10]
+        raw_profiles = {}
+        pdir = CONTENT / "companies" / "profiles"
+        for f in sorted(pdir.glob("*.yaml")) if pdir.exists() else []:
+            raw_profiles[f.stem] = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        card = {r["id"] for r in self.directory}
+        companies = [{"id": c["id"], "name": c["name"], "short": c.get("short_name") or c["name"], "country": c["country"],
+                      "type": c.get("type"), "status": c.get("status"), "website": c.get("website"),
+                      "aliases": c.get("aliases") or [], "card": c["id"] in card,
+                      "ranked": any(d["id"] == c["id"] and d["ranked"] for d in self.directory)}
+                     for c in self.registry]
+        fresh = {}
+        for code in self.cfg["countries"]:
+            fs = [f for f in self.facts if f["country"] == code]
+            if not fs:
+                continue
+            last = max(fs, key=lambda f: period_key(f["period"]))
+            by_co = [f for f in fs if f.get("companies")]
+            fresh[code] = {"period": last["period"], "source": (last.get("source") or {}).get("title"),
+                           "url": (last.get("source") or {}).get("url"),
+                           "retrieved": max(((f.get("source") or {}).get("retrieved") or "") for f in fs)[:10],
+                           "companies_period": max(by_co, key=lambda f: period_key(f["period"]))["period"] if by_co else None}
+        arts = {k: [{"slug": a["slug"], "title": a["meta"].get("title", a["slug"]), "date": str(a["meta"].get("date", "")),
+                     "country": a["meta"].get("country"), "file": f"content/{k}/ru/{a['slug']}.md", "url": f"/ru/{k}/{a['slug']}/"}
+                    for a in self.articles[k]] for k in self.articles}
+        last_run = HERE.parent / "data" / "last_run.md"
+        data = {
+            "built": date.today().isoformat(),
+            "countries": {k: {"name": v["name_ru"], "regulator": v.get("regulator_ru")} for k, v in self.cfg["countries"].items()},
+            "types": {k or "": v for k, v in TYPE_RU.items()},
+            "companies": companies,
+            "registry_as_of": str((yaml.safe_load((CONTENT / "companies" / "registry.yaml").read_text(encoding="utf-8")) or {}).get("as_of", "")),
+            "profiles": raw_profiles,
+            "limits": {"description": profiles.LIMITS, "bio": profiles.BIO_LIMIT, "products": profiles.MAX_PRODUCTS,
+                       "banned": list(profiles.BANNED), "confirmed_days": profiles.CONFIRMED_DAYS},
+            "licenses": {"checked": self.licenses.get("checked"), "since": self.licenses.get("since"),
+                         "events": self.licenses["events"], "kinds": LIC_KIND},
+            "fresh": fresh,
+            "articles": arts,
+            "last_run": last_run.read_text(encoding="utf-8")[:4000] if last_run.exists() else "",
+            "contact_email": self.cfg["contact_email"],
+        }
+        (dst / "data.json").write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")
+        self.write("/admin/", self.env.get_template("admin.html").render(cfg=self.cfg, ver=ver))
+
     # ---------- цифра недели ----------
     def week_figure(self, today: date | None = None, exclude: str | None = None) -> dict | None:
         """Одна цифра из свежего отчёта регулятора. Если за последние 7 дней пришёл новый отчёт — берём его,
@@ -1122,8 +1181,8 @@ class Site:
         # robots: открыты все поисковые и ИИ-боты — нам нужно, чтобы нас цитировали
         bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot",
                 "Google-Extended", "Googlebot", "Bingbot", "YandexBot", "Applebot-Extended"]
-        (OUT / "robots.txt").write_text("".join(f"User-agent: {x}\nAllow: /\n\n" for x in bots) +
-                                        f"User-agent: *\nAllow: /\n\nSitemap: {b}/sitemap.xml\n", encoding="utf-8")
+        (OUT / "robots.txt").write_text("".join(f"User-agent: {x}\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\n" for x in bots) +
+                                        f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: {b}/sitemap.xml\n", encoding="utf-8")
         # llms.txt — краткая карта для языковых моделей
         lines = [f"# {self.cfg['brand']}", "", f"> {self.cfg['tagline_en']}. {self.cfg['tagline_ru']}.", "",
                  "Data is normalized from official regulator publications; every figure links to its source document.",
@@ -1168,6 +1227,7 @@ class Site:
                                       # не immutable: сразу после деплоя край CDN может на минуту отдать прежний файл
                                       # под новым ?v= — тогда ошибка живёт не год, а час
                                       "/static/*\n  Cache-Control: public, max-age=3600\n"
+                                      "/admin/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n"
                                       "/data/*\n  Access-Control-Allow-Origin: *\n", encoding="utf-8")
 
 

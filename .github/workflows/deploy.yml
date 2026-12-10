@@ -24,10 +24,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_GITHUB_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
         run: |
           npx -y wrangler@4 pages project create caim --production-branch=main || true
           # секрет задаётся ДО публикации: Pages применяет секреты только к новым развёртываниям
           printf '%s' "$ANTHROPIC_API_KEY" | npx -y wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=caim
+          # админка /admin/: пароль входа и токен GitHub для сохранения правок (если секреты заданы)
+          if [ -n "$ADMIN_PASSWORD" ]; then printf '%s' "$ADMIN_PASSWORD" | npx -y wrangler@4 pages secret put ADMIN_PASSWORD --project-name=caim; fi
+          if [ -n "$ADMIN_GITHUB_TOKEN" ]; then printf '%s' "$ADMIN_GITHUB_TOKEN" | npx -y wrangler@4 pages secret put ADMIN_GITHUB_TOKEN --project-name=caim; fi
           npx -y wrangler@4 pages deploy dist --project-name=caim --branch=main
       - name: Индексация и Telegram
         env:
