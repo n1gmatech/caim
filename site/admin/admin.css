@@ -203,3 +203,8 @@ dialog::backdrop{background:rgba(29,27,23,.35)}
   .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .seg button{white-space:nowrap;flex:none}
 }
+
+.th-sort{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.th-sort[aria-pressed="true"]{color:var(--ink);font-weight:500}
+.th-sort[aria-pressed="true"]::after{content:" ↓"}
+.tbl th.num,.tbl td.num{text-align:right}

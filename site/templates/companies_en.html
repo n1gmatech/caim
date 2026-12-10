@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/en/">{{ t.home }}</a> / {{ t.companies }}</nav>
+<div class="page-head">
+  <div>
+    <h1>Insurance companies of Central Asia</h1>
+    <p class="lead">Directory based on official regulator registers. Each company has a profile with licence status, regulator figures and licence history. Companies are listed by gross premiums; paid profiles do not change the order.</p>
+  </div>
+</div>
+{% for code, c in countries.items() %}
+{% set list = rows|selectattr('country', 'equalto', code)|list %}
+{% if list %}
+<section class="dir-sec" id="{{ code }}">
+  <div class="sec-head"><h2>{{ c.name_en }}</h2><span class="muted">{{ list|rejectattr('status', 'equalto', 'revoked')|list|length }} active · register: {{ REG_EN.get(code, '') }}</span></div>
+  <div class="scroll">
+  <table class="dir">
+    <thead><tr><th>Company</th><th>Type</th><th class="n">Premiums, {{ c.currency }}</th><th class="n">Share</th><th>Licence</th></tr></thead>
+    <tbody>
+    {% for r in list %}{% set nm = r.short_name or r.name %}
+      <tr><td><a class="co" href="/en/companies/{{ r.id }}/">{{ nm|translit if has_cyr(nm) else nm }}</a></td>
+        <td class="muted">{{ TYPE_EN.get(r.type, '—') if r.type else '—' }}</td>
+        <td class="n">{% if r.ranked %}{{ (r.ranked.metrics.premiums|compact_en('million'))|join(' ') }}{% else %}—{% endif %}</td>
+        <td class="n">{{ r.ranked.raw.scale|pct_en if r.ranked else '—' }}</td>
+        <td>{% if r.status == 'active' %}<span class="st st-ok">Active</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Suspended</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Revoked</span>{% else %}—{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

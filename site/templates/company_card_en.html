@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block main %}
+<nav class="crumbs"><a href="/en/">{{ t.home }}</a> / <a href="/en/companies/">{{ t.companies }}</a> / <a href="/en/companies/#{{ r.country }}">{{ c.name_en }}</a></nav>
+{% set pr = r.profile %}
+<div class="card-head{{ ' card-head-prof' if pr and pr.logo else '' }}">
+  <div{% if pr and pr.logo %} class="card-head-logo"{% endif %}>
+    {% if pr and pr.logo %}<img class="co-logo" src="{{ pr.logo|url }}" alt="{{ shown }} logo" width="88" height="88" loading="lazy">{% endif %}
+    <div>
+    <div class="card-meta"><span class="chip">{{ c.name_en }}</span><span>{{ TYPE_EN.get(r.type, 'insurance company') }}</span>
+      {% if r.status == 'active' %}<span class="st st-ok">Licence active</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Licence suspended</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Licence revoked</span>{% endif %}</div>
+    <h1>{{ shown }}</h1>
+    <p class="muted" lang="ru">{{ r.name|rq }}</p>
+    {% if pr %}<p class="conf-mark{{ '' if pr.fresh else ' conf-old' }}">{% if pr.fresh %}Details confirmed by the company on {{ date_en(pr.confirmed) }}{% else %}Company details as of {{ date_en(pr.confirmed) }}, not updated for over a year{% endif %}</p>{% endif %}
+    </div>
+  </div>
+  <dl class="facts">
+    {% set web = (pr.website if pr and pr.website else r.website) %}
+    {% if web %}<div><dt>Website</dt><dd><a href="{{ web|url }}" rel="nofollow" data-hit="site">{{ web|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
+    {% if pr and pr.phone %}<div><dt>Phone</dt><dd><a href="tel:{{ pr.phone|replace(' ', '') }}" data-hit="phone">{{ pr.phone }}</a></dd></div>{% endif %}
+    {% if pr and pr.email %}<div><dt>Email</dt><dd><a href="mailto:{{ pr.email }}" data-hit="email">{{ pr.email }}</a></dd></div>{% endif %}
+    {% if pr and pr.founded %}<div><dt>Founded</dt><dd>{{ pr.founded }}</dd></div>{% endif %}
+    {% if pr and pr.disclosure_url %}<div><dt>Disclosure</dt><dd><a href="{{ pr.disclosure_url|url }}" rel="nofollow">on company website</a></dd></div>{% endif %}
+    {% if r.source_url %}<div><dt>Register</dt><dd><a href="{{ r.source_url|url }}" rel="nofollow">{{ REG_EN.get(r.country, c.regulator_ru) }}</a></dd></div>{% endif %}
+  </dl>
+</div>
+
+{% if r.ranked %}
+{% set x = r.ranked %}
+<section class="figs">
+  <div class="figs-head"><h2>Regulator figures</h2><span class="muted"><a class="stamp" href="{{ rk.facts.source.url|url }}" rel="nofollow" title="{{ rk.facts.source.title }}" lang="ru">{{ rk.facts.source.title.split(' — ')[0] }}</a> · {{ period_en(rk.period) }}</span></div>
+  <div class="figs-grid">
+    <div class="fig"><div class="fig-label">Gross premiums</div>{% set cv = x.metrics.premiums|compact_en(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">rank {{ x.rank }} of {{ x.of or rk.rows|length }} by premiums{{ " in its group" if x.group_ru else "" }}</div></div>
+    <div class="fig"><div class="fig-label">Claims ratio</div><div class="fig-num">{{ x.raw.payout_ratio|pct_en }}</div><div class="fig-sub">claims paid as a share of premiums</div></div>
+    <div class="fig"><div class="fig-label">Market share</div><div class="fig-num">{{ x.raw.scale|pct_en }}</div><div class="fig-sub">{{ 'within its group' if x.group_ru else 'by premiums' }}</div></div>
+    <div class="fig"><div class="fig-label">Period</div><div class="fig-num fig-num-sm">{{ period_en(rk.period) }}</div><div class="fig-sub">year to date</div></div>
+  </div>
+</section>
+{% if series %}
+<section class="card-sec">
+  <div class="sec-head"><h2>Figures by period</h2></div>
+  {% set cols = [] %}{% for k in ['premiums','claims_paid','net_premiums','net_claims','net_profit','assets','reserves','equity','liabilities','charter_capital'] %}{% for s in series if s.m.get(k) is not none %}{% if loop.first %}{% set _ = cols.append(k) %}{% endif %}{% endfor %}{% endfor %}
+  <div class="scroll"><table><thead><tr><th>Period</th>{% for k in cols %}<th class="n">{{ METRIC[k][1] }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for s in series|reverse %}<tr><td>{{ period_en(s.period) }}</td>{% for k in cols %}<td class="n">{{ s.m.get(k)|fmt_en }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  <p class="figfoot"><span>{{ rk.facts.currency }} million, year to date.</span> <span>Source: <a href="{{ rk.facts.source.url|url }}" rel="nofollow" lang="ru">{{ rk.facts.source.title }}</a></span><span class="figfoot-dl"> · <a href="/data/{{ r.country }}.csv">CSV</a> · <a href="/data/{{ r.country }}.json">JSON</a></span></p>
+</section>
+{% endif %}
+{% else %}
+<p class="note-line">{% if r.country == 'tj' %}The National Bank of Tajikistan does not publish figures by company{% else %}Figures will appear once the regulator publishes company-level reports{% endif %}</p>
+{% endif %}
+
+{% if lic %}
+<section class="card-sec lic-card">
+  <div class="sec-head"><h2>Licence decisions by the regulator</h2></div>
+  <ul class="lic-list">{% for e in lic %}<li><span class="lic-date">{{ e.date_text or date_en(e.date) }}</span> <span class="st {{ 'st-ok' if e.kind in ('issued', 'extended', 'resumed') else ('st-bad' if e.kind == 'revoked' else ('st-warn' if e.kind in ('suspended', 'partial') else 'st-neutral')) }}">{{ LIC_KIND_EN[e.kind] }}</span> <a href="{{ e.url|url }}" rel="nofollow">Regulator notice</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if pr and pr.tier == 'extended' and (pr.description_en or pr.ratings or pr.reports) %}
+<section class="pro" id="profile" aria-labelledby="pro-title">
+  <header class="pro-bar"><div><span class="pro-ad">Company-provided content · advertisement</span><h2 id="pro-title">Company profile</h2></div></header>
+  <div class="pro-grid">
+    <div class="pro-main">
+      {% if pr.description_en %}<div class="pro-blk"><div class="pro-h"><h3>About the company</h3></div><p class="prof-desc">{{ pr.description_en }}</p></div>{% endif %}
+      {% if pr.reports %}<div class="pro-blk"><div class="pro-h"><h3>Reports</h3></div>
+        <ul class="docs">{% for x in pr.reports %}<li><a href="{{ x.url|url }}" rel="nofollow"><span class="doc-ext">{{ 'PDF' if x.url.lower().endswith('.pdf') else 'WEB' }}</span><span class="doc-t">{{ x.title }}</span>{% if x.year %}<span class="doc-y">{{ x.year }}</span>{% endif %}</a></li>{% endfor %}</ul></div>{% endif %}
+    </div>
+    <aside class="pro-side">
+      {% if pr.ratings %}<div class="side-card"><h3>Ratings</h3>{% for x in pr.ratings %}<a class="rate" href="{{ x.url|url }}" rel="nofollow"><span class="rate-v">{{ x.rating }}</span><span class="rate-m"><b>{{ x.agency }}</b><span>{{ date_en(x.date) }}</span></span></a>{% endfor %}</div>{% endif %}
+    </aside>
+  </div>
+  <p class="pro-foot">Provided by the company. Regulator figures, table positions and licence decisions do not depend on the profile</p>
+</section>
+{% endif %}
+
+<aside class="note-box"><div><p>Full Russian version with news, analysis and company articles: <a href="/ru/companies/{{ r.id }}/" hreflang="ru">{{ (r.short_name or r.name)|rq }}</a></p></div></aside>
+{% endblock %}

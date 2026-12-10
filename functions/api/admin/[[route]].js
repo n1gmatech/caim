@@ -2,6 +2,7 @@
 // (чужая страница не сможет его отправить без разрешения CORS, которого нет).
 import {checkSession, gh, json, repoOf, toB64, fromB64, pathOk, FILE_RE, DIR_RE, LOGO_RE, imageKind,
         PIPELINE_CMDS} from "../../../lib/admin.js";
+import {report} from "../../../lib/stats.js";
 
 const MAX_LOGO = 512 * 1024;
 
@@ -15,7 +16,7 @@ export async function onRequest(ctx) {
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).host !== url.host) return json({error: "bad origin"}, 403);
   }
-  const needGh = !["questions", "ping"].includes(route);
+  const needGh = !["questions", "ping", "stats"].includes(route);
   if (needGh && !env.ADMIN_GITHUB_TOKEN) {
     return json({error: "Не задан ADMIN_GITHUB_TOKEN — без него админка только читает вопросы читателей", setup: true}, 503);
   }
@@ -139,6 +140,12 @@ const HANDLERS = {
       await gh(env, `${R(env)}/actions/workflows/pipeline.yml/dispatches`, {method: "POST", body: {ref: "main", inputs: {cmd: b.cmd}}});
     } else return json({error: "bad request"}, 400);
     return json({ok: true});
+  },
+
+  // Просмотры карточек и переходы с них (lib/stats.js)
+  "GET stats": async ({env}, url) => {
+    const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "30", 10) || 30, 1), 400);
+    return json(await report(env, days));
   },
 
   // Вопросы посетителей «Спросить CAIM» (KV QUESTIONS, хранятся 90 дней)

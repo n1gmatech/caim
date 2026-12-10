@@ -120,6 +120,77 @@ def signed_pct(v):
     return "—" if v is None else ("+" if v >= 0 else "−") + f"{abs(v) * 100:.1f}%".replace(".", ",")
 
 
+# ---------- английская версия карточек ----------
+TYPE_EN = {"life": "life insurance", "nonlife": "non-life insurance", "reinsurer": "reinsurer",
+           "broker": "insurance broker", "state": "state insurer", None: "insurance company"}
+LIC_KIND_EN = {"issued": "Licence issued", "extended": "Classes added", "reissued": "Licence reissued",
+               "suspended": "Suspended", "resumed": "Resumed", "revoked": "Revoked or terminated",
+               "partial": "Partly revoked"}
+REG_EN = {"kz": "Agency for Regulation and Development of the Financial Market (ARDFM)",
+          "uz": "National Agency for Prospective Projects (NAPP)",
+          "kg": "Financial Market Regulation and Supervision Service (Gosfinnadzor)",
+          "tj": "National Bank of Tajikistan", "tm": "Ministry of Finance and Economy of Turkmenistan"}
+_TR = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюяғқҳҷӣӯўңүөәұі",
+               ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u",
+                "f", "kh", "ts", "ch", "sh", "shch", "", "y", "", "e", "yu", "ya", "gh", "q", "h", "j", "i", "u", "o",
+                "ng", "u", "o", "a", "u", "i"]))
+
+
+def translit(s: str) -> str:
+    """Кириллица → латиница для английских страниц: «СК Халык» → «SK Khalyk». Латиница не меняется."""
+    out = []
+    for ch in str(s or ""):
+        lo = ch.lower()
+        t = _TR.get(lo)
+        if t is None:
+            out.append({"«": '"', "»": '"'}.get(ch, ch))
+        else:
+            out.append(t.capitalize() if ch != lo and t else t)
+    return "".join(out)
+
+
+def has_cyr(s) -> bool:
+    return bool(re.search(r"[а-яёА-ЯЁғқҳҷӣӯўңүөәұі]", str(s or "")))
+
+
+def fmt_en(v, digits=1):
+    if v is None:
+        return "—"
+    if isinstance(v, float):
+        return f"{v:,.{digits}f}"
+    return f"{int(v):,}"
+
+
+def pct_en(v):
+    return "—" if v is None else f"{v * 100:.1f}%"
+
+
+def compact_en(v, unit):
+    if v is None:
+        return "—", ""
+    x = float(v) * SCALE.get(unit or "one", 1)
+    for lim, lab in ((1e12, "trn"), (1e9, "bn"), (1e6, "m"), (1e3, "k")):
+        if abs(x) >= lim:
+            y = x / lim
+            d = 2 if y < 10 else 1 if y < 100 else 0
+            return f"{y:,.{d}f}", lab
+    return fmt_en(x), ""
+
+
+def period_en(p) -> str:
+    """«2026-Q3» → «9M 2026»: отчётность нарастающим итогом с начала года."""
+    y, _, r = str(p or "").partition("-")
+    return {"Q1": f"Q1 {y}", "Q2": f"H1 {y}", "H1": f"H1 {y}", "Q3": f"9M {y}", "Q4": f"FY {y}", "H2": f"FY {y}",
+            "": f"FY {y}"}.get(r, str(p))
+
+
+def date_en(d) -> str:
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(d or ""))
+    if not m:
+        return str(d or "")
+    return f"{int(m.group(3))} {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m.group(2)) - 1]} {m.group(1)}"
+
+
 LEGAL = re.compile(r"^(ЗАО|ОАО|АО|ООО|ОсОО|ЧСК|ГУП|ГУ|ПАО|АҶ|ҶСК|ҶДММ|СП ООО|AJ|MChJ|QK)\s+", re.I)
 
 
@@ -417,7 +488,9 @@ class Site:
         self.env = Environment(loader=FileSystemLoader(HERE / "templates"),
                                autoescape=select_autoescape(["html"]))
         self.env.filters.update(fmt=fmt, pct=pct, spct=signed_pct, tojson_ld=json_ld, url=safe_url,
-                                rq=ru_quotes, compact=lambda v, u: compact(v, u), cmp=lambda v, u: " ".join(compact(v, u)).strip())
+                                rq=ru_quotes, compact=lambda v, u: compact(v, u), cmp=lambda v, u: " ".join(compact(v, u)).strip(),
+                                fmt_en=fmt_en, pct_en=pct_en, compact_en=compact_en, translit=translit)
+        self.env.globals.update(period_en=period_en, date_en=date_en, has_cyr=has_cyr)
         # Версия статики: /static/* кэшируется навсегда, поэтому меняем адрес при каждом изменении файлов.
         import hashlib
         self.env.globals["asset_v"] = hashlib.sha256(b"".join(
@@ -482,6 +555,11 @@ class Site:
         self.events = load_events()
         self.registry = load_registry()
         self.licenses = load_licenses({r["id"] for r in self.registry})
+        reg_ids = {c["id"] for c in self.registry}
+        for a in self.articles["posts"]:
+            cid = a["meta"].get("company_id")
+            if cid and cid not in reg_ids:
+                raise ValueError(f"content/posts/ru/{a['slug']}.md: company_id {cid} нет в реестре")
         self.directory = self.build_directory()
         # одна страница на компанию — карточка в каталоге; таблицы стран ведут на неё
         self.card_of = {(d["country"], d["ranked"]["id"]): d["id"] for d in self.directory if d["ranked"]}
@@ -724,8 +802,12 @@ class Site:
                     og.article_card(OUT / pic.lstrip("/"), kind=label, title=a["meta"].get("title", a["slug"]),
                                     date=date_ru(a["meta"].get("date")),
                                     code=code if code in art.ORDER else None)
+                if kind == "posts":
+                    cos = [c for c in self.registry if c["id"] == a["meta"].get("company_id")]
+                else:
+                    cos = [c for c in self.registry if mentions(a, c)][:6]
                 self.render("article.html", p, "ru", a["meta"].get("title", a["slug"]), desc, ld,
-                            alt={"ru": p, "en": p}, text_for_ai=a["md"], a=a, kind=kind, label=label,
+                            alt={"ru": p, "en": p}, text_for_ai=a["md"], a=a, kind=kind, label=label, cos=cos,
                             og_image=pic, partner_key=a["meta"].get("country") if kind == "news" else None)
             self.render("list.html", f"/ru/{kind}/", "ru", label, f"{label} CAIM", [],
                         alt={"ru": f"/ru/{kind}/", "en": f"/ru/{kind}/"}, items=items, kind=kind, label=label)
@@ -745,7 +827,9 @@ class Site:
             prof = profiles.view(profs[c["id"]]) if c["id"] in profs else None
             rows.append({**c, "ranked": match, "profile": prof,
                          "featured": bool(prof and prof["tier"] == "extended"),
-                         "news": [a for a in self.articles["news"] if mentions(a, c)][:6]})
+                         "news": [a for a in self.articles["news"] if mentions(a, c)][:6],
+                         "posts": [a for a in self.articles["posts"] if a["meta"].get("company_id") == c["id"]][:6],
+                         "analysis": [{"kind": k, "a": a} for k in ("reviews", "guides") for a in self.articles[k] if mentions(a, c)][:4]})
         # Компании из отчётов регулятора, которых нет в реестре (реестр ещё не загружен) — тоже в каталог
         known = {(r["country"], r["ranked"]["id"]) for r in rows if r["ranked"]}
         for code, rs in ranked.items():
@@ -754,7 +838,8 @@ class Site:
                     rows.append({"id": f"{code}-{x['id']}", "name": x["name"], "short_name": x["name"], "country": code,
                                  "type": None, "website": None, "status": "active", "source_url": None,
                                  "ranked": x, "profile": None, "featured": False,
-                                 "news": [a for a in self.articles["news"] if mentions(a, {"name": x["name"], "short_name": x["name"]})][:6]})
+                                 "news": [a for a in self.articles["news"] if mentions(a, {"name": x["name"], "short_name": x["name"]})][:6],
+                                 "posts": [], "analysis": []})
         order = list(self.cfg["countries"])
         # Как и в таблицах стран — по размеру премий; компании без отчётности — по алфавиту ниже.
         # Платный профиль место в списке не меняет.
@@ -776,7 +861,7 @@ class Site:
         text = " ".join(f"{r['name']} ({self.cfg['countries'].get(r['country'], {}).get('name_ru', '')})." for r in self.directory)
         self.render("companies.html", "/ru/companies/", "ru", title, desc,
                     [{"@type": "ItemList", "numberOfItems": len(self.directory)}],
-                    alt={"ru": "/ru/companies/", "en": "/ru/companies/"}, text_for_ai=text,
+                    alt={"ru": "/ru/companies/", "en": "/en/companies/"}, text_for_ai=text,
                     rows=self.directory, counts=self.directory_counts(), types=TYPE_RU)
         for r in self.directory:
             p = f"/ru/companies/{r['id']}/"
@@ -803,12 +888,53 @@ class Site:
                      f"{' (' + x['group_ru'].lower() + ')' if x.get('group_ru') else ''} за {period_words(rk['period'])}, "
                      f"уровень выплат {pct(x['raw']['payout_ratio'])}. Лицензия, история показателей, новости.")
             self.render("company_card.html", p, "ru", f"{r.get('short_name') or r['name']} — карточка компании", d, ld,
-                        alt={"ru": p, "en": p}, text_for_ai=d + (" Сведения компании: " + r["profile"]["description_ru"] if r["profile"] and r["profile"]["description_ru"] else ""),
+                        alt={"ru": p, "en": f"/en/companies/{r['id']}/"}, text_for_ai=d + (" Сведения компании: " + r["profile"]["description_ru"] if r["profile"] and r["profile"]["description_ru"] else ""),
                         r=r, cname=cname, rk=rk, types=TYPE_RU, series=series, METRIC=METRIC,
                         lic=[e for e in self.licenses["events"] if e.get("company_id") == r["id"]], LIC_KIND=LIC_KIND,
                         reg_ids={c["id"] for c in self.registry},
                         og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
+        self.companies_pages_en()
+
+    def companies_pages_en(self):
+        """Английский каталог и карточки: те же данные регулятора, подписи и числа по-английски."""
+        en_name = lambda r: (r.get("short_name") or r["name"])
+        title = "Insurance companies of Central Asia: directory based on regulator registers"
+        desc = ("All licensed insurers, reinsurers and brokers of Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan "
+                "and Turkmenistan, with regulator figures and licence history.")
+        self.render("companies_en.html", "/en/companies/", "en", title, desc,
+                    [{"@type": "ItemList", "numberOfItems": len(self.directory)}],
+                    alt={"ru": "/ru/companies/", "en": "/en/companies/"},
+                    text_for_ai=" ".join(f"{translit(en_name(r))} ({self.cfg['countries'].get(r['country'], {}).get('name_en', '')})." for r in self.directory),
+                    rows=self.directory, TYPE_EN=TYPE_EN, REG_EN=REG_EN)
+        for r in self.directory:
+            p = f"/en/companies/{r['id']}/"
+            c = self.cfg["countries"].get(r["country"], {})
+            name = en_name(r)
+            shown = translit(name) if has_cyr(name) else name
+            rk = self.ranks.get(r["country"])
+            series = []
+            if r["ranked"]:
+                for f in sorted((f for f in self.facts if f["country"] == r["country"]), key=lambda f: period_key(f["period"])):
+                    for comp in f["companies"]:
+                        if comp.get("id") == r["ranked"]["id"]:
+                            series.append({"period": f["period"], "m": comp.get("metrics") or {}})
+            d = f"{shown} — {TYPE_EN.get(r.get('type'), 'insurance company')}, {c.get('name_en', '')}. Licence status"
+            if r["ranked"]:
+                x = r["ranked"]
+                d += (f", rank {x['rank']} of {x.get('of') or len(rk['rows'])} by gross premiums for {period_en(rk['period'])}, "
+                      f"claims ratio {pct_en(x['raw']['payout_ratio'])}")
+            d += ", regulator figures and licence history."
+            pr = r["profile"] or {}
+            web = pr.get("website") or r.get("website")
+            ld = [{"@type": "Organization", "name": shown, "alternateName": r["name"], **({"url": web} if web else {}),
+                   "address": {"@type": "PostalAddress", "addressCountry": r["country"].upper()}}]
+            self.render("company_card_en.html", p, "en", f"{shown} — company profile", d, ld,
+                        alt={"ru": f"/ru/companies/{r['id']}/", "en": p},
+                        text_for_ai=d + (" " + pr["description_en"] if pr.get("description_en") else ""),
+                        r=r, c=c, shown=shown, rk=rk, series=series, METRIC=METRIC, TYPE_EN=TYPE_EN, REG_EN=REG_EN,
+                        LIC_KIND_EN=LIC_KIND_EN, lic=[e for e in self.licenses["events"] if e.get("company_id") == r["id"]],
+                        og_image=f"/og/{r['country']}.png" if (OUT / "og" / f"{r['country']}.png").exists() else None)
 
     # ---------- сравнение компаний ----------
     def companies_compare_data(self) -> dict:
@@ -1274,11 +1400,27 @@ def match_rows(regs: list[dict], ranked: list[dict]) -> dict:
     return out
 
 
+_GEO = {"казахстан", "узбекистан", "кыргызстан", "киргизия", "таджикистан", "туркменистан", "kazakhstan",
+        "uzbekistan", "kyrgyzstan", "tajikistan", "turkmenistan", "азия", "central asia"}
+
+
 def mentions(article: dict, reg: dict) -> bool:
-    b = _norm(reg.get("short_name") or reg.get("name") or "")
-    if len(b) < 4:
-        return False
-    return b in _norm(article["meta"].get("title", "") + " " + article["md"][:4000])
+    """Компания упомянута в материале: название целым словом, не совпадающее с названием страны
+    («СК Кыргызстан» не должна находиться в каждой новости о Кыргызстане, Omad — в Nomad)."""
+    ac = article["meta"].get("country")
+    if ac and reg.get("country") and ac in ("kz", "uz", "kg", "tj", "tm") and ac != reg["country"]:
+        return False  # материал о другой стране: одноимённые компании («НСК» есть в KZ и KG) не путаем
+    text = None
+    for raw in [reg.get("short_name") or reg.get("name") or "", *(reg.get("aliases") or [])]:
+        b = _norm(raw)
+        # аббревиатура из трёх заглавных («НСК») — тоже имя; прочие короткие слова слишком общие
+        if b in _GEO or len(b) < 3 or (len(b) == 3 and (not ac or not re.fullmatch(r"[A-ZА-ЯЁ]{3}", raw.strip()))):
+            continue
+        if text is None:
+            text = _norm(article["meta"].get("title", "") + " " + article["md"][:4000])
+        if re.search(r"(?<![\w])" + re.escape(b) + r"(?![\w])", text):
+            return True
+    return False
 
 
 def load_events() -> list[dict]:

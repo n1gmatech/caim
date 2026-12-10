@@ -293,3 +293,12 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
     })));
   });
 })();
+// Переходы с карточки компании (сайт, телефон, почта) — для отчёта компании; без cookies
+(() => {
+  const m = location.pathname.match(/^\/(ru|en)\/companies\/([a-z0-9][a-z0-9-]+)\/$/);
+  if (!m || !navigator.sendBeacon) return;
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[data-hit]");
+    if (a) navigator.sendBeacon("/api/hit", JSON.stringify({id: m[2], ev: a.dataset.hit}));
+  });
+})();

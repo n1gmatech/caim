@@ -137,7 +137,7 @@
     const parts = p.split("/").filter(Boolean);
     return {name: parts[0] || "home", arg: parts.slice(1).join("/"), qs: new URLSearchParams(qs || "")};
   }
-  const TITLES = {home: "Обзор", profiles: "Профили компаний", licenses: "Лицензии", questions: "Вопросы читателей", content: "Материалы", files: "Файлы и настройки"};
+  const TITLES = {home: "Обзор", profiles: "Профили компаний", stats: "Статистика карточек", licenses: "Лицензии", questions: "Вопросы читателей", content: "Материалы", files: "Файлы и настройки"};
   let dirty = false;
   window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   let lastHash = location.hash;
@@ -151,7 +151,7 @@
     $$(".side-nav a").forEach(a => { if (a.dataset.nav === r.name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#title").textContent = TITLES[r.name] || "Обзор";
     $("#side").classList.remove("open");
-    const fn = {home: viewHome, profiles: r.arg ? viewProfile : viewProfiles, licenses: viewLicenses, questions: viewQuestions,
+    const fn = {home: viewHome, profiles: r.arg ? viewProfile : viewProfiles, stats: viewStats, licenses: viewLicenses, questions: viewQuestions,
                 content: viewContent, files: viewFiles}[r.name] || viewHome;
     try { await fn(r); } catch (e) { view.innerHTML = `<p class="empty">Не получилось: ${esc(e.message)}</p>`; }
   }
@@ -171,7 +171,7 @@
       <div class="card stat"><dt>Профили компаний</dt><dd>${profs.length}</dd><div class="sub">из ${d.companies.length} в реестре · расширенных ${ext}</div></div>
       <div class="card stat"><dt>Требуют внимания</dt><dd>${att.length}</dd><div class="sub">PR, сроки профилей, публикация</div></div>
       <div class="card stat"><dt>Вопросы за 7 дней</dt><dd>${qn ?? "—"}</dd><div class="sub">${S.q ? `всего за 90 дней ${S.q.total}` : "загружаю…"}</div></div>
-      <div class="card stat"><dt>Материалы</dt><dd>${Object.values(d.articles).reduce((a, b) => a + b.length, 0)}</dd><div class="sub">новостей ${d.articles.news.length} · обзоров ${d.articles.reviews.length}</div></div>
+      <a class="card stat" href="#/stats" style="color:inherit;text-decoration:none"><dt>Просмотры карточек · 7 дней</dt><dd id="home-views">${S.st[7] ? S.st[7].total.view : "—"}</dd><div class="sub" id="home-views-sub">${S.st[7] ? `переходов на сайты ${S.st[7].total.site || 0}` : "загружаю…"}</div></a>
     </dl>
     <div class="grid g-home" style="margin-top:20px">
       <section class="card c7"><div class="card-h"><h2>Нужно внимание</h2><span class="muted small">${att.length ? "" : "всё в порядке"}</span></div>
@@ -206,6 +206,7 @@
     </div>`;
     $$("[data-merge]", view).forEach(b => b.addEventListener("click", () => mergePR(att[+b.dataset.merge].pr)));
     $$("[data-run]", view).forEach(b => b.addEventListener("click", () => runWf(b.dataset.run, b.dataset.run === "pipeline" ? $("#pcmd").value : null, b)));
+    if (!S.st[7]) loadStats(7).then(st => { const a = $("#home-views"), b = $("#home-views-sub"); if (a) a.textContent = st.unavailable ? "—" : st.total.view; if (b) b.textContent = st.unavailable ? "счётчик не подключён" : `переходов на сайты ${st.total.site || 0}`; }).catch(() => {});
     if (!S.q) loadQuestions().then(() => { const el = $("#home-q"); if (el) el.innerHTML = qSpark() + qLast(5); badges(); }).catch(() => { const el = $("#home-q"); if (el) el.innerHTML = '<p class="muted">Вопросы недоступны</p>'; });
   }
 
@@ -377,6 +378,7 @@
         <ul class="issues" id="pissues"></ul></div></div>
       <div class="card"><details><summary class="card-h" style="cursor:pointer;border:0"><h2>Файл профиля</h2><span class="mono muted">YAML</span></summary>
         <div class="card-b"><textarea class="yaml" id="pyaml" readonly></textarea><p class="small muted" style="margin:8px 0 0"><a href="#/files?path=${encodeURIComponent(P.path)}">Править как текст</a></p></div></details></div>
+      <div class="card"><div class="card-h"><h2>Статистика за 90 дней</h2><a class="small" href="#/stats">все →</a></div><div class="card-b" id="pstat"><p class="muted small">Загружаю…</p></div></div>
       <div class="card"><div class="card-h"><h2>История</h2></div><div class="card-b" id="phist"><p class="muted small">Загружаю…</p></div></div>
     </aside></div>`;
     const form = $("#pform");
@@ -391,6 +393,13 @@
     $("#psave").addEventListener("click", saveProfile);
     $("#ppaste").addEventListener("click", pasteFromEmail);
     refreshSide();
+    loadStats(90).then(st => {
+      const x = st.companies[P.id] || {view: 0, site: 0, phone: 0, email: 0};
+      const el = $("#pstat"); if (!el) return;
+      el.innerHTML = `<div class="row" style="gap:20px"><div><b class="num" style="font-size:22px;font-weight:500">${x.view}</b><div class="li-meta">просмотров</div></div><div><b class="num" style="font-size:22px;font-weight:500">${x.site || 0}</b><div class="li-meta">на сайт</div></div><div><b class="num" style="font-size:22px;font-weight:500">${(x.phone || 0) + (x.email || 0)}</b><div class="li-meta">звонки · почта</div></div></div>
+        ${x.view ? '<button class="btn btn-s" id="prep" style="margin-top:12px">Отчёт для компании</button>' : ""}`;
+      const b = $("#prep"); if (b) b.addEventListener("click", () => companyReport(P.id, 90));
+    }).catch(() => { const el = $("#pstat"); if (el) el.innerHTML = '<p class="muted small">Нет данных</p>'; });
     api("history?path=" + encodeURIComponent(P.path)).then(h => {
       $("#phist").innerHTML = h.items.length ? `<ul class="issues">${h.items.map(x => `<li><div><div>${esc(x.msg)}</div><div class="li-meta">${esc(x.author)} · ${ago(x.date)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.sha)}</a></div></div></li>`).join("")}</ul>` : '<p class="muted small">Файл ещё не сохранялся</p>';
     }).catch(() => { $("#phist").innerHTML = '<p class="muted small">Нет данных</p>'; });
@@ -637,6 +646,85 @@
     } catch (e) { toast(e.message, true); }
   }
 
+  // ======================= Статистика карточек =======================
+  const sf = {days: 30, country: "all", only: "seen", sort: "view"};
+  S.st = {};
+  async function loadStats(days) { if (!S.st[days]) S.st[days] = await api("stats?days=" + days); return S.st[days]; }
+  const COUNTRY_RU = {KZ: "Казахстан", UZ: "Узбекистан", KG: "Кыргызстан", TJ: "Таджикистан", TM: "Туркменистан", RU: "Россия", US: "США", GB: "Великобритания",
+    DE: "Германия", CN: "Китай", TR: "Турция", AE: "ОАЭ", CH: "Швейцария", FR: "Франция", NL: "Нидерланды", XX: "не определена"};
+  const ccName = c => COUNTRY_RU[c] || c;
+  const topC = (o, n = 3) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n);
+
+  async function viewStats() {
+    view.innerHTML = '<p class="loading">Считаю просмотры…</p>';
+    const st = await loadStats(sf.days), d = S.data, all = profilesAll();
+    if (st.unavailable) { view.innerHTML = '<div class="setup"><h2>Хранилище счётчика не подключено</h2><p>Нужен KV QUESTIONS или STATS в настройках Cloudflare Pages.</p></div>'; return; }
+    const rows = d.companies.map(c => ({c, x: st.companies[c.id] || {view: 0, site: 0, phone: 0, email: 0, c: {}, l: {}}}))
+      .filter(r => (sf.country === "all" || r.c.country === sf.country) && (sf.only === "all" || (sf.only === "prof" && all[r.c.id]) || (sf.only === "seen" && r.x.view)))
+      .sort((a, b) => (b.x[sf.sort] || 0) - (a.x[sf.sort] || 0) || a.c.short.localeCompare(b.c.short, "ru"));
+    const days = [];
+    for (let i = sf.days - 1; i >= 0; i--) { const k = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push([k, st.daily[k] || 0]); }
+    const max = Math.max(1, ...days.map(x => x[1]));
+    const seen = Object.values(st.companies).filter(x => x.view).length;
+    const head = (k, t) => `<th class="num"><button type="button" class="th-sort" data-sort="${k}" aria-pressed="${sf.sort === k}">${t}</button></th>`;
+    view.innerHTML = `<div class="tools">
+      <div class="seg" role="group" aria-label="Период">${[[7, "7 дней"], [30, "30 дней"], [90, "90 дней"], [365, "Год"]].map(([v, t]) => `<button type="button" data-days="${v}" aria-pressed="${sf.days === v}">${t}</button>`).join("")}</div>
+      <div class="seg" role="group">${[["all", "Все"], ...CC.map(c => [c, d.countries[c].name])].map(([v, t]) => `<button type="button" data-sc="${v}" aria-pressed="${sf.country === v}">${t}</button>`).join("")}</div>
+      <div class="seg" role="group">${[["all", "Все компании"], ["seen", "С просмотрами"], ["prof", "С профилем"]].map(([v, t]) => `<button type="button" data-so="${v}" aria-pressed="${sf.only === v}">${t}</button>`).join("")}</div>
+      <span class="spacer"></span><button class="btn" id="stcsv">Скачать CSV</button></div>
+    <dl class="stats" style="margin-bottom:20px">
+      <div class="card stat"><dt>Просмотры карточек</dt><dd>${st.total.view}</dd><div class="sub">с ${dRu(st.since)} · ${seen} компаний</div></div>
+      <div class="card stat"><dt>Переходы на сайт компании</dt><dd>${st.total.site || 0}</dd><div class="sub">${st.total.view ? ((st.total.site || 0) / st.total.view * 100).toFixed(1).replace(".", ",") + "% от просмотров" : "—"}</div></div>
+      <div class="card stat"><dt>Звонки и письма</dt><dd>${(st.total.phone || 0) + (st.total.email || 0)}</dd><div class="sub">нажатия на телефон и почту</div></div>
+      <div class="card stat"><dt>В среднем в день</dt><dd>${Math.round(st.total.view / sf.days * 10) / 10}</dd><div class="sub">просмотров за ${sf.days} дн</div></div>
+    </dl>
+    <section class="card" style="margin-bottom:20px"><div class="card-h"><h2>Просмотры по дням</h2><span class="muted small">без ботов и без редакции</span></div>
+      <div class="card-b"><div class="spark" style="height:120px" role="img" aria-label="Просмотры карточек по дням">${days.map(([k, n], i) => `<i class="${i === days.length - 1 ? "today" : ""}" style="height:${Math.max(2, n / max * 100)}%" title="${k}: ${n}"></i>`).join("")}</div>
+      <div class="spark-x"><span>${dRu(days[0][0])}</span><span>сегодня</span></div></div></section>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Компания</th><th class="hide-m">Профиль</th>${head("view", "Просмотры")}${head("site", "На сайт")}<th class="num hide-m">Телефон · почта</th><th class="hide-m">Откуда читают</th><th></th></tr></thead><tbody>
+      ${rows.slice(0, 300).map(({c, x}) => `<tr><td class="co"><b><a href="/ru/companies/${esc(c.id)}/" target="_blank" rel="noopener">${esc(c.short)}</a></b><span>${esc(d.countries[c.country]?.name || c.country)}</span></td>
+        <td class="hide-m">${tierBadge(all[c.id])}</td><td class="num">${x.view}</td><td class="num">${x.site || 0}</td><td class="num hide-m">${(x.phone || 0) + (x.email || 0)}</td>
+        <td class="hide-m small">${topC(x.c).map(([k, n]) => `${esc(ccName(k))} ${n}`).join(" · ") || '<span class="muted">—</span>'}</td>
+        <td>${x.view ? `<button class="btn btn-s" data-rep="${esc(c.id)}">Отчёт</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">Нет данных</td></tr>'}
+    </tbody></table></div>
+    <p class="small muted">Счёт ведётся с запуска счётчика: каждый открытый просмотр карточки (по-русски и по-английски) и нажатия на сайт, телефон и почту. Без cookies и без данных о посетителях; боты, предзагрузка и вошедшая в админку редакция не считаются. Страна — по сети посетителя.</p>`;
+    $$("[data-days]", view).forEach(b => b.addEventListener("click", () => { sf.days = +b.dataset.days; viewStats(); }));
+    $$("[data-sc]", view).forEach(b => b.addEventListener("click", () => { sf.country = b.dataset.sc; viewStats(); }));
+    $$("[data-so]", view).forEach(b => b.addEventListener("click", () => { sf.only = b.dataset.so; viewStats(); }));
+    $$("[data-sort]", view).forEach(b => b.addEventListener("click", () => { sf.sort = b.dataset.sort; viewStats(); }));
+    $$("[data-rep]", view).forEach(b => b.addEventListener("click", () => companyReport(b.dataset.rep, sf.days)));
+    $("#stcsv").addEventListener("click", () => {
+      const out = [["id", "компания", "страна", "просмотры", "переходы на сайт", "телефон", "почта", "русская версия", "английская версия", "страны читателей"],
+        ...rows.map(({c, x}) => [c.id, c.short, c.country, x.view, x.site || 0, x.phone || 0, x.email || 0, x.l.ru || 0, x.l.en || 0, topC(x.c, 10).map(([k, n]) => `${k} ${n}`).join("; ")])];
+      const csv = "\ufeff" + out.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = `statistika-kartochek-${sf.days}d-${today()}.csv`; a.click();
+    });
+  }
+
+  // Отчёт для компании: печатная страница (сохранить как PDF из браузера)
+  async function companyReport(id, days) {
+    const st = await loadStats(days), c = company(id), x = st.companies[id] || {view: 0, site: 0, phone: 0, email: 0, c: {}, l: {}};
+    const w = window.open("", "_blank");
+    if (!w) { toast("Браузер не дал открыть окно отчёта — разрешите всплывающие окна", true); return; }
+    const rowsC = topC(x.c, 10).map(([k, n]) => `<tr><td>${esc(ccName(k))}</td><td class="n">${n}</td><td class="n">${x.view ? Math.round(n / x.view * 100) : 0}%</td></tr>`).join("");
+    w.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Отчёт CAIM — ${esc(c.short)}</title><style>
+      body{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:#1d1b17;max-width:720px;margin:40px auto;padding:0 24px}
+      h1{font:600 26px/1.25 "Source Serif 4",Georgia,serif;margin:0 0 4px}.m{color:#6f6a60;font-size:13px}
+      .k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.k div{border:1px solid #ddd8ce;border-radius:12px;padding:14px 16px}
+      .k b{display:block;font-size:28px;font-weight:500}.k span{font-size:13px;color:#57534b}
+      table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:8px 0;border-bottom:1px solid #e7e3da;text-align:left;font-size:14px}.n{text-align:right}
+      h2{font:600 17px "Source Serif 4",Georgia,serif;margin:28px 0 4px}footer{margin-top:32px;font-size:12px;color:#6f6a60}button{margin-top:16px}@media print{button{display:none}}
+    </style></head><body>
+      <div class="m">Central Asia Insurance Market · centralasiainsurance.org</div>
+      <h1>${esc(c.short)}: карточка в каталоге</h1><div class="m">${esc(c.name)} · ${dRu(st.since)} — ${dRu(today())}</div>
+      <div class="k"><div><b>${x.view}</b><span>просмотров карточки</span></div><div><b>${x.site || 0}</b><span>переходов на сайт компании</span></div><div><b>${(x.phone || 0) + (x.email || 0)}</b><span>нажатий на телефон и почту</span></div></div>
+      <p>По-русски — ${x.l.ru || 0}, по-английски — ${x.l.en || 0} просмотров.</p>
+      ${rowsC ? `<h2>Откуда читают</h2><table><thead><tr><th>Страна</th><th class="n">Просмотры</th><th class="n">Доля</th></tr></thead><tbody>${rowsC}</tbody></table>` : ""}
+      <footer>Как считаем: открытия страницы карточки (/ru/ и /en/) без ботов и предзагрузки; нажатия на ссылки сайта, телефона и почты на карточке. Без cookies и без данных о посетителях. Страна определяется по сети посетителя. Ссылка на карточку: https://centralasiainsurance.org/ru/companies/${esc(id)}/</footer>
+      <button onclick="print()">Сохранить в PDF</button></body></html>`);
+    w.document.close();
+  }
+
   // ======================= Вопросы =======================
   const qf = {only: "all", q: ""};
   async function loadQuestions() { S.q = await api("questions?limit=1000"); return S.q; }
@@ -682,13 +770,13 @@
   }
 
   // ======================= Материалы =======================
-  const KIND = {news: "Новости", reviews: "Обзоры", guides: "Гайды", posts: "Колонки"};
+  const KIND = {news: "Новости", reviews: "Обзоры", guides: "Гайды", posts: "Статьи компаний"};
   const cf = {kind: "news", q: ""};
   function viewContent() {
     const d = S.data, list = (d.articles[cf.kind] || []).filter(a => !cf.q || a.title.toLowerCase().includes(cf.q.toLowerCase()));
     view.innerHTML = `<div class="tools"><div class="seg" role="group">${Object.entries(KIND).map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${cf.kind === k}">${t} <span class="muted">${(d.articles[k] || []).length}</span></button>`).join("")}</div>
       <input class="search" type="search" placeholder="Поиск по заголовку" value="${esc(cf.q)}" aria-label="Поиск по заголовку"><span class="spacer"></span>
-      <button class="btn btn-p" id="cnew">${ICON.plus}Новая ${cf.kind === "news" ? "новость" : "публикация"}</button></div>
+      <button class="btn btn-p" id="cnew">${ICON.plus}${cf.kind === "news" ? "Новая новость" : cf.kind === "posts" ? "Статья компании" : "Новая публикация"}</button></div>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Заголовок</th><th class="hide-m">Страна</th><th></th></tr></thead><tbody>
       ${list.map(a => `<tr><td class="num" style="white-space:nowrap">${dRu(a.date)}</td><td class="co"><b>${esc(a.title)}</b><span class="mono">${esc(a.slug)}</span></td>
         <td class="hide-m">${esc(d.countries[a.country]?.name || "")}</td>
@@ -705,13 +793,19 @@
   const slugify = s => s.toLowerCase().split("").map(c => TR[c] ?? c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "");
 
   async function newArticle() {
-    const d = await confirmDlg(cf.kind === "news" ? "Новая новость" : "Новая публикация", `<div class="f" style="margin-bottom:12px"><label for="na-t">Заголовок</label><input id="na-t"></div>
-      <div class="f"><label for="na-c">Страна</label><select id="na-c"><option value="">весь регион</option>${CC.map(c => `<option value="${c}">${esc(S.data.countries[c].name)}</option>`).join("")}</select></div>`, "Создать черновик");
+    const posts = cf.kind === "posts";
+    const d = await confirmDlg(cf.kind === "news" ? "Новая новость" : posts ? "Статья компании" : "Новая публикация", `<div class="f" style="margin-bottom:12px"><label for="na-t">Заголовок</label><input id="na-t"></div>
+      ${posts ? `<div class="f" style="margin-bottom:12px"><label for="na-co">Компания</label><select id="na-co">${S.data.companies.filter(c => c.status !== "revoked").map(c => `<option value="${esc(c.id)}">${esc(c.short)} · ${esc(S.data.countries[c.country]?.name || c.country)}</option>`).join("")}</select><span class="hint">статья появится на карточке компании с пометкой «Материал компании»</span></div>`
+        : `<div class="f"><label for="na-c">Страна</label><select id="na-c"><option value="">весь регион</option>${CC.map(c => `<option value="${c}">${esc(S.data.countries[c].name)}</option>`).join("")}</select></div>`}`, "Создать черновик");
     if (!d) return;
-    const title = $("#na-t", d).value.trim(), country = $("#na-c", d).value;
+    const title = $("#na-t", d).value.trim();
+    const co = posts ? company($("#na-co", d).value) : null;
+    const country = posts ? (co ? co.country : "") : $("#na-c", d).value;
     if (!title) return;
     const path = `content/${cf.kind}/ru/${today()}-${slugify(title)}.md`;
-    S.draft = {path, content: `---\ntitle: ${Y.scalar(title)}\ndate: ${Y.scalar(today())}\n${country ? `country: ${Y.scalar(country)}\n` : ""}source_url: ""\nsource_title: ""\nimportance: 2\n---\n\nТекст новости. Каждая цифра — со ссылкой на документ регулятора.\n`};
+    S.draft = {path, content: posts
+      ? `---\ntitle: ${Y.scalar(title)}\ndate: ${Y.scalar(today())}\ncountry: ${Y.scalar(country)}\ncompany_id: ${Y.scalar(co.id)}\n---\n\nТекст статьи компании. Факты — проверяемые, без сравнений с конкурентами и обещаний доходности.\n`
+      : `---\ntitle: ${Y.scalar(title)}\ndate: ${Y.scalar(today())}\n${country ? `country: ${Y.scalar(country)}\n` : ""}source_url: ""\nsource_title: ""\nimportance: 2\n---\n\nТекст новости. Каждая цифра — со ссылкой на документ регулятора.\n`};
     location.hash = "#/files?path=" + encodeURIComponent(path);
   }
 

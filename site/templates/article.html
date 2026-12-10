@@ -3,10 +3,15 @@
 {% block main %}
 <nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/{{ kind }}/">{{ label }}</a></nav>
 <article class="prose">
-<div class="card-meta">{% if kind == 'posts' %}<span class="tag-partner">Материал компании{% if a.meta.company %}: {{ a.meta.company }}{% endif %}</span>{% endif %}{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time>{% if a.meta.updated %}<span>{{ t.updated }} {{ date_ru(a.meta.updated) }}</span>{% endif %}{% if a.meta.verified %}<span class="ok">Цифры сверены с данными регулятора</span>{% endif %}</div>
+<div class="card-meta">{% if kind == 'posts' %}<span class="tag-partner">Материал компании{% if cos %}: {{ (cos[0].short_name or cos[0].name)|rq }}{% elif a.meta.company %}: {{ a.meta.company }}{% endif %}</span>{% endif %}{% if a.meta.country %}<span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span>{% endif %}<time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time>{% if a.meta.updated %}<span>{{ t.updated }} {{ date_ru(a.meta.updated) }}</span>{% endif %}{% if a.meta.verified %}<span class="ok">Цифры сверены с данными регулятора</span>{% endif %}</div>
 <h1>{{ a.meta.title }}</h1>
 {{ a.html|safe }}
 {% if a.meta.source_url and 'Источник:' not in a.md %}<p class="src">{{ t.source }}: <a href="{{ a.meta.source_url|url }}" rel="nofollow">{{ a.meta.source_title }}</a></p>{% endif %}
 </article>
+{% if cos %}<aside class="art-cos" aria-label="{{ 'Компания' if kind == 'posts' else 'Компании в материале' }}">
+  <h2>{{ 'Карточка компании' if kind == 'posts' else 'Компании в материале' }}</h2>
+  <ul>{% for c in cos %}<li><a href="/ru/companies/{{ c.id }}/">{{ (c.short_name or c.name)|rq }}</a><span>{{ cnames.get(c.country, '') }}</span></li>{% endfor %}</ul>
+  {% if kind == 'posts' %}<p class="muted small">Материал подготовлен компанией и размещён на правах рекламы. Редакция проверяет факты, но за оценки в тексте не отвечает.</p>{% endif %}
+</aside>{% endif %}
 {% if kind == 'news' %}{{ partner_slot(cfg, 'news') }}{% endif %}
 {% endblock %}

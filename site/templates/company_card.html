@@ -17,9 +17,9 @@
   </div>
   <dl class="facts">
     {% set web = (pr.website if pr and pr.website else r.website) %}
-    {% if web %}<div><dt>Сайт</dt><dd><a href="{{ web|url }}" rel="nofollow">{{ web|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
-    {% if pr and pr.phone %}<div><dt>Телефон</dt><dd><a href="tel:{{ pr.phone|replace(' ', '') }}">{{ pr.phone }}</a></dd></div>{% endif %}
-    {% if pr and pr.email %}<div><dt>Почта</dt><dd><a href="mailto:{{ pr.email }}">{{ pr.email }}</a></dd></div>{% endif %}
+    {% if web %}<div><dt>Сайт</dt><dd><a href="{{ web|url }}" rel="nofollow" data-hit="site">{{ web|replace('https://', '')|replace('http://', '')|trim('/') }}</a></dd></div>{% endif %}
+    {% if pr and pr.phone %}<div><dt>Телефон</dt><dd><a href="tel:{{ pr.phone|replace(' ', '') }}" data-hit="phone">{{ pr.phone }}</a></dd></div>{% endif %}
+    {% if pr and pr.email %}<div><dt>Почта</dt><dd><a href="mailto:{{ pr.email }}" data-hit="email">{{ pr.email }}</a></dd></div>{% endif %}
     {% if pr and pr.address %}<div><dt>Адрес</dt><dd>{{ pr.address }}</dd></div>{% endif %}
     {% if pr and pr.founded %}<div><dt>Основана</dt><dd>{{ pr.founded }}</dd></div>{% endif %}
     {% if pr and pr.disclosure_url %}<div><dt>Раскрытие информации</dt><dd><a href="{{ pr.disclosure_url|url }}" rel="nofollow">на сайте компании</a></dd></div>{% endif %}
@@ -129,6 +129,19 @@
   {% elif sample %}<p class="note-line">Здесь — новости о компании с сайта: материалы редакции и сообщения регулятора</p>
   {% else %}<p class="empty">Новостей о компании пока нет</p>{% endif %}
 </section>
+
+{% if r.posts %}
+<section class="card-sec">
+  <div class="sec-head"><h2>Статьи компании</h2><span class="tag-partner">Материал компании</span></div>
+  <ul class="news-list">{% for a in r.posts %}<li><a href="/ru/posts/{{ a.slug }}/">{{ a.meta.title }}</a><time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if r.analysis %}
+<section class="card-sec">
+  <div class="sec-head"><h2>В аналитике CAIM</h2></div>
+  <ul class="news-list">{% for x in r.analysis %}<li><a href="/ru/{{ x.kind }}/{{ x.a.slug }}/">{{ x.a.meta.title }}</a><time datetime="{{ x.a.meta.date }}">{{ date_ru(x.a.meta.date) }}</time></li>{% endfor %}</ul>
+</section>
+{% endif %}
 
 {% if r.id in reg_ids %}
 <aside class="note-box">

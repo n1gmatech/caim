@@ -33,7 +33,7 @@
           <a href="/ru/data/">{{ t.data }}<span class="code">CSV</span></a>
         </div>
       </details>
-      <a href="/ru/companies/"{% if path.startswith('/ru/companies/') %} aria-current="page"{% endif %}>{{ t.companies }}</a>
+      <a href="{{ '/en/companies/' if lang == 'en' else '/ru/companies/' }}"{% if path.startswith('/ru/companies/') or path.startswith('/en/companies/') %} aria-current="page"{% endif %}>{{ t.companies }}</a>
       <a href="/ru/news/"{% if path.startswith('/ru/news/') %} aria-current="page"{% endif %}>{{ t.news }}</a>
       <a href="/ru/reviews/"{% if path.startswith('/ru/reviews/') or path.startswith('/ru/guides/') %} aria-current="page"{% endif %}>{{ t.reviews }}</a>
       <a href="/ru/events/"{% if path.startswith('/ru/events/') %} aria-current="page"{% endif %}>{{ t.events }}</a>
