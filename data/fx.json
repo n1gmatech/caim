@@ -125,6 +125,21 @@
    }
   },
   "TJS": {
+   "2020-06-30": {
+    "date": "2020-06-30",
+    "rate": 10.3084,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2020-06-30&export=xmlout"
+   },
+   "2020-09-30": {
+    "date": "2020-09-30",
+    "rate": 10.3292,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2020-09-30&export=xmlout"
+   },
+   "2020-12-31": {
+    "date": "2020-12-31",
+    "rate": 11.3,
+    "url": "https://nbt.tj/ru/kurs/export_xml.php?date=2020-12-31&export=xmlout"
+   },
    "2021-03-31": {
     "date": "2021-03-31",
     "rate": 11.314,
