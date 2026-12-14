@@ -1,13 +1,16 @@
-# Ежедневный прогон
+# Еженедельный прогон 2026-12-14
 
-- новых документов: 0
-- новостей-кандидатов: 3
-- ошибок источников: 2
+## GEO: доля ответов ИИ с нашей ссылкой: 0%
+- — Какие страховые компании самые надёжные в Таджикистане?
+- — Сколько стоит ОСАГО в Узбекистане в этом году?
+- — Как получить страховую выплату после ДТП в Казахстане?
+- — Какой уровень страховых выплат в Кыргызстане?
+- — Insurance market size of Tajikistan
+- — Top insurance companies in Uzbekistan by premiums
+- — Что делать, если страховая отказала в выплате в Таджикистане?
+- — Страховой рынок Центральной Азии статистика
 
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-14-kazakhstan-ubytochnost-osago-prevysila-100.md
-- 📰 /home/runner/work/caim/caim/content/news/ru/2026-12-14-kazakhstan-11-mesyatsev-2026-polisy-strakhovaniya-rabotnikov.md
-- премии по видам: 19 периодов
-- ❌ источник law_kz: HTTPSConnectionPool(host='adilet.zan.kz', port=443): Max retries exceeded with url: /rus (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))
-- ❌ источник ru_cbr_ratios: 403 Client Error: Forbidden for url: https://cbr.ru/insurance/standard_ratio_funds/standard_ratio_funds_data
+## Новые гайды по вопросам читателей
+- 🟡 черновик: /home/runner/work/caim/caim/content/guides/ru/kak-schitaetsya-indeks-nadezhnosti-strakhovykh-kompaniy-v-tsentralnoy-.md
 
-AUTO_MERGE_OK
+REVIEW_REQUIRED
