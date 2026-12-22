@@ -90,7 +90,7 @@ T = {
            "about": "О проекте", "ask": "Спросить CAIM", "markets": "Рынки", "companies": "Компании",
            "events": "Мероприятия", "partners": "Партнёрам", "company_posts": "Статьи компаний",
            "period": "Период", "cite": "Как цитировать", "download": "Скачать", "updated": "Обновлено"},
-    "en": {"home": "Home", "countries": "Countries", "ranking": "Reliability index", "company": "Company",
+    "en": {"home": "Home", "countries": "Countries", "ranking": "Companies by premiums", "company": "Company",
            "market": "Market in numbers", "source": "Source", "retrieved": "Retrieved", "methodology": "How we collect data",
            "data": "Open data", "news": "News", "reviews": "Analysis", "guides": "Guides",
            "about": "About", "ask": "Ask CAIM", "markets": "Markets", "companies": "Companies",
@@ -189,6 +189,47 @@ def date_en(d) -> str:
     if not m:
         return str(d or "")
     return f"{int(m.group(3))} {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m.group(2)) - 1]} {m.group(1)}"
+
+
+EN_PHRASES = [
+    (re.compile(r"(\d)\s*кв\.\s*(\d{4})"), r"Q\1 \2"), (re.compile(r"6 мес\.\s*(\d{4})"), r"H1 \1"),
+    (re.compile(r"9 мес\.\s*(\d{4})"), r"9M \1"), (re.compile(r"12 мес\.\s*(\d{4})"), r"FY \1"),
+    (re.compile(r"\bтрлн\b"), "trn"), (re.compile(r"\bмлрд\b"), "bn"), (re.compile(r"\bмлн\b"), "m"),
+    (re.compile(r"Суммы в "), "Amounts in "),
+    (re.compile(r"Отчёты регулятора — нарастающим итогом с начала года\.?"),
+     "Regulator reports are cumulative from the start of the year."),
+    (re.compile(r"Как цитировать: Central Asia Insurance Market по данным ([^,<]+), ([^,<]+), centralasiainsurance\.org/ru/"),
+     r"How to cite: Central Asia Insurance Market, based on \1 data, \2, centralasiainsurance.org/en/"),
+    (re.compile(r"Национальное агентство перспективных проектов(?: Республики Узбекистан)?"), "NAPP"),
+    (re.compile(r"Национальный банк Таджикистана"), "National Bank of Tajikistan"),
+    (re.compile(r"Нацбанк РК"), "National Bank of Kazakhstan"), (re.compile(r"\bАРРФР\b"), "ARDFM"),
+    (re.compile(r"\bНАПП\b"), "NAPP"), (re.compile(r"Госфиннадзор(?: КР)?"), "Gosfinnadzor"),
+    (re.compile(r"\bНБТ\b"), "NBT"),
+    (re.compile(r"\b(?:СК|КСЖ|ТБСК)\s*«([^»]+)»"), r"«\1»"),
+]
+
+
+def en_clean(html_out: str) -> str:
+    """Английские страницы: русские периоды, единицы, регуляторы и названия компаний → латиница.
+    Меняется только текст между тегами и значения title/alt; скрипты и стили не трогаем."""
+    def fix(t):
+        if not has_cyr(t):
+            return t
+        for rx, rep in EN_PHRASES:
+            t = rx.sub(rep, t)
+        return translit(t) if has_cyr(t) else t
+    parts = re.split(r"(<script.*?</script>|<style.*?</style>|<[^>]+>)", html_out, flags=re.S)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2:
+            if part.startswith(("<script", "<style")):
+                out.append(part)
+            else:
+                out.append(re.sub(r'((?:title|alt|aria-label|content)=")([^"]*)(")',
+                                  lambda m: m.group(1) + fix(m.group(2)) + m.group(3), part))
+        else:
+            out.append(fix(part))
+    return "".join(out)
 
 
 LEGAL = re.compile(r"^(ЗАО|ОАО|АО|ООО|ОсОО|ЧСК|ГУП|ГУ|ПАО|АҶ|ҶСК|ҶДММ|СП ООО|AJ|MChJ|QK)\s+", re.I)
@@ -522,6 +563,12 @@ class Site:
             cnames={**{k: v["name_ru"] for k, v in self.cfg["countries"].items()}, "all": "Регион"},
             countries=self.cfg["countries"],
             og_image=og_url, **ctx)
+        if lang == "en" and path.startswith("/en/"):
+            html_out = en_clean(html_out)
+            ids = {r["id"] for r in getattr(self, "directory", None) or []}
+            html_out = re.sub(r'href="/ru/companies/([a-z0-9-]+)/"',
+                              lambda m: f'href="/en/companies/{m.group(1)}/"' if m.group(1) in ids else m.group(0),
+                              html_out)
         self.write(path, html_out)
         if ctx.get("noindex"):
             return  # служебная страница: не в sitemap, не в поиск по сайту
