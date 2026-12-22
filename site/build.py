@@ -711,7 +711,7 @@ class Site:
         text = ""
         if r:
             f = r["facts"]
-            ld.append(self.dataset_ld(f, name, lang))
+            ld.append(self.dataset_ld(f, name, lang, history))
             mk = f.get("market") or {}
             text = (f"{name}, {r['period']}: премии {fmt(mk.get('premiums'))}, выплаты {fmt(mk.get('claims_paid'))} "
                     f"{units.get(f.get('unit'), '')} {f.get('currency')}. Источник: {f['source']['title']} ({f['source']['url']}). "
@@ -806,18 +806,53 @@ class Site:
                        top=top, fmt_val=cv, source=source, code=code, n_companies=len(r["rows"]))
         return {"card": f"/og/{code}.png", "infographic": f"/og/{code}-infographic.png"}
 
-    def dataset_ld(self, f, country_name, lang):
-        return {"@type": "Dataset", "name": f"Insurance market data — {country_name}, {f['period']}",
-                "description": f"Company-level insurance statistics for {country_name} ({f['period']}), normalized from "
-                               f"official regulator publication: {f['source']['title']}.",
-                "url": f"{self.base}/{lang}/{f['country']}/", "license": "https://creativecommons.org/licenses/by/4.0/",
-                "creator": {"@id": self.base + "/#org"}, "isBasedOn": f["source"]["url"],
-                "temporalCoverage": f["period"], "spatialCoverage": country_name,
-                "dateModified": f["source"]["retrieved"][:10],
+    METRIC_LD = {"premiums": "Gross written premiums", "claims_paid": "Claims paid", "assets": "Total assets",
+                 "liabilities": "Liabilities", "equity": "Equity", "reserves": "Insurance reserves",
+                 "charter_capital": "Charter capital", "net_premiums": "Net premiums", "net_claims": "Net claims",
+                 "net_profit": "Net profit", "reinsurance_ceded": "Premiums ceded to reinsurers",
+                 "solvency_ratio": "Solvency margin ratio", "contracts": "Number of contracts"}
+
+    @staticmethod
+    def period_iso(p, end=True):
+        """«2026-Q3» → 2026-09-30 (отчёт нарастающим итогом), «2025» → 2025-12-31; начало — 1 января."""
+        y, _, r = str(p).partition("-")
+        if not end:
+            return f"{y}-01-01"
+        return f"{y}-" + {"Q1": "03-31", "Q2": "06-30", "H1": "06-30", "Q3": "09-30"}.get(r, "12-31")
+
+    def dataset_ld(self, f, country_name, lang, history=None):
+        code = f["country"]
+        c = self.cfg["countries"].get(code, {})
+        en = c.get("name_en") or country_name
+        hist = history or [f]
+        by_co = any(h.get("companies") for h in hist)
+        metrics = sorted(({k for h in hist for k in (h.get("market") or {})}
+                         | {k for h in hist for co in h.get("companies") or [] for k in (co.get("metrics") or {})})
+                         - {"premiums_yoy", "claims_yoy", "assets_yoy"})
+        org = {"@type": "Organization", "@id": self.base + "/#org", "name": self.cfg["brand"], "url": self.base + "/"}
+        return {"@type": "Dataset", "@id": f"{self.base}/data/{code}.csv#dataset",
+                "name": f"{en} insurance market statistics{' by insurer' if by_co else ''}, {period_en(hist[0]['period'])}–{period_en(f['period'])}",
+                "alternateName": f"Страховой рынок: {c.get('name_ru', country_name)} — данные регулятора по компаниям",
+                "description": (f"Insurance statistics for {en}: premiums, claims and balance-sheet figures by insurer and for "
+                                f"the whole market, taken from official regulator publications and converted to one format. "
+                                f"Each row links to the source document and its SHA-256 hash. Latest source: "
+                                f"{translit(f['source']['title'])}. Reports are cumulative from the start of the year."),
+                "url": f"{self.base}/{lang}/{code}/", "sameAs": f"{self.base}/{'en' if lang == 'ru' else 'ru'}/{code}/",
+                "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
+                "creator": org, "publisher": org, "isBasedOn": f["source"]["url"],
+                "keywords": ["insurance", "insurance market", en, "Central Asia", "gross written premiums",
+                             "claims paid", "insurers", "regulator statistics", "страхование", c.get("name_ru", "")],
+                "temporalCoverage": f"{self.period_iso(hist[0]['period'], False)}/{self.period_iso(f['period'])}",
+                "spatialCoverage": {"@type": "Place", "name": en},
+                "variableMeasured": [self.METRIC_LD.get(k, k.replace("_", " ")) for k in metrics],
+                "measurementTechnique": "Extraction from official regulator reports (PDF, XLSX, HTML), double-checked extraction",
+                "inLanguage": ["ru", "en"], "dateModified": f["source"]["retrieved"][:10],
+                "includedInDataCatalog": {"@type": "DataCatalog", "name": "Central Asia Insurance Market — open data",
+                                          "url": f"{self.base}/ru/data/"},
                 "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv",
-                                  "contentUrl": f"{self.base}/data/{f['country']}.csv"},
+                                  "contentUrl": f"{self.base}/data/{code}.csv"},
                                  {"@type": "DataDownload", "encodingFormat": "application/json",
-                                  "contentUrl": f"{self.base}/data/{f['country']}.json"}]}
+                                  "contentUrl": f"{self.base}/data/{code}.json"}]}
 
     def methodology_page(self):
         text = "Откуда берутся цифры, как они проверяются и как сообщить об ошибке."
@@ -1339,7 +1374,14 @@ class Site:
         (d / "all.json").write_text(json.dumps(rows_all, ensure_ascii=False), encoding="utf-8")
         self.render("data.html", "/ru/data/", "ru", "Открытые данные о страховании в Центральной Азии (CSV, JSON)",
                     "Нормализованная статистика регуляторов по всем страховым компаниям региона. Лицензия CC BY 4.0.",
-                    [], alt={"ru": "/ru/data/", "en": "/ru/data/"}, codes=sorted(by_c))
+                    [{"@type": "DataCatalog", "@id": self.base + "/ru/data/#catalog",
+                      "name": "Central Asia Insurance Market — open data",
+                      "description": "Insurance statistics of Central Asian regulators by insurer, in CSV and JSON. CC BY 4.0.",
+                      "url": self.base + "/ru/data/", "license": "https://creativecommons.org/licenses/by/4.0/",
+                      "publisher": {"@id": self.base + "/#org"}, "inLanguage": ["ru", "en"],
+                      "dataset": [{"@id": f"{self.base}/data/{code}.csv#dataset"} for code in sorted(by_c)
+                                  if code in self.cfg["countries"] and (OUT / "ru" / code / "index.html").exists()]}],
+                    alt={"ru": "/ru/data/", "en": "/ru/data/"}, codes=sorted(by_c))
 
     def seo_files(self):
         b = self.base
