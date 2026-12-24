@@ -62,9 +62,9 @@
     "https://napp.uz/storage/files/shares/opendata/2025/4Q/Страх отчет(IV квартала 2025 год ) rus — filtr.pdf": "2026-12-04T16:28:26+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/3Q/Страх_отчетIII_квартала_2025_год_rus_filtr.pdf": "2026-12-04T16:28:28+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/2Q/Страх отчет(II квартала 2025 год ) rus — filtr.pdf": "2026-12-04T16:28:30+00:00",
-    "https://nationalbank.kz/file/download/138429": "2026-12-23T08:43:34+00:00",
-    "https://nationalbank.kz/file/download/113446": "2026-12-23T08:43:36+00:00",
-    "https://nationalbank.kz/file/download/104999": "2026-12-23T08:43:37+00:00",
+    "https://nationalbank.kz/file/download/138429": "2026-12-24T08:46:18+00:00",
+    "https://nationalbank.kz/file/download/113446": "2026-12-24T08:46:20+00:00",
+    "https://nationalbank.kz/file/download/104999": "2026-12-24T08:46:21+00:00",
     "https://kz.kursiv.media/2026-12-08/juju-skolko-budut-vyplachivat-medikam-v-kazahstane-za-vred-zdorovyu-na-rabote/?utm_source=rss&utm_medium=rss&utm_campaign=juju-skolko-budut-vyplachivat-medikam-v-kazahstane-za-vred-zdorovyu-na-rabote": "2026-12-08T10:08:01+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/1Q/Страх отчет(I квартал 2025 год ) rus.pdf": "2026-12-08T10:08:14+00:00",
     "https://napp.uz/storage/files/shares/opendata/2024/2Q/Страх отчет(II) rus — filtr.pdf": "2026-12-08T10:08:16+00:00",
@@ -121,10 +121,13 @@
     "https://kz.kursiv.media/2026-12-23/cntr-novye-nalogi-zaprety-i-shtrafy-kakim-byl-2026-god-dlya-voditelej-kazahstana/?utm_source=rss&utm_medium=rss&utm_campaign=cntr-novye-nalogi-zaprety-i-shtrafy-kakim-byl-2026-god-dlya-voditelej-kazahstana": "2026-12-23T08:44:42+00:00",
     "https://kz.kursiv.media/2026-12-22/lngr-mandatory-home-insurance/?utm_source=rss&utm_medium=rss&utm_campaign=lngr-mandatory-home-insurance": "2026-12-23T08:44:42+00:00",
     "https://economist.kg/niedvizhimost/2026/12/23/zhk-odobril-samozapret-na-sdelki-s-nedvizhimostiu-i-pensionnoe-soglashenie-s-uzbekistanom/": "2026-12-23T08:45:12+00:00",
-    "https://economist.kg/society/2026/12/22/komitet-zhk-odobril-vzaimnyi-uchet-pensionnogo-stazha-s-uzbekistanom/": "2026-12-23T08:45:12+00:00"
+    "https://economist.kg/society/2026/12/22/komitet-zhk-odobril-vzaimnyi-uchet-pensionnogo-stazha-s-uzbekistanom/": "2026-12-23T08:45:12+00:00",
+    "https://economist.kg/society/2026/12/24/kyrgyzstantsy-za-rubezhom-mogut-oformit-polis-pensionnogo-strakhovaniia-onlain/": "2026-12-24T08:46:48+00:00",
+    "https://economist.kg/novosti-kompanii/2026/12/23/zheleznyi-argument-zachem-mbank-postroil-data-tsentr-standarta-tier-iii/": "2026-12-24T08:46:48+00:00",
+    "https://24.kg/article/trudovym-migrantam-dostupno-dobrovolnoe-pensionnoe-strahovanie-onlajn": "2026-12-24T08:46:49+00:00"
   },
   "spend_usd": {
-    "2026-12": 12.0786
+    "2026-12": 12.0875
   },
   "news_seen": [],
   "hashes": {
