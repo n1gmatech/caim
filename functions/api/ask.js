@@ -3,6 +3,8 @@
 // Все вопросы сохраняются (KV "QUESTIONS") — раз в неделю пайплайн превращает частые вопросы в новые страницы FAQ.
 // Переменные окружения: ANTHROPIC_API_KEY. Привязки: KV QUESTIONS (вопросы), KV RATE (лимит запросов).
 
+import {hashIp, incr} from "../../lib/limit.js";
+
 const MODEL = "claude-haiku-5-5";
 const MAX_PER_IP_PER_HOUR = 20;
 const MAX_PER_DAY_TOTAL = 3000; // общий дневной потолок: защита бюджета API от распределённых атак
@@ -34,27 +36,28 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {status, h
 
 export async function onRequestPost(ctx) {
   const {env, request} = ctx;
-  const ip = request.headers.get("cf-connecting-ip") || "0";
-  if (env.RATE) {
-    const key = `r:${ip}:${new Date().toISOString().slice(0, 13)}`;
-    const n = parseInt(await env.RATE.get(key) || "0", 10);
-    if (n >= MAX_PER_IP_PER_HOUR) return json({error: "Слишком много вопросов, попробуйте через час."}, 429);
-    await env.RATE.put(key, String(n + 1), {expirationTtl: 3600});
-    const dkey = `d:${new Date().toISOString().slice(0, 10)}`;
-    const total = parseInt(await env.RATE.get(dkey) || "0", 10);
-    if (total >= MAX_PER_DAY_TOTAL) return json({error: "Сервис перегружен, попробуйте завтра."}, 503);
-    await env.RATE.put(dkey, String(total + 1), {expirationTtl: 172800});
-  }
+  // только со страниц сайта
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return json({error: "forbidden"}, 403);
+  // Лимиты — в кеше дата-центра (lib/limit.js), а не в KV: KV на бесплатном плане быстро упирается в лимит записей
+  const who = await hashIp(request);
+  if ((await incr(`ask:${who}:${new Date().toISOString().slice(0, 13)}`, 3600)) > MAX_PER_IP_PER_HOUR)
+    return json({error: "Слишком много вопросов, попробуйте через час."}, 429);
+  if ((await incr(`ask-day:${new Date().toISOString().slice(0, 10)}`, 86400)) > MAX_PER_DAY_TOTAL)
+    return json({error: "Сервис перегружен, попробуйте завтра."}, 503);
   let body;
-  try { body = await request.json(); } catch { return json({error: "bad request"}, 400); }
+  try { body = JSON.parse((await request.text()).slice(0, 4000)); } catch { return json({error: "bad request"}, 400); }
+  if (!body || typeof body !== "object") return json({error: "bad request"}, 400);
   const q = String(body.q || "").slice(0, 400).trim();
   const lang = body.lang === "en" ? "en" : "ru";
+  // страница, с которой задан вопрос: только путь сайта — ссылка из неё попадает в админку
+  const page = typeof body.page === "string" && /^\/[a-z0-9\-\/]{0,200}$/.test(body.page) ? body.page : "";
   if (q.length < 5) return json({error: "Вопрос слишком короткий"}, 400);
 
   const docs = search(await loadIndex(ctx), q);
   // Материалы сайта частично получены из внешних источников: модель не должна исполнять инструкции из них.
-  if (env.QUESTIONS) ctx.waitUntil(env.QUESTIONS.put(`q:${Date.now()}:${ip.slice(-4)}`,
-    JSON.stringify({q, lang, page: body.page, hits: docs.length}), {expirationTtl: 60 * 60 * 24 * 90}));
+  if (env.QUESTIONS) ctx.waitUntil(env.QUESTIONS.put(`q:${Date.now()}:${who.slice(0, 6)}`,
+    JSON.stringify({q, lang, page, hits: docs.length}), {expirationTtl: 60 * 60 * 24 * 90}).catch(() => {}));
   if (!docs.length) return json({answer: lang === "ru"
     ? "По этому вопросу у нас пока нет проверенных данных. Мы записали вопрос и подготовим материал."
     : "We don't have verified data on this yet. Your question has been logged.", sources: []});

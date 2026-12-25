@@ -29,7 +29,7 @@
 <section class="figs">
   <div class="figs-head"><h2>Regulator figures</h2><span class="muted"><a class="stamp" href="{{ rk.facts.source.url|url }}" rel="nofollow" title="{{ rk.facts.source.title }}" lang="ru">{{ rk.facts.source.title.split(' — ')[0] }}</a> · {{ period_en(rk.period) }}</span></div>
   <div class="figs-grid">
-    <div class="fig"><div class="fig-label">Gross premiums</div>{% set cv = x.metrics.premiums|compact_en(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">rank {{ x.rank }} of {{ x.of or rk.rows|length }} by premiums{{ " in its group" if x.group_ru else "" }}</div></div>
+    <div class="fig"><div class="fig-label">Gross premiums</div>{% set cv = x.metrics.premiums|compact_en(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">{{ 'gross written premiums' }}</div></div>
     <div class="fig"><div class="fig-label">Claims ratio</div><div class="fig-num">{{ x.raw.payout_ratio|pct_en }}</div><div class="fig-sub">claims paid as a share of premiums</div></div>
     <div class="fig"><div class="fig-label">Market share</div><div class="fig-num">{{ x.raw.scale|pct_en }}</div><div class="fig-sub">{{ 'within its group' if x.group_ru else 'by premiums' }}</div></div>
     <div class="fig"><div class="fig-label">Period</div><div class="fig-num fig-num-sm">{{ period_en(rk.period) }}</div><div class="fig-sub">year to date</div></div>

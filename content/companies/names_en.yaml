@@ -1,0 +1,106 @@
+# Official Latin/English names, each confirmed by a source. Used on EN pages instead of transliteration.
+
+# Kazakhstan
+kz-halyk-life: {name_en: "Halyk Life", source: "https://www.halyklife.kz/en"}
+kz-sk-halyk: {name_en: "Halyk Insurance", source: "https://skhalyk.kz/en/blog/details/1"}
+kz-interteach: {name_en: "Interteach", source: "https://www.interteach.kz/en"}
+kz-euroins-life: {name_en: "European Insurance Company", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-bcc-life: {name_en: "BCC Life", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-centras-life: {name_en: "Centras Life", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-freedom-life: {name_en: "Freedom Life", source: "https://ffin.life/en"}
+kz-nomad-life: {name_en: "Nomad Life", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-standard-life: {name_en: "Standard Life", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-gak: {name_en: "State Annuity Company", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-eurasia-life: {name_en: "Eurasia Life Insurance Company", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-km-life: {name_en: "KM Life", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-nsk: {name_en: "Oil Insurance Company", source: "https://nsk.kz/en/company/about/about-us"}
+kz-victoria: {name_en: "Victoria", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-centras-insurance: {name_en: "Centras Insurance", source: "https://cic.kz/en"}
+kz-alatau-city-garant: {name_en: "Alatau City Garant", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-amanat: {name_en: "Amanat", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-basel: {name_en: "Basel", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-freedom-finance-insurance: {name_en: "Freedom Finance Insurance", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-sinoasia-br: {name_en: "Sinoasia B&R Insurance", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-tauran-insurance: {name_en: "Tauran Insurance", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-asko: {name_en: "ASKO", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-eurasia: {name_en: "Eurasia Insurance Company", source: "https://theeurasia.kz/en/about/"}
+kz-kazakhmys: {name_en: "Insurance Company Kazakhmys", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-nomad-insurance: {name_en: "Nomad Insurance", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/25?lang=en"}
+kz-moi-broker: {name_en: "MOI Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-marsh: {name_en: "Marsh", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-uib-kazakhstan: {name_en: "UIB Kazakhstan", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-kompetenz: {name_en: "Kompetenz", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-one-broker: {name_en: "One Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-sp-malakut: {name_en: "SP Malakut", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-axiom: {name_en: "Axiom", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-aon-kazakhstan: {name_en: "Aon Kazakhstan", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-verny: {name_en: "Verny Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-wtw-kazakhstan: {name_en: "Willis Towers Watson (Kazakhstan)", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-toyota-insurance-management: {name_en: "Toyota Insurance Management", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-senim: {name_en: "Senim Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-tumar: {name_en: "Tumar Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-dionis: {name_en: "Dionysus Insurance Broker", source: "https://www.gov.kz/memleket/entities/ardfm/financial-organizations/26?lang=en"}
+kz-kazakhstan-energy-re: {name_en: "Kazakhstan Energy Reinsurance Company", source: "https://publicreg.myafsa.com/details/191240900201/"}
+
+# Uzbekistan (NAPP register names are official Latin forms; English forms where the company/government uses them)
+uz-apex-life-insurance: {name_en: "Apex Life Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-alfa-life-insurance: {name_en: "Alfa Life Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-tbc-sugurta: {name_en: "TBC Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-kafolat-hayot-insurance: {name_en: "Kafolat Hayot Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-ozbekinvest-hayot: {name_en: "O'zbekinvest Hayot", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-agros-hayot: {name_en: "Agros Hayot", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-prestige-insurance: {name_en: "Prestige Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-apex-insurance: {name_en: "Apex Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-my-insurance: {name_en: "My Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-ozbekinvest: {name_en: "Uzbekinvest", source: "https://www.berneunion.org/Members/Detail/32"}
+uz-kapital-sugurta: {name_en: "Kapital Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-gross-sugurta: {name_en: "Gross Insurance", source: "https://gross.uz/en/about-us"}
+uz-euroasia-insurance: {name_en: "Euroasia Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-kafolat-sugurta: {name_en: "Kafolat Insurance Company", source: "https://davaktiv.uz/en/news/investment-attractiveness-of-jsc-kafolat-insurance-company1"}
+uz-trust-insurance: {name_en: "Trust Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-kafil-sugurta: {name_en: "Kafil Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-alfa-invest: {name_en: "Alfa Invest", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-impex-insurance: {name_en: "Impex Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-inson: {name_en: "Inson", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-neo-insurance: {name_en: "Neo Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-asia-insurance: {name_en: "Asia Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-ozagrosugurta: {name_en: "Uzagrosugurta", source: "https://gov.uz/en/davaktiv/news/view/64537"}
+uz-sqb-insurance: {name_en: "SQB Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-alskom: {name_en: "Alskom", source: "https://alskom.uz/en/company"}
+uz-temiryol-sugurta: {name_en: "Temiryo'l Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-infinity-insurance: {name_en: "Infinity Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-imkon-sugurta: {name_en: "Imkon Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-mosaic-insurance: {name_en: "Mosaic Insurance", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-aria-sugurta: {name_en: "Aria Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-xalq-sugurta: {name_en: "Xalq Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-ishonch-sugurta: {name_en: "Ishonch", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-hamkor-sugurta: {name_en: "Hamkor Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-semurg-sugurta: {name_en: "Semurg Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-global-insurance-group: {name_en: "Global Insurance Group", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+uz-omad-sugurta: {name_en: "Omad Sug'urta", source: "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"}
+
+# Kyrgyzstan
+kg-jubilee-kyrgyzstan: {name_en: "Jubilee Kyrgyzstan", source: "http://www.jubileeinsurance.kg/"}
+kg-bakai-strakhovanie: {name_en: "Bakai Insurance", source: "https://bakai.kg/en/blog/promotions/bakai-30-news-WuJTkn/"}
+
+# Tajikistan (National Bank of Tajikistan EN register unless noted)
+tj-tojiksugurta: {name_en: "Tojiksughurta", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-muin: {name_en: "Muin", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-mehnat: {name_en: "Mehnat", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-eskhata-sugurta: {name_en: "Eskhata Sugurta", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-spitamen-insurance: {name_en: "Spitamen Insurance", source: "https://spi.tj/"}
+tj-itminon: {name_en: "Itminon", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-bima: {name_en: "BIMA", source: "https://www.bima.tj/en"}
+tj-bima-life: {name_en: "Bima Life", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-tajik-china-insurance: {name_en: "Tojik and China Insurance", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-sam: {name_en: "Sughurtai Avvalini Milli", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-asri-21: {name_en: "Asri21", source: "https://www.asri21.tj/"}
+tj-sipahr: {name_en: "Sipahr", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-takafful: {name_en: "Takafful", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-dc-insurance: {name_en: "DC Insurance", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-paymon-insurance: {name_en: "Paymon Insurance", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+tj-bokhtar-insurance: {name_en: "Bokhtar Insurance", source: "https://www.bokhtarinsurance.tj/"}
+tj-broker-oriyo: {name_en: "Oriyo Insurance Broker", source: "https://www.nbt.tj/en/sugurta/insurance_companies.php"}
+
+# Turkmenistan
+tm-state-insurance-organization: {name_en: "State Insurance Organization of Turkmenistan", source: "https://insurance.gov.tm/index.php/langswitch/switchLanguage/en/about"}

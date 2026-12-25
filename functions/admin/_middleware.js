@@ -1,6 +1,6 @@
 // Защита всех адресов /admin/*: без сессии — страница входа. Статические файлы админки
 // (index.html, admin.js, data.json) отдаются только после входа.
-import {checkSession, passwordOk, loginAllowed, loginFailed, makeSession, sessionCookie, clearCookie,
+import {checkSession, passwordOk, loginAllowed, loginFailed, makeSession, sessionCookie, clearCookie, revokeSessions,
         loginPage, setupPage, safeNext, html, json, SEC_HEADERS} from "../../lib/admin.js";
 
 export async function onRequest(ctx) {
@@ -21,6 +21,10 @@ export async function onRequest(ctx) {
     return new Response(null, {status: 303, headers: {...SEC_HEADERS, location: next, "set-cookie": sessionCookie(await makeSession(env))}});
   }
   if (p === "/admin/logout") {
+    // выход — только POST со своей страницы: ссылка с чужого сайта не разлогинит и не сбросит сессии
+    const origin = request.headers.get("origin");
+    if (request.method !== "POST" || (origin && origin !== url.origin)) return new Response(null, {status: 303, headers: {...SEC_HEADERS, location: "/admin/"}});
+    if (await checkSession(request, env)) await revokeSessions(env).catch(() => {});
     return new Response(null, {status: 303, headers: {...SEC_HEADERS, location: "/admin/login", "set-cookie": clearCookie()}});
   }
   if (!(await checkSession(request, env))) {

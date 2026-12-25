@@ -4,6 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Insurance companies of Central Asia</h1>
+    <p class="dir-countries">By country: {% for code, c in countries.items() %}<a href="/en/companies/{{ code }}/">{{ c.name_en }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
     <p class="lead">Directory based on official regulator registers. Each company has a profile with licence status, regulator figures and licence history. Companies are listed by gross premiums; paid profiles do not change the order.</p>
   </div>
 </div>

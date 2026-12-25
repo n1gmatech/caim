@@ -9,9 +9,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: {fetch-depth: 2}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
@@ -26,14 +26,16 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           ADMIN_GITHUB_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
+          ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
         run: |
-          npx -y wrangler@4 pages project create caim --production-branch=main || true
+          npx -y wrangler@4.177.0 pages project create caim --production-branch=main || true
           # секрет задаётся ДО публикации: Pages применяет секреты только к новым развёртываниям
-          printf '%s' "$ANTHROPIC_API_KEY" | npx -y wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=caim
+          printf '%s' "$ANTHROPIC_API_KEY" | npx -y wrangler@4.177.0 pages secret put ANTHROPIC_API_KEY --project-name=caim
           # админка /admin/: пароль входа и токен GitHub для сохранения правок (если секреты заданы)
-          if [ -n "$ADMIN_PASSWORD" ]; then printf '%s' "$ADMIN_PASSWORD" | npx -y wrangler@4 pages secret put ADMIN_PASSWORD --project-name=caim; fi
-          if [ -n "$ADMIN_GITHUB_TOKEN" ]; then printf '%s' "$ADMIN_GITHUB_TOKEN" | npx -y wrangler@4 pages secret put ADMIN_GITHUB_TOKEN --project-name=caim; fi
-          npx -y wrangler@4 pages deploy dist --project-name=caim --branch=main
+          if [ -n "$ADMIN_PASSWORD" ]; then printf '%s' "$ADMIN_PASSWORD" | npx -y wrangler@4.177.0 pages secret put ADMIN_PASSWORD --project-name=caim; fi
+          if [ -n "$ADMIN_GITHUB_TOKEN" ]; then printf '%s' "$ADMIN_GITHUB_TOKEN" | npx -y wrangler@4.177.0 pages secret put ADMIN_GITHUB_TOKEN --project-name=caim; fi
+          if [ -n "$ADMIN_SESSION_SECRET" ]; then printf '%s' "$ADMIN_SESSION_SECRET" | npx -y wrangler@4.177.0 pages secret put ADMIN_SESSION_SECRET --project-name=caim; fi
+          npx -y wrangler@4.177.0 pages deploy dist --project-name=caim --branch=main
       - name: Индексация и Telegram
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

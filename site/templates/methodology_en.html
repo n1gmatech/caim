@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ title }}</h1>
+<p class="summary">The site does not score or grade companies. It brings the official figures of the insurance regulators of Central Asia together in one place, in the same units, with a link to the document each figure comes from.</p>
+
+<h2>Sources</h2>
+<p>Only official publications of supervisory authorities: the National Bank of Kazakhstan and the Agency for Regulation and Development of the Financial Market (ARDFM), the National Agency for Prospective Projects (NAPP) of Uzbekistan, the Financial Market Regulation and Supervision Service (Gosfinnadzor) and the National Statistical Committee of Kyrgyzstan, and the National Bank of Tajikistan. Every file is archived with a SHA-256 checksum, which shows that the figures come from the same document the regulator published. Media reports never enter the data tables.</p>
+
+<h2>How figures get onto the site</h2>
+<p>Tables with a fixed structure, such as the National Bank of Kazakhstan's Excel files, are read directly from the cells. PDF reports are read in two independent passes, and figures are published only if both passes agree and pass checks: the sum of companies equals the market total, there are no negative premiums, no claims hundreds of times larger than premiums and no unexplained jumps. Anything that fails is reviewed by a person first.</p>
+
+<h2>What is calculated and what is not</h2>
+<p>The site converts units to one basis (millions in national currency) and shows simple ratios that follow from the regulator's figures: a company's share of market premiums and the claims ratio, which is claims paid divided by premiums for the same period. Companies in tables are listed by premium volume. Where the regulator separates life and non-life insurance, they are shown separately: life insurers accumulate premiums in reserves for years, so their claims ratio cannot be compared directly with non-life.</p>
+<p>Reports are cumulative from the start of the year: "9M" means January–September and should be compared with the same nine months of the previous year.</p>
+
+<h2>Corrections</h2>
+<p>Write to <a href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a> with a link to the regulator's report. The error will be corrected and noted on the page. Figures are not changed at a company's request without a regulator document.</p>
+{% endblock %}

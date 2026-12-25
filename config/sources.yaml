@@ -40,6 +40,8 @@ sources:
     url: "https://napp.uz/ru/category/ochiq-ma-lumotlar"
     fetch: urls
     urls:
+      # Итоги полугодия 2026 в отчёте агентства (итоги рынка); подробный файл по компаниям за 2Q 2026 ищется по шаблонам ниже
+      - "https://napp.uz/storage/files/shares/opendata/2026/Agentlikning 2026-yil I-yarim yilligi hisoboti (уз).pdf"
       - "https://napp.uz/storage/files/shares/opendata/2026/1Q/Страх отчет(I чорак 2026 йил ) uz — filtr.pdf"
       - "https://napp.uz/storage/files/shares/opendata/2025/4Q/Страх отчет(IV квартала 2025 год ) rus — filtr.pdf"
       - "https://napp.uz/storage/files/shares/opendata/2025/3Q/Страх_отчетIII_квартала_2025_год_rus_filtr.pdf"

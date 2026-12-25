@@ -4,7 +4,7 @@
 <nav class="crumbs"><a href="{{ '/' if lang == 'ru' else '/en/' }}">{{ t.home }}</a> / <a href="/{{ lang }}/{{ code }}/">{{ name }}</a> / {{ row.name }}</nav>
 <h1>{{ row.name }}</h1>
 <p class="summary">{{ description }}{{ stamp(r.facts.source, r.period) }}</p>
-<p class="muted">{{ row.rank }}-е место по премиям из {{ row.of or r.rows|length }}{% if row.group_ru %} ({{ row.group_ru|lower }}){% endif %} · {{ period_ru(r.period) }}</p>
+<p class="muted">Доля рынка по премиям {{ row.raw.scale|pct }}{% if row.group_ru %} ({{ row.group_ru|lower }}){% endif %} · {{ period_ru(r.period) }}</p>
 
 <h2>{{ 'Показатели по периодам' if lang == 'ru' else 'Figures by period' }}</h2>
 {% set cols = [] %}{% for k in ['premiums','claims_paid','net_profit','assets','liabilities','reserves','equity','charter_capital'] %}{% for s in series if s.m.get(k) is not none %}{% if loop.first %}{% set _ = cols.append(k) %}{% endif %}{% endfor %}{% endfor %}

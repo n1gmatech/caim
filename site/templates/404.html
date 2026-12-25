@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ 'Страница не найдена' if lang == 'ru' else 'Page not found' }}</h1>
+{% if lang == 'ru' %}
+<p class="summary">Такой страницы нет: возможно, адрес изменился. Данные по рынкам — на страницах стран, компании — в каталоге.</p>
+<ul><li><a href="/ru/companies/">Каталог страховых компаний</a></li>{% for code, c in countries.items() %}<li><a href="/ru/{{ code }}/">Страховой рынок: {{ c.name_ru }}</a></li>{% endfor %}<li><a href="/">Главная</a></li></ul>
+{% else %}
+<p class="summary">This page does not exist; the address may have changed.</p>
+<ul><li><a href="/en/companies/">Insurance company directory</a></li>{% for code, c in countries.items() %}<li><a href="/en/{{ code }}/">{{ c.name_en }} insurance market</a></li>{% endfor %}<li><a href="/en/">Home</a></li></ul>
+{% endif %}
+{% endblock %}

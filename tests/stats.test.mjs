@@ -26,10 +26,10 @@ test("боты, предзагрузка и редакция не считают
 test("сводка по компаниям, странам и дням", async () => {
   const env = {QUESTIONS: kv()};
   const now = Date.parse("2026-12-10T10:00:00Z");
-  await bump(env, "kz-halyk-life", "view", {lang: "ru", country: "KZ", now});
-  await bump(env, "kz-halyk-life", "view", {lang: "en", country: "DE", now});
-  await bump(env, "kz-halyk-life", "site", {lang: "ru", country: "KZ", now});
-  await bump(env, "tj-bima", "view", {lang: "ru", country: "", now: now - 40 * 864e5});
+  await bump(env, "kz-halyk-life", "view", {lang: "ru", country: "KZ", now, flushNow: true});
+  await bump(env, "kz-halyk-life", "view", {lang: "en", country: "DE", now, flushNow: true});
+  await bump(env, "kz-halyk-life", "site", {lang: "ru", country: "KZ", now, flushNow: true});
+  await bump(env, "tj-bima", "view", {lang: "ru", country: "", now: now - 40 * 864e5, flushNow: true});
   const r = await report(env, 30, now);
   assert.equal(r.total.view, 2);
   assert.equal(r.total.site, 1);

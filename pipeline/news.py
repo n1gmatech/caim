@@ -65,7 +65,16 @@ def process(news: list[dict], limit: int = 10) -> list[str]:
         n = news[p["i"]]
         body = llm.ask(WRITE.format(source=n["source"]["title"], url=n["url"], title=n["title"],
                                     summary=n.get("summary", "")), model=cfg["bulk_model"], max_tokens=800)
-        slug = f"{dt.date.today().isoformat()}-{slugify(p['title_ru'])[:60]}"
+        # Пустая или почти пустая заметка (модель вернула только заголовок) не публикуется: страница без текста
+        # вредит сайту в поиске. Новость останется в очереди и может пройти в следующий запуск.
+        text = re.sub(r"^Источник:.*$", "", body or "", flags=re.M)
+        if len(re.findall(r"\w+", re.sub(r"\]\([^)]*\)", "]", text))) < 40:
+            continue
+        base = slugify(p["title_ru"])
+        cut = base[:60]
+        if len(base) > 60 and "-" in cut:
+            cut = cut.rsplit("-", 1)[0]   # не резать слово посередине
+        slug = f"{dt.date.today().isoformat()}-{cut.strip('-')}"
         saved.append(save_article("news", slug, p["title_ru"], body,
                                   {"country": p["country"], "source_url": n["url"],
                                    "source_title": n["source"]["title"], "importance": p["importance"]}))

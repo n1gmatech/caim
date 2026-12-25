@@ -127,6 +127,15 @@ const HANDLERS = {
     const b = await body(request);
     const n = parseInt(b.number, 10);
     if (!n || !/^[0-9a-f]{40}$/.test(b.sha || "")) return json({error: "bad request"}, 400);
+    // Из админки вливаются только PR автоматики: ветка bot/* этого же репозитория, автор — github-actions,
+    // меняются только данные и тексты. Любой другой PR (форк, код, workflow) — только в GitHub после ревью.
+    const pr = await gh(env, `${R(env)}/pulls/${n}`);
+    const own = pr.head && pr.head.repo && pr.head.repo.full_name === repoOf(env);
+    if (!own || !/^bot\//.test(pr.head.ref || "") || (pr.user && pr.user.login) !== "github-actions[bot]" || pr.head.sha !== b.sha)
+      return json({error: "Из админки вливаются только PR автоматики (ветка bot/*). Этот PR откройте и проверьте в GitHub."}, 403);
+    const files = await gh(env, `${R(env)}/pulls/${n}/files?per_page=100`);
+    if (!Array.isArray(files) || files.length >= 100 || files.some(f => !/^(data|content)\//.test(f.filename) || (f.previous_filename && !/^(data|content)\//.test(f.previous_filename))))
+      return json({error: "PR меняет файлы вне data/ и content/ — влить можно только в GitHub после проверки."}, 403);
     const r = await gh(env, `${R(env)}/pulls/${n}/merge`, {method: "PUT", body: {sha: b.sha}});
     return json({ok: !!r.merged, message: r.message});
   },

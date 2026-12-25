@@ -3,6 +3,7 @@
 // Превью-сборки (<hash>.caim.pages.dev) не перенаправляются — на них удобно проверять изменения.
 // Здесь же счётчик просмотров карточек компаний (lib/stats.js): после ответа, не задерживая страницу.
 import {cardOf, countable, bump} from "../lib/stats.js";
+import {hashIp, firstTime} from "../lib/limit.js";
 
 const CANONICAL = "centralasiainsurance.org";
 const REDIRECT_HOSTS = new Set(["caim.pages.dev", "www.centralasiainsurance.org"]);
@@ -20,7 +21,11 @@ export async function onRequest({ request, next, env, waitUntil }) {
     const card = cardOf(url.pathname);
     if (card && countable(request)) {
       const country = (request.cf && request.cf.country) || "";
-      waitUntil(bump(env, card.id, "view", {lang: card.lang, country}).catch(() => {}));
+      // один просмотр карточки с одного адреса за 30 минут: обновления страницы и накрутка не считаются
+      waitUntil((async () => {
+        if (await firstTime(`view:${card.id}:${await hashIp(request)}`, 1800))
+          await bump(env, card.id, "view", {lang: card.lang, country});
+      })().catch(() => {}));
     }
   }
   return res;

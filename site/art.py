@@ -139,7 +139,7 @@ def _scene(H: int, layer_h, props, label: str, cls: str, water_to: float | None 
            snow_line: float | None = None) -> str:
     step = 4
     n = W // step + 1
-    parts = [f'<svg class="{cls}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="{label}" xmlns="http://www.w3.org/2000/svg">',
+    parts = [f'<svg class="{cls}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">',
              f'<circle cx="{W * .66:.0f}" cy="{H * .26:.0f}" r="{H * .11:.0f}" fill="{SUN}"/>']
     for layer, color in (("far", FAR), ("mid", MID), ("near", NEAR)):
         hs = [layer_h(layer, i * step) for i in range(n)]

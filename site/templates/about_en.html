@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ title }}</h1>
+<p class="summary">Central Asia Insurance Market (CAIM) is a data publication on the insurance markets of Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan and Turkmenistan. It is not an insurance company and does not sell insurance.</p>
+<h2>Editorial principles</h2>
+<p>Figures come only from official regulator reports, each with a link to the source document. The site gives no scores or grades to companies. Companies are listed by premium volume, and placement is not for sale. Advertising and company materials are labelled.</p>
+<h2>Corrections</h2>
+<p>Found an error? Write to {{ cfg.contact_email }} with a link to the regulator's document. Corrections are published on the page.</p>
+<h2>How we use AI</h2>
+<p>Collecting reports, extracting figures and drafting texts are automated with AI. Every figure is checked twice against the source, and texts with any figure not confirmed by regulator data are not published. News from the media is published only with a link to the source and is never used in data tables.</p>
+<h2 id="bot">Our crawler</h2>
+<p>CAIMBot downloads only public regulator reports, at most once a day. Contact: {{ cfg.contact_email }}.</p>
+<h2>Data sources</h2>
+<ul>{% for s in sources %}<li>{{ countries.get(s.country, {}).get('name_en', s.country) }} — <a href="{{ s.url|url }}" rel="nofollow">{{ s.title|translit }}</a></li>{% endfor %}</ul>
+{% endblock %}

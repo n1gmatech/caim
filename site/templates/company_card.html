@@ -12,6 +12,7 @@
       {% if sample %}{% elif r.status == 'active' %}<span class="st st-ok">Лицензия действует</span>{% elif r.status == 'suspended' %}<span class="st st-warn">Лицензия приостановлена</span>{% elif r.status == 'revoked' %}<span class="st st-bad">Лицензия отозвана</span>{% endif %}</div>
     <h1>{{ (r.short_name or r.name)|rq }}</h1>
     {% if r.short_name and r.short_name != r.name %}<p class="muted">{{ r.name|rq }}{% if r.ranked and r.ranked.name_full and r.ranked.name_full != r.name %} · в отчёте регулятора: {{ r.ranked.name_full|rq }}{% endif %}</p>{% endif %}
+    {% if pr and pr.tier == 'extended' %}<p class="by-company">Логотип, контакты и профиль ниже заполнены компанией. Цифры регулятора — в отдельном блоке</p>{% endif %}
     {% if pr %}<p class="conf-mark{{ '' if pr.fresh else ' conf-old' }}">{% if pr.fresh %}Сведения подтверждены компанией {{ date_ru(pr.confirmed) }}{% else %}Сведения компании на {{ date_ru(pr.confirmed) }} — не обновлялись больше года{% endif %}</p>{% endif %}
     </div>
   </div>
@@ -42,7 +43,7 @@
 <section class="figs">
   <div class="figs-head"><h2>По отчётности регулятора</h2><span class="muted">{{ stamp(rk.facts.source, rk.period) }}</span></div>
   <div class="figs-grid">
-    <div class="fig"><div class="fig-label">Премии</div>{% set cv = x.metrics.premiums|compact(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">{{ x.rank }}-е место из {{ x.of or rk.rows|length }}{% if x.group_ru %} ({{ x.group_ru|lower }}){% endif %}</div></div>
+    <div class="fig"><div class="fig-label">Премии</div>{% set cv = x.metrics.premiums|compact(rk.facts.unit) %}<div class="fig-num">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ rk.facts.currency }}</span></div><div class="fig-sub">{{ x.group_ru if x.group_ru else 'валовые премии' }}</div></div>
     <div class="fig"><div class="fig-label">Уровень выплат</div><div class="fig-num">{{ x.raw.payout_ratio|pct }}</div><div class="fig-sub">доля премий, вернувшаяся клиентам</div></div>
     {% set m = x.raw %}
     <div class="fig"><div class="fig-label">Доля рынка</div><div class="fig-num">{{ x.raw.scale|pct }}</div><div class="fig-sub">{{ 'внутри группы' if x.group_ru else 'по премиям' }}</div></div>
@@ -64,21 +65,36 @@
 <section class="figs figs-ghost" aria-label="Место для цифр регулятора">
   <div class="figs-head"><h2>По отчётности регулятора</h2><span class="muted">На настоящей карточке — цифры регулятора со ссылкой на источник</span></div>
   <div class="figs-grid">
-    <div class="fig"><div class="fig-label">Премии</div><div class="fig-num">—</div><div class="fig-sub">и место по премиям в стране</div></div>
+    <div class="fig"><div class="fig-label">Премии</div><div class="fig-num">—</div><div class="fig-sub">и доля рынка по премиям</div></div>
     <div class="fig"><div class="fig-label">Уровень выплат</div><div class="fig-num">—</div><div class="fig-sub">доля премий, вернувшаяся клиентам</div></div>
     <div class="fig"><div class="fig-label">Доля рынка</div><div class="fig-num">—</div><div class="fig-sub">по премиям</div></div>
     <div class="fig"><div class="fig-label">Период</div><div class="fig-num">—</div><div class="fig-sub">и история показателей по периодам</div></div>
   </div>
 </section>
 {% else %}
+{% if rk and rk.facts and (rk.facts.market or {}).get('premiums') %}{% set mk = rk.facts.market %}
+<section class="card-sec">
+  <div class="sec-head"><h2>Рынок страны, {{ period_ru(rk.period) }}</h2></div>
+  <p>Страховые компании {{ cname_gen or cname }} собрали <span class="num">{{ mk.premiums|cmp(rk.facts.unit) }}</span> {{ rk.facts.currency }} премий{% if mk.claims_paid %} и выплатили <span class="num">{{ mk.claims_paid|cmp(rk.facts.unit) }}</span> {{ rk.facts.currency }}{% endif %}{{ stamp(rk.facts.source, rk.period) }}. {% if rk.rows %}По этой компании в отчёте регулятора за период цифр нет.{% else %}Регулятор публикует итоги рынка без разбивки по компаниям, поэтому цифр отдельной компании нет.{% endif %} <a href="/ru/{{ r.country }}/">Все данные о рынке →</a></p>
+</section>
+{% else %}
 <p class="note-line">Показатели по этой компании появятся, когда регулятор опубликует отчётность по компаниям</p>
 {% endif %}
+{% endif %}
+{% endif %}
+
+{% if complaints and not sample %}
+<section class="card-sec help-card">
+  <div class="sec-head"><h2>Если возник спор со страховщиком</h2></div>
+  <p>Сначала — письменная претензия в компанию. Если ответ не устроил, можно обратиться{% if complaints.ombudsman %} к {% if complaints.ombudsman_url %}<a href="{{ complaints.ombudsman_url|url }}" rel="nofollow">{{ complaints.ombudsman }}</a>{% else %}{{ complaints.ombudsman }}{% endif %}, {% endif %} в {% if complaints.complaints_url %}<a href="{{ complaints.complaints_url|url }}" rel="nofollow">{{ complaints.regulator }}</a>{% else %}{{ complaints.regulator }}{% endif %} или в суд.{% if guides_for %} Подробнее: {% for g in guides_for %}<a href="/ru/guides/{{ g.slug }}/">{{ g.meta.title }}</a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}</p>
+  <p class="muted small">CAIM не принимает жалобы и отзывы о компаниях и не оценивает их — здесь только официальные каналы.</p>
+</section>
 {% endif %}
 
 {% if pr and pr.tier == 'extended' %}
 <section class="pro" id="profile" aria-labelledby="pro-title">
   <header class="pro-bar">
-    <div><span class="pro-ad">Материал компании · на правах рекламы</span><h2 id="pro-title">Профиль компании</h2></div>
+    <div><span class="pro-ad" role="note">Материал компании · на правах рекламы</span><h2 id="pro-title">Профиль компании</h2></div>
     <nav class="pro-nav" aria-label="Разделы профиля">
       {% if pr.description_ru %}<a href="#p-about">О компании</a>{% endif %}{% if pr.management %}<a href="#p-team">Руководство</a>{% endif %}{% if pr.products %}<a href="#p-prod">Продукты</a>{% endif %}{% if pr.ratings or pr.reinsurance_ru %}<a href="#p-rate">Рейтинги</a>{% endif %}{% if pr.reports %}<a href="#p-docs">Отчётность</a>{% endif %}{% if pr.contacts %}<a href="#p-cont">Контакты</a>{% endif %}
     </nav>
@@ -89,8 +105,7 @@
         <div class="pro-h"><h3>О компании</h3>{% if pr.description_en %}<div class="lang-sw" role="tablist" aria-label="Язык описания"><button type="button" role="tab" aria-selected="true" aria-controls="p-desc-ru">RU</button><button type="button" role="tab" aria-selected="false" aria-controls="p-desc-en">EN</button></div>{% endif %}</div>
         <p class="prof-desc" id="p-desc-ru" role="tabpanel">{{ pr.description_ru }}</p>
         {% if pr.description_en %}<p class="prof-desc" id="p-desc-en" role="tabpanel" lang="en" hidden>{{ pr.description_en }}</p>{% endif %}
-        {% if pr.company_data %}<dl class="pro-stats">{% for x in pr.company_data %}<div><dt>{{ x.label }}</dt><dd>{{ x.value }}{% if x.unit %}<span> {{ x.unit }}</span>{% endif %}</dd><dd class="pro-stat-src">{{ x.period }} · <a href="{{ x.source_url|url }}" rel="nofollow">источник</a></dd></div>{% endfor %}</dl>
-        <p class="pro-note">Данные компании, не регулятора; в таблицах и сравнениях сайта не участвуют</p>{% endif %}
+        {% if pr.company_data %}<p class="pro-note">Данные компании, не регулятора; в таблицах и сравнениях сайта не участвуют</p><dl class="pro-stats">{% for x in pr.company_data %}<div><dt>{{ x.label }}</dt><dd>{{ x.value }}{% if x.unit %}<span> {{ x.unit }}</span>{% endif %}</dd><dd class="pro-stat-src">{{ x.period }} · <a href="{{ x.source_url|url }}" rel="nofollow">источник</a></dd></div>{% endfor %}</dl>{% endif %}
       </div>{% endif %}
       {% if pr.management %}<div class="pro-blk" id="p-team"><div class="pro-h"><h3>Руководство</h3></div>
         <ul class="mgmt">{% for m in pr.management %}<li>{% if m.photo and m.consent %}<img src="{{ m.photo|url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="mgmt-ph" aria-hidden="true">{{ m.name.split()|map('first')|join('') }}</span>{% endif %}<div><b>{{ m.name }}</b><span class="mgmt-role">{{ m.role }}</span>{% if m.bio_ru and m.consent %}<p>{{ m.bio_ru }}</p>{% endif %}</div></li>{% endfor %}</ul>
@@ -103,7 +118,7 @@
       </div>{% endif %}
     </div>
     <aside class="pro-side">
-      {% if pr.ratings or pr.reinsurance_ru %}<div class="side-card" id="p-rate"><h3>Рейтинги</h3>
+      {% if pr.ratings or pr.reinsurance_ru %}<div class="side-card" id="p-rate"><h3>Рейтинги агентств</h3><p class="muted small">По данным компании, со ссылкой на агентство. CAIM оценок не ставит</p>
         {% for x in pr.ratings %}<a class="rate" href="{{ x.url|url }}" rel="nofollow"><span class="rate-v">{{ x.rating }}</span><span class="rate-m"><b>{{ x.agency }}</b><span>{{ x.outlook or 'прогноз не указан' }} · {{ date_ru(x.date) }}</span></span></a>{% endfor %}
         {% if pr.reinsurance_ru %}<div class="side-sub"><h4>Перестрахование</h4><p>{{ pr.reinsurance_ru }}</p></div>{% endif %}
       </div>{% endif %}

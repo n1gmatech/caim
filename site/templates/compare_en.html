@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import period_ru, date_ru %}
+{% block main %}
+<nav class="crumbs"><a href="/en/">{{ t.home }}</a> / Compare markets</nav>
+<h1>Insurance markets of Central Asia in US dollars</h1>
+<p class="lead">Premiums and claims from regulator reports, converted to US dollars at each central bank's official rate on the last day of the period. Only identical periods are compared: reporting in every country is cumulative from the start of the year.</p>
+
+<div class="cmp-tabs" role="tablist" aria-label="Period">
+  {% for d in data %}<button type="button" role="tab" class="cmp-tab" id="tab-{{ d.period }}" aria-controls="p-{{ d.period }}" aria-selected="{{ 'true' if d.period == default else 'false' }}">{{ period_en(d.period) }}</button>{% endfor %}
+</div>
+
+{% for d in data %}
+<section class="cmp-panel" id="p-{{ d.period }}" role="tabpanel" aria-labelledby="tab-{{ d.period }}"{% if d.period != default %} hidden{% endif %}>
+  <h2>{{ period_en(d.period) }}: premiums, USD million</h2>
+  <div class="hbars">
+    {% for r in d.rows %}
+    <a class="hbar" href="/en/{{ r.code }}/">
+      <span class="hbar-name">{{ countries[r.code].name_en }}</span>
+      <span class="hbar-track"><i style="width:{{ (r.bar * 100)|round(1) }}%"></i></span>
+      <span class="hbar-val num">{% if r.premiums_usd is not none %}{{ r.premiums_usd|fmt_en }}{% else %}—{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="scroll"><table class="t-cmp">
+    <thead><tr>
+      <th>Country</th><th class="n">Premiums, USD m</th><th class="n">Share of total</th><th class="n">Claims, USD m</th>
+      <th class="n">Claims ratio</th><th class="n">Premium growth, y/y</th><th class="n">Premiums, local currency</th><th class="n">Central bank rate per USD</th>
+    </tr></thead>
+    <tbody>{% for r in d.rows %}
+      <tr>
+        <td class="co"><a href="/en/{{ r.code }}/">{{ countries[r.code].name_en }}</a></td>
+        <td class="n">{{ r.premiums_usd|fmt_en }}</td>
+        <td class="n">{{ r.share|pct_en }}</td>
+        <td class="n">{{ r.claims_usd|fmt_en }}</td>
+        <td class="n">{{ r.payout|pct_en }}</td>
+        <td class="n">{{ (('+' if r.growth >= 0 else '') ~ r.growth|pct_en) if r.growth is not none else '—' }}</td>
+        <td class="n">{% set pe = r.premiums|compact_en(r.unit) %}{{ r.currency }} {{ pe[0] }} {{ pe[1] }}</td>
+        <td class="n">{% if r.fx %}<a href="{{ r.fx.url|url }}" rel="nofollow" title="Rate on {{ date_en(r.fx.date) }}">{{ r.fx.rate|float|fmt_en(2) }} {{ r.currency }}</a>{% else %}no rate{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if d.rows|selectattr('growth', 'none')|list %}<p class="figfoot">"—" in growth: the regulator did not publish a report for the same period of the previous year.</p>{% endif %}
+  {% if d.rows|selectattr('code', 'equalto', 'kz')|list %}<p class="figfoot">Kazakhstan premiums follow the National Bank of Kazakhstan table; ARDFM reviews use a different method and show a total 12–17% lower, see <a href="/en/kz/">the Kazakhstan page</a>.</p>{% endif %}
+  <p class="figfoot"><span>Sources: {% for r in d.rows %}<a href="{{ r.source.url|url }}" rel="nofollow">{{ r.source.title.split(' — ')[0] }}</a>{{ ', ' if not loop.last }}{% endfor %}</span><span> · central bank rates on {{ date_en(d.end) }} or the nearest previous business day, each linked in the rate column</span></p>
+</section>
+{% endfor %}
+
+{% if depth_rows %}
+<h2 id="depth">Market depth, {{ depth_year }}</h2>
+<p class="sec-lead">Full-year premiums as a share of GDP and per person (insurance penetration and density). Shown for countries with an annual regulator report and official GDP, population and inflation for the year.</p>
+<div class="scroll"><table class="t-cmp">
+  <thead><tr><th>Country</th><th class="n">Premiums to GDP</th><th class="n">Premiums per person, USD</th><th class="n">Premium growth</th><th class="n">Inflation, Dec/Dec</th><th class="n">Real growth</th></tr></thead>
+  <tbody>{% for r in depth_rows %}<tr>
+    <td class="co"><a href="/en/{{ r.code }}/#depth">{{ countries[r.code].name_en }}</a></td>
+    <td class="n">{{ '%.2f'|format(r.penetration * 100) }}%</td>
+    <td class="n">{{ '%.1f'|format(r.density_usd) if r.density_usd else '—' }}</td>
+    <td class="n">{{ ('+' if r.growth >= 0 else '') ~ r.growth|pct_en }}</td>
+    <td class="n">{{ '%.1f'|format(r.macro.cpi_dec_dec) }}%</td>
+    <td class="n">{{ ('+' if r.real_growth >= 0 else '') ~ r.real_growth|pct_en }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="figfoot">Premiums are from annual regulator reports; GDP, population and inflation from national statistics offices and central banks, linked on each country page. Dollars at the central bank rate on 31 December.</p>
+{% endif %}
+
+<section class="rules cmp-notes">
+  <h2>How to read the comparison</h2>
+  <div class="rules-grid">
+    <p><b>Growth</b> Calculated in national currency against the same period a year earlier, so it does not depend on the exchange rate. Where the regulator publishes growth itself, its figure is used</p>
+    <p><b>Exchange rate</b> One rate at the end of the period. Premiums are collected over the whole period, so in times of sharp currency moves the dollar amount is approximate</p>
+    <p><b>Claims ratio</b> Claims paid divided by premiums for the same period. It describes the market, not its quality</p>
+  </div>
+</section>
+{% endblock %}

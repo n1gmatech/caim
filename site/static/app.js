@@ -1,3 +1,28 @@
+// Вкладки по шаблону WAI-ARIA: в порядке Tab только выбранная, переключение стрелками, Home и End
+function rovingTabs(tabs, pick) {
+  const sync = () => tabs.forEach(t => t.tabIndex = t.getAttribute("aria-selected") === "true" ? 0 : -1);
+  sync();
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", sync);
+    t.addEventListener("keydown", e => {
+      const k = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      const n = tabs[(k + tabs.length) % tabs.length];
+      pick(n); sync(); n.focus();
+    });
+  });
+}
+// Меню «Рынки» (<details>): закрывается по Esc и по клику вне меню
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll("details[open]").forEach(d => { if (d.closest(".nav")) { d.open = false; d.querySelector("summary").focus(); } });
+});
+document.addEventListener("click", e => {
+  document.querySelectorAll(".nav details[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+// шрифты подключаются без блокировки отрисовки (без встроенного onload — его запрещает CSP)
+(function () { var f = document.getElementById("gfonts"); if (f) f.media = "all"; })();
 // Меню на телефоне
 (() => {
   const b = document.querySelector(".burger"), n = document.getElementById("nav");
@@ -115,7 +140,7 @@
     if (!words.length || !idx) { list.innerHTML = ""; return; }
     const hits = idx.filter(x => words.every(w => x.n.includes(w)))
       .sort((a, b) => (b.n.startsWith(words[0]) - a.n.startsWith(words[0])) || (a.s.startsWith("Нов") - b.s.startsWith("Нов"))).slice(0, 12);
-    list.innerHTML = hits.length ? hits.map(x => `<li role="option"><a href="${esc(x.u)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a></li>`).join("")
+    list.innerHTML = hits.length ? hits.map(x => `<li><a href="${esc(x.u)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a></li>`).join("")
       : `<li class="find-none">${document.documentElement.lang === "ru" ? "Ничего не нашлось" : "Nothing found"}</li>`;
   };
   btn.addEventListener("click", () => box.hidden ? open() : close());
@@ -129,6 +154,8 @@
       links.forEach((a, i) => a.classList.toggle("on", i === sel));
     } else if (e.key === "Enter" && links.length) { e.preventDefault(); location.href = links[Math.max(sel, 0)].href; }
   });
+  box.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
+  btn.setAttribute("aria-expanded", "false");
   document.addEventListener("keydown", e => { if (e.key === "/" && !/input|textarea/i.test(e.target.tagName)) { e.preventDefault(); open(); } });
   document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) close(); });
 })();
@@ -141,6 +168,7 @@
     if (push) history.replaceState(null, "", "#" + t.id.slice(4));
   };
   tabs.forEach(t => t.addEventListener("click", () => show(t, true)));
+  rovingTabs(tabs, t => show(t, true));
   const h = document.getElementById("tab-" + location.hash.slice(1));
   if (h) show(h, false);
 })();
@@ -287,10 +315,12 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
 (() => {
   document.querySelectorAll(".lang-sw").forEach(sw => {
     const bs = [...sw.querySelectorAll("button[aria-controls]")];
-    bs.forEach(b => b.addEventListener("click", () => bs.forEach(x => {
+    const pick = b => bs.forEach(x => {
       const on = x === b; x.setAttribute("aria-selected", on);
       document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
-    })));
+    });
+    bs.forEach(b => b.addEventListener("click", () => pick(b)));
+    rovingTabs(bs, pick);
   });
 })();
 // Переходы с карточки компании (сайт, телефон, почта) — для отчёта компании; без cookies

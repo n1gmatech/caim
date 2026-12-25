@@ -12,6 +12,9 @@
 """
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import json
 import sys
 
@@ -74,6 +77,10 @@ def reextract(country: str | None = None) -> list[str]:
             "REVIEW_REQUIRED" if needs_review else "AUTO_MERGE_OK"]
 
 
+SENSITIVE = re.compile(r"отзыв\w* лицензи|приостанов\w*|банкрот\w*|суд\w*\b|уголовн\w*|мошенни\w*|штраф\w*|санкци\w*|ликвидац\w*|"
+                       r"revok\w*|suspend\w*|bankrupt\w*|court|fraud|fine[ds]?\b|sanction\w*", re.I)
+
+
 def daily() -> list[str]:
     res = fetch.run()
     log = [f"# Ежедневный прогон", "",
@@ -83,7 +90,11 @@ def daily() -> list[str]:
     docs_log, needs_review = process_docs(res["docs"])
     log += docs_log
     for path in news.process(res["news"]):
-        log.append(f"- 📰 {path}")
+        # заметки о конкретных компаниях с риском для репутации (лицензии, суды, банкротство) — только после проверки человеком
+        text = Path(path).read_text(encoding="utf-8") if Path(path).exists() else ""
+        sensitive = bool(SENSITIVE.search(text))
+        needs_review |= sensitive
+        log.append(f"- 📰 {path}" + (" — 🟡 проверить: лицензия, суд или санкции" if sensitive else ""))
     # курсы ЦБ для страницы сравнения рынков в долларах; сбой источника курса не мешает остальному
     try:
         log += fx.update()

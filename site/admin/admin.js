@@ -6,6 +6,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  // Адрес для href: только http(s), путь сайта или якорь — «javascript:» и чужие схемы превращаются в «#»
+  const href = u => { const v = String(u ?? "").trim(); return esc(/^(https?:\/\/|\/(?![\/\\])|#)/i.test(v) ? v : "#"); };
   const view = $("#view");
   const S = {data: null, status: null, q: null, saved: [], local: {}, timer: null};
   const CC = ["kz", "uz", "kg", "tj"];
@@ -102,6 +104,8 @@
       const age = -daysTo(p.confirmed);
       if (age > d.limits.confirmed_days) out.push({k: "w", icon: ICON.clock, title: `${n}: сведения не подтверждались больше года`, meta: `подтверждены ${dRu(p.confirmed)}`, go: "#/profiles/" + id});
     }
+    for (const x of d.checks || []) out.push({k: "w", icon: ICON.alert, title: x.title, meta: x.meta, href: x.url});
+    for (const a of d.thin || []) out.push({k: "w", icon: ICON.doc, title: `Новость без текста скрыта из поиска: ${a.title}`, meta: "допишите 2–3 абзаца — после этого она снова появится в ленте", go: "#/files?path=" + encodeURIComponent(a.file)});
     const lc = d.licenses.checked && -daysTo(d.licenses.checked);
     if (lc > 30) out.push({k: "w", icon: ICON.doc, title: "Лицензии давно не сверялись с регуляторами", meta: `последняя проверка ${dRu(d.licenses.checked)}`, go: "#/licenses"});
     return out;
@@ -176,8 +180,8 @@
     <div class="grid g-home" style="margin-top:20px">
       <section class="card c7"><div class="card-h"><h2>Нужно внимание</h2><span class="muted small">${att.length ? "" : "всё в порядке"}</span></div>
         ${att.length ? `<ul class="list attn">${att.map((a, i) => `<li><span class="attn-k ${a.k}">${a.icon}</span><div class="li-main"><b>${esc(a.title)}</b><div class="li-meta">${esc(a.meta)}</div></div>
-          <div class="li-side">${a.pr ? `<a class="btn btn-s" href="${esc(a.pr.url)}" target="_blank" rel="noopener">Открыть</a><button class="btn btn-s btn-p" data-merge="${i}">Влить</button>`
-          : a.go ? `<a class="btn btn-s" href="${a.go}">Перейти</a>` : a.href ? `<a class="btn btn-s" href="${esc(a.href)}" target="_blank" rel="noopener">Подробнее</a>` : ""}</div></li>`).join("")}</ul>`
+          <div class="li-side">${a.pr ? `<a class="btn btn-s" href="${href(a.pr.url)}" target="_blank" rel="noopener">Открыть</a><button class="btn btn-s btn-p" data-merge="${i}">Влить</button>`
+          : a.go ? `<a class="btn btn-s" href="${href(a.go)}">Перейти</a>` : a.href ? `<a class="btn btn-s" href="${href(a.href)}" target="_blank" rel="noopener">Подробнее</a>` : ""}</div></li>`).join("")}</ul>`
           : `<p class="card-b muted">Нет PR на проверке, сроки профилей в порядке, публикация прошла.</p>`}
       </section>
       <section class="card c5"><div class="card-h"><h2>Публикация сайта</h2><button class="btn btn-s" data-run="deploy">Пересобрать</button></div>
@@ -187,7 +191,7 @@
       </section>
       <section class="card c7"><div class="card-h"><h2>Свежесть данных регуляторов</h2><span class="muted small">по сборке ${dRu(d.built)}</span></div>
         <table class="fresh"><thead><tr><th>Страна</th><th>Рынок</th><th>По компаниям</th><th>Загружено</th></tr></thead><tbody>
-        ${CC.filter(c => d.fresh[c]).map(c => { const f = d.fresh[c]; return `<tr><td>${esc(d.countries[c].name)}</td><td><a href="${esc(f.url || "#")}" target="_blank" rel="noopener">${esc(period(f.period))}</a></td>
+        ${CC.filter(c => d.fresh[c]).map(c => { const f = d.fresh[c]; return `<tr><td>${esc(d.countries[c].name)}</td><td><a href="${href(f.url || "#")}" target="_blank" rel="noopener">${esc(period(f.period))}</a></td>
           <td>${f.companies_period ? esc(period(f.companies_period)) : '<span class="muted">нет</span>'}</td><td class="num">${dRu(f.retrieved)}</td></tr>`; }).join("")}
         </tbody></table>
         <div class="card-b small muted" style="border-top:1px solid var(--line)">Реестр компаний сверен ${dRu(d.registry_as_of)} · лицензии — ${dRu(d.licenses.checked)}</div>
@@ -198,7 +202,7 @@
         ${d.last_run ? `<details><summary class="card-b small" style="cursor:pointer;border-top:1px solid var(--line)">Отчёт последнего прогона в сборке</summary><pre class="log">${esc(d.last_run)}</pre></details>` : ""}
       </section>
       <section class="card c7"><div class="card-h"><h2>Последние изменения</h2><a class="small" href="https://github.com/${esc(st.repo || "n1gmatech/caim")}/commits/main" target="_blank" rel="noopener">все в GitHub ↗</a></div>
-        ${(st.commits || []).length ? `<ul class="list">${st.commits.map(c => `<li><span class="mono muted" style="margin-top:2px">${esc(c.sha)}</span><div class="li-main"><b>${esc(c.msg)}</b><div class="li-meta">${esc(c.author)} · ${ago(c.date)}</div></div><a class="li-side" href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="Коммит в GitHub">${ICON.ext}</a></li>`).join("")}</ul>` : '<p class="card-b muted">Нет данных</p>'}
+        ${(st.commits || []).length ? `<ul class="list">${st.commits.map(c => `<li><span class="mono muted" style="margin-top:2px">${esc(c.sha)}</span><div class="li-main"><b>${esc(c.msg)}</b><div class="li-meta">${esc(c.author)} · ${ago(c.date)}</div></div><a class="li-side" href="${href(c.url)}" target="_blank" rel="noopener" aria-label="Коммит в GitHub">${ICON.ext}</a></li>`).join("")}</ul>` : '<p class="card-b muted">Нет данных</p>'}
       </section>
       <section class="card c5"><div class="card-h"><h2>Вопросы читателей</h2><a class="small" href="#/questions">все →</a></div>
         <div class="card-b" id="home-q">${S.q ? qSpark() + qLast(5) : '<p class="muted">Загружаю…</p>'}</div>
@@ -218,7 +222,7 @@
     return `<ul class="list">${runs.slice(0, 5).map(r => {
       const c = r.status !== "completed" ? "run" : r.conclusion === "success" ? "ok" : r.conclusion === "skipped" || r.conclusion === "cancelled" ? "" : "bad";
       const t = r.status !== "completed" ? (r.status === "queued" ? "в очереди" : "идёт") : r.conclusion === "success" ? "готово" : r.conclusion === "failure" ? "ошибка" : r.conclusion;
-      return `<li><span class="dot ${c}"></span><div class="li-main"><b>${esc(r.title)}</b><div class="li-meta">${esc(t)} · ${ago(r.created)}${r.event === "workflow_dispatch" ? " · запущено вручную" : ""}</div></div><a class="li-side" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Подробности в GitHub">${ICON.ext}</a></li>`;
+      return `<li><span class="dot ${c}"></span><div class="li-main"><b>${esc(r.title)}</b><div class="li-meta">${esc(t)} · ${ago(r.created)}${r.event === "workflow_dispatch" ? " · запущено вручную" : ""}</div></div><a class="li-side" href="${href(r.url)}" target="_blank" rel="noopener" aria-label="Подробности в GitHub">${ICON.ext}</a></li>`;
     }).join("")}</ul>`;
   }
 
@@ -401,7 +405,7 @@
       const b = $("#prep"); if (b) b.addEventListener("click", () => companyReport(P.id, 90));
     }).catch(() => { const el = $("#pstat"); if (el) el.innerHTML = '<p class="muted small">Нет данных</p>'; });
     api("history?path=" + encodeURIComponent(P.path)).then(h => {
-      $("#phist").innerHTML = h.items.length ? `<ul class="issues">${h.items.map(x => `<li><div><div>${esc(x.msg)}</div><div class="li-meta">${esc(x.author)} · ${ago(x.date)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.sha)}</a></div></div></li>`).join("")}</ul>` : '<p class="muted small">Файл ещё не сохранялся</p>';
+      $("#phist").innerHTML = h.items.length ? `<ul class="issues">${h.items.map(x => `<li><div><div>${esc(x.msg)}</div><div class="li-meta">${esc(x.author)} · ${ago(x.date)} · <a href="${href(x.url)}" target="_blank" rel="noopener">${esc(x.sha)}</a></div></div></li>`).join("")}</ul>` : '<p class="muted small">Файл ещё не сохранялся</p>';
     }).catch(() => { $("#phist").innerHTML = '<p class="muted small">Нет данных</p>'; });
   }
 
@@ -583,7 +587,7 @@
       ${ev.map(e => `<tr><td class="num" style="white-space:nowrap">${e.date_text ? esc(e.date_text) : dRu(e.date)}</td><td class="hide-m">${esc(d.countries[e.country]?.name)}</td>
         <td class="co"><b>${esc(e.company)}</b>${e.company_id ? `<span><a href="#/profiles/${esc(e.company_id)}">${esc(e.company_id)}</a></span>` : ""}</td>
         <td><span class="badge ${kc(e.kind)}">${esc(L.kinds[e.kind] || e.kind)}</span></td><td class="hide-m small">${esc(e.text_ru)}</td>
-        <td><a href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Источник">${ICON.ext}</a></td></tr>`).join("") || '<tr><td colspan="6" class="empty">Событий нет</td></tr>'}
+        <td><a href="${href(e.url)}" target="_blank" rel="noopener" aria-label="Источник">${ICON.ext}</a></td></tr>`).join("") || '<tr><td colspan="6" class="empty">Событий нет</td></tr>'}
     </tbody></table></div>
     <p class="small muted">Правка и удаление уже внесённых событий — в <a href="#/files?path=content%2Flicenses.yaml">файле лицензий</a>.</p>`;
     $$("[data-c]", view).forEach(b => b.addEventListener("click", () => { lf.country = b.dataset.c; viewLicenses(); }));
@@ -756,7 +760,7 @@
       <span class="count">${it.length}</span><button class="btn" id="qcsv">Скачать CSV</button></div>
     <div class="tbl-wrap"><table class="tbl qs"><thead><tr><th>Когда</th><th>Вопрос</th><th class="hide-m">Язык</th><th class="hide-m">Страница</th><th>Нашлось</th></tr></thead><tbody>
       ${it.slice(0, 500).map(x => `<tr><td>${new Date(x.t).toLocaleString("ru-RU", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</td><td class="q">${esc(x.q)}</td>
-        <td class="hide-m">${esc(x.lang || "")}</td><td class="hide-m small">${x.page ? `<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(String(x.page).replace(/^https?:\/\/[^/]+/, ""))}</a>` : ""}</td>
+        <td class="hide-m">${esc(x.lang || "")}</td><td class="hide-m small">${x.page ? `<a href="${href(x.page)}" target="_blank" rel="noopener">${esc(String(x.page).replace(/^https?:\/\/[^/]+/, ""))}</a>` : ""}</td>
         <td>${x.hits ? `<span class="badge b-conf">${x.hits}</span>` : '<span class="badge b-warn">нет</span>'}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">Вопросов нет</td></tr>'}
     </tbody></table></div>`;
     const s = $(".search", view);
@@ -780,7 +784,7 @@
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Заголовок</th><th class="hide-m">Страна</th><th></th></tr></thead><tbody>
       ${list.map(a => `<tr><td class="num" style="white-space:nowrap">${dRu(a.date)}</td><td class="co"><b>${esc(a.title)}</b><span class="mono">${esc(a.slug)}</span></td>
         <td class="hide-m">${esc(d.countries[a.country]?.name || "")}</td>
-        <td style="white-space:nowrap"><a class="btn btn-s" href="${esc(a.url)}" target="_blank" rel="noopener">На сайте</a> <a class="btn btn-s" href="#/files?path=${encodeURIComponent(a.file)}">Править</a></td></tr>`).join("") || '<tr><td colspan="4" class="empty">Ничего нет</td></tr>'}
+        <td style="white-space:nowrap"><a class="btn btn-s" href="${href(a.url)}" target="_blank" rel="noopener">На сайте</a> <a class="btn btn-s" href="#/files?path=${encodeURIComponent(a.file)}">Править</a></td></tr>`).join("") || '<tr><td colspan="4" class="empty">Ничего нет</td></tr>'}
     </tbody></table></div>
     <p class="small muted">Снять материал с сайта: в файле добавьте строку <span class="mono">hidden: true</span> в шапку — файл останется в истории.</p>`;
     $$("[data-k]", view).forEach(b => b.addEventListener("click", () => { cf.kind = b.dataset.k; viewContent(); }));
@@ -810,10 +814,10 @@
   }
 
   // ======================= Файлы =======================
-  const F = {open: {}, exp: {content: true, config: true}, path: null, sha: null, orig: ""};
+  const F = {open: {}, exp: {content: true}, path: null, sha: null, orig: ""};
   async function viewFiles(r) {
     const path = r.qs.get("path");
-    view.innerHTML = `<div class="fx"><nav class="card" aria-label="Файлы"><div class="crumb">content/ · config/</div><ul class="tree" id="tree"><li class="muted small" style="padding:8px">Загружаю…</li></ul></nav>
+    view.innerHTML = `<div class="fx"><nav class="card" aria-label="Файлы"><div class="crumb">content/</div><ul class="tree" id="tree"><li class="muted small" style="padding:8px">Загружаю…</li></ul></nav>
       <section class="card" id="fed">${path ? '<p class="card-b muted">Открываю файл…</p>' : `<div class="card-b"><h2 style="margin-bottom:8px">Файлы сайта</h2>
         <p class="muted" style="margin:0 0 8px">Тексты и данные: материалы, реестр компаний, события, обязательное страхование, настройки сайта.</p>
         <p class="small muted" style="margin:0">Код и автоматика отсюда не меняются. Если после сохранения сборка не пройдёт, сайт останется прежним, а в шапке появится красный статус — откройте его, там причина.</p></div>`}</section></div>`;
@@ -822,7 +826,7 @@
   }
 
   async function drawTree() {
-    const roots = ["content", "config"];
+    const roots = ["content"];
     const load = async dir => { if (!F.open[dir]) F.open[dir] = (await api("tree?dir=" + encodeURIComponent(dir))).items; return F.open[dir]; };
     const rec = async (dir, depth) => {
       const items = await load(dir);

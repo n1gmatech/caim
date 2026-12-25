@@ -122,10 +122,6 @@ tbody tr:hover{background:#faf8f3}
 .axis{font:400 11px var(--mono);fill:var(--ink-3)}
 
 /* Компания */
-.score{display:flex;align-items:baseline;gap:12px;margin:24px 0}
-.score .big{font-size:48px;font-weight:500;line-height:1}
-.grade{font-size:15px;color:var(--ink-2)}
-.parts{display:grid;gap:12px;max-width:720px}
 .part{display:grid;grid-template-columns:180px 1fr 48px;gap:12px;align-items:center;font-size:14px}
 .part .bar{height:8px;border-radius:4px;background:var(--sunken);overflow:hidden}
 .part .bar i{display:block;height:100%;background:var(--lapis)}
@@ -826,3 +822,56 @@ ul.plain{padding-left:20px;max-width:72ch}ul.plain li{margin:6px 0}
 .art-cos li a:hover{border-color:var(--lapis-mid);color:var(--lapis-ink);text-decoration:none}
 .art-cos li span{display:none}
 .art-cos p{margin:12px 0 0}
+
+/* вопросы и ответы на страницах стран */
+.faq{margin:40px 0 8px}
+.faq-item{padding:14px 0;border-top:1px solid rgba(29,27,23,.08)}
+.faq-item h3{font-size:17px;margin:0 0 6px}
+.faq-item p{margin:0;color:var(--ink-2)}
+.help-card p{max-width:72ch}
+
+/* ---------- Правки по аудиту дизайна (декабрь 2026) ---------- */
+/* Контраст: предупреждения и рамки полей (WCAG AA) */
+.st-warn::before{background:#8a5a12}
+#conf-domain,#conf-err{color:#8a5a12}
+input[type=search],input[type=text],input[type=email],input[type=password],textarea,select,.find-in input,#ask-q,#dir-q,.preq-form input:not([type=checkbox]),.preq-form textarea{border-color:#8f897d}
+/* Выплаты на графике — заметнее на светлом фоне */
+.bp + .bc, .bar-pair .bc{background:#7d9bd0}
+/* Штамп источника: крупнее и удобнее для пальца */
+.stamp{font-size:12px;line-height:20px;padding:2px 6px;margin:2px 0 2px 4px}
+/* Мелкие подписи — не меньше 13 px */
+.co-legal,.pro-stats .pro-stat-src,.bar-roll,.fig-sub,.li-meta,.figfoot{font-size:13px}
+
+/* Шапка на телефоне: поиск, меню и язык не сжимаются */
+@media (max-width:640px){
+  .brand{min-width:0;overflow:hidden}
+  .find-btn,.burger,.lang{flex:none}
+  .find-btn{width:44px;height:44px}
+  .burger,.lang{height:44px;min-width:44px;justify-content:center}
+  .seg button,.chart-tools a,.copy-link,.embed-code summary,.cls-hist summary,.pro-nav a,.lang-sw button{min-height:44px}
+  /* каталог: юридическое название — в карточке, в списке только бренд */
+  .co-legal{display:none}
+  /* порядок по премиям — правило сайта, номер строки оставляем */
+  .t-rank .rank{display:table-cell;width:24px;padding-right:4px}
+  /* квартальный график: последние 4 квартала, без строки «за 4 квартала» */
+  .bars .bar-col:nth-last-child(n+5){display:none}
+  .bar-roll{display:none}
+  .bar-ratio{white-space:normal}
+}
+@media (max-width:400px){.brand-pre{display:none}}
+
+/* Таблицы с прокруткой: первая колонка закреплена */
+.scroll table td:first-child,.scroll table th:first-child{position:sticky;left:0;background:var(--surface,#fff);z-index:1}
+
+/* Материал компании отделён от данных сайта */
+.pro-ad{font:500 13px/1.4 var(--sans);color:var(--ink-2);background:var(--sunken);padding:4px 10px;border-radius:6px;display:inline-block}
+.rate-v{background:var(--sunken);border-color:var(--line-strong);color:var(--ink);font:500 16px/1 var(--sans)}
+.rate:hover .rate-v{border-color:var(--line-strong)}
+.pro-stats div{border-style:dashed}
+.pro-stats dd{font-size:20px}
+.by-company{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:6px;background:var(--sunken);font:500 13px/1.4 var(--sans);color:var(--ink-2)}
+.ru-only{font-size:12px;color:var(--ink-3);margin-left:4px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.grp{font-size:13px;color:var(--ink-3)}
+.faq-item p,.prose p{overflow-wrap:anywhere}

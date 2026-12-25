@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import period_ru, stamp %}
+{% block main %}
+{% if lang == 'ru' %}
+<nav class="crumbs"><a href="/">{{ t.home }}</a> / <a href="/ru/companies/">{{ t.companies }}</a> / {{ cname }}</nav>
+<h1>{{ h1 }}</h1>
+<p class="summary">{{ lead }}</p>
+{% else %}
+<nav class="crumbs"><a href="/en/">{{ t.home }}</a> / <a href="/en/companies/">{{ t.companies }}</a> / {{ cname }}</nav>
+<h1>{{ h1 }}</h1>
+<p class="summary">{{ lead }}</p>
+{% endif %}
+{% for g in groups %}
+<h2>{{ g.title }} <span class="muted">· {{ g.rows|length }}</span></h2>
+<div class="scroll"><table class="t-rank">
+<thead><tr><th>{{ 'Компания' if lang == 'ru' else 'Company' }}</th><th>{{ 'Лицензия' if lang == 'ru' else 'Licence' }}</th>{% if rk %}<th class="n">{{ 'Премии' if lang == 'ru' else 'Premiums' }}{% if rk %}, {{ (period_ru(rk.period) if lang == 'ru' else period_en(rk.period)) }}{% endif %}</th><th class="n">{{ 'Доля рынка' if lang == 'ru' else 'Market share' }}</th>{% endif %}</tr></thead>
+<tbody>{% for r in g.rows %}<tr>
+  <td class="co"><a href="/{{ lang }}/companies/{{ r.id }}/">{{ r.shown }}</a></td>
+  <td>{% if r.status == 'active' %}{{ 'действует' if lang == 'ru' else 'active' }}{% elif r.status == 'suspended' %}{{ 'приостановлена' if lang == 'ru' else 'suspended' }}{% elif r.status == 'revoked' %}{{ 'отозвана' if lang == 'ru' else 'revoked' }}{% else %}—{% endif %}</td>
+  {% if rk %}<td class="n">{% if r.ranked and r.ranked.metrics.premiums is not none %}{{ r.ranked.metrics.premiums|fmt if lang == 'ru' else r.ranked.metrics.premiums|fmt_en }}{% else %}—{% endif %}</td>
+  <td class="n">{% if r.ranked and r.ranked.raw.scale is not none %}{{ r.ranked.raw.scale|pct if lang == 'ru' else r.ranked.raw.scale|pct_en }}{% else %}—{% endif %}</td>{% endif %}
+</tr>{% endfor %}</tbody></table></div>
+{% endfor %}
+<p class="figfoot">{% if lang == 'ru' %}Список — по реестру регулятора{% if reg_url %} (<a href="{{ reg_url|url }}" rel="nofollow">{{ regulator }}</a>){% endif %}. {% if rk %}Премии — в млн {{ rk.facts.currency }} по отчёту {{ stamp(rk.facts.source, rk.period) }}; порядок — по размеру премий, без оценок. {% endif %}Компании без отчётности — по алфавиту.{% else %}List based on the regulator's register{% if reg_url %} (<a href="{{ reg_url|url }}" rel="nofollow">source</a>){% endif %}. {% if rk %}Premiums in million {{ rk.facts.currency }}; ordered by premium volume, no ratings. {% endif %}Companies without reported figures are listed alphabetically.{% endif %}</p>
+<p class="cmp-link"><a href="/{{ lang }}/{{ code }}/">{{ ('Все данные о рынке: ' ~ cname) if lang == 'ru' else ('Market data: ' ~ cname) }} →</a></p>
+{% endblock %}

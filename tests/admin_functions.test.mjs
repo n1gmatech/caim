@@ -36,6 +36,7 @@ test("неверный пароль не пускает, после 8 попыт
   }
   const r = await mw.onRequest({request: new Request("https://s.org/admin/login", {method: "POST", body: new URLSearchParams({password: "secret-1"})}), env: e, next});
   assert.equal(r.status, 429);
+  (await import("../lib/limit.js"))._reset();
 });
 
 test("верный пароль даёт сессию, с ней открываются страницы", async () => {
@@ -71,9 +72,9 @@ test("API: без сессии 401, POST без заголовка и с чуж�
   assert.equal(r.status, 403);
 });
 
-test("пути: только content/ и config/, без кода и выхода из папки", () => {
-  for (const p of ["content/licenses.yaml", "content/news/ru/2026-01-01-x.md", "config/site.yaml"]) assert.ok(A.pathOk(p, A.FILE_RE), p);
-  for (const p of [".github/workflows/deploy.yml", "site/build.py", "functions/api/ask.js", "content/../site/build.py", "content//x.yaml", "content/x.js"]) assert.ok(!A.pathOk(p, A.FILE_RE), p);
+test("пути: только content/, без кода, настроек и выхода из папки", () => {
+  for (const p of ["content/licenses.yaml", "content/news/ru/2026-01-01-x.md"]) assert.ok(A.pathOk(p, A.FILE_RE), p);
+  for (const p of ["config/site.yaml", "config/sources.yaml", ".github/workflows/deploy.yml", "site/build.py", "functions/api/ask.js", "content/../site/build.py", "content//x.yaml", "content/x.js"]) assert.ok(!A.pathOk(p, A.FILE_RE), p);
   assert.ok(A.pathOk("site/static/logos/kz-halyk-life.png", A.LOGO_RE));
   assert.ok(!A.pathOk("site/static/logos/x.svg", A.LOGO_RE));
   assert.ok(!A.pathOk("site/static/app.js", A.LOGO_RE));

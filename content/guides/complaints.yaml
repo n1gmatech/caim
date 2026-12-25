@@ -1,0 +1,23 @@
+# Куда жаловаться на страховщика: регулятор и (если есть) страховой омбудсман.
+# Только проверенные адреса (проверено 2026-12-24). Поля без проверенного URL опущены.
+kz:
+  regulator: "Агентство Республики Казахстан по регулированию и развитию финансового рынка (АРРФР)"
+  complaints_url: "https://eotinish.kz"
+  regulator_url: "https://www.gov.kz/memleket/entities/ardfm/?lang=ru"
+  phone: "1459"
+  ombudsman: "Страховой омбудсман"
+  ombudsman_url: "https://fomb.kz/"
+  ombudsman_source: "https://www.gov.kz/memleket/entities/ardfm/press/news/details/1232688?lang=ru"
+uz:
+  regulator: "Национальное агентство перспективных проектов (НАПП)"
+  complaints_url: "https://napp.uz/appeal"
+  regulator_url: "https://napp.uz/ru"
+kg:
+  regulator: "Служба регулирования и надзора за финансовым рынком (Госфиннадзор)"
+  complaints_url: "https://fsa.gov.kg/онлайн-обращение/"
+  regulator_url: "https://fsa.gov.kg/"
+tj:
+  regulator: "Национальный банк Таджикистана (НБТ)"
+  complaints_url: "https://murojiat.nbt.tj"
+  regulator_url: "https://nbt.tj/ru/"
+  phone: "44-600-15-20"
