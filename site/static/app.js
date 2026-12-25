@@ -22,7 +22,7 @@ document.addEventListener("click", e => {
   document.querySelectorAll(".nav details[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
 // шрифты подключаются без блокировки отрисовки (без встроенного onload — его запрещает CSP)
-(function () { var f = document.getElementById("gfonts"); if (f) f.media = "all"; })();
+
 // Меню на телефоне
 (() => {
   const b = document.querySelector(".burger"), n = document.getElementById("nav");
@@ -331,4 +331,129 @@ document.querySelectorAll(".embed-code textarea").forEach(t => t.addEventListene
     const a = e.target.closest && e.target.closest("a[data-hit]");
     if (a) navigator.sendBeacon("/api/hit", JSON.stringify({id: m[2], ev: a.dataset.hit}));
   });
+})();
+
+/* ---------- CAIM Glass Horizon: карта, вкладки, график динамики, нижнее меню ---------- */
+(function () {
+  // «Ещё» в нижнем меню открывает то же меню, что и кнопка-бургер
+  var more = document.querySelector(".bnav-more"), nav = document.getElementById("nav"), burger = document.querySelector(".burger");
+  if (more && nav) more.addEventListener("click", function () {
+    var o = nav.classList.toggle("open");
+    more.setAttribute("aria-expanded", o); if (burger) burger.setAttribute("aria-expanded", o);
+    if (o) { window.scrollTo({ top: 0, behavior: "smooth" }); var f = nav.querySelector("a,summary"); if (f) f.focus({ preventScroll: true }); }
+  });
+
+  // карта ↔ список стран: подсветка синхронно, по наведению и по фокусу с клавиатуры
+  var hero = document.querySelector(".gh-hero");
+  if (hero) {
+    var lang = document.documentElement.lang === "en" ? "en" : "ru";
+    var set = function (c) { hero.querySelectorAll("[data-c]").forEach(function (el) { el.classList.toggle("hl", !!c && el.dataset.c === c); }); };
+    hero.querySelectorAll("[data-c]").forEach(function (el) {
+      el.addEventListener("mouseenter", function () { set(el.dataset.c); });
+      el.addEventListener("mouseleave", function () { set(null); });
+      el.addEventListener("focus", function () { set(el.dataset.c); });
+      el.addEventListener("blur", function () { set(null); });
+    });
+    hero.querySelectorAll("path.gh-c").forEach(function (p) {
+      p.addEventListener("click", function () { location.href = "/" + lang + "/" + p.dataset.c + "/"; });
+    });
+  }
+
+  // график динамики: данные — из файлов регуляторов, встроены в страницу как JSON
+  var box = document.getElementById("dyn-chart"), raw = document.getElementById("dyn-data");
+  if (!box || !raw) return;
+  var D = JSON.parse(raw.textContent), en = D.lang === "en";
+  var codes = D.order || Object.keys(D.dyn); if (!codes.length) return;
+  var state = { m: "premiums", c: codes[0] };
+  var nf = function (v, d) {
+    var s = Math.abs(v).toLocaleString(en ? "en-US" : "ru-RU", { maximumFractionDigits: d, minimumFractionDigits: d });
+    return (v < 0 ? "−" : "") + s;
+  };
+  var short = function (v) {
+    if (!v) return "0";
+    var a = Math.abs(v), L = en ? ["trn", "bn", "m"] : ["трлн", "млрд", "млн"];
+    if (a >= 1e6) return nf(v / 1e6, 1) + " " + L[0];
+    if (a >= 1e3) return nf(v / 1e3, a >= 1e4 ? 0 : 1) + " " + L[1];
+    return nf(v, a >= 100 ? 0 : 1) + " " + L[2];
+  };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function draw() {
+    var d = D.dyn[state.c], m = state.m, g = m === "growth";
+    var pts = d.pts.map(function (p) { return { l: p.label, v: g ? (p.growth == null ? null : p.growth * 100) : p[m] }; });
+    var have = pts.filter(function (p) { return p.v != null; });
+    var note = document.getElementById("dyn-note");
+    if (have.length < (g ? 1 : 2)) {
+      box.innerHTML = '<p class="gchart-na">' + esc(D.t.none) + "</p>";
+      box.setAttribute("aria-label", D.t.none);
+      return;
+    }
+    var W = 420, H = 210, L = 64, B = 26, T = 12, R = 6, iw = W - L - R, ih = H - B - T;
+    var vals = have.map(function (p) { return p.v; });
+    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
+    if (hi === lo) hi = lo + 1;
+    var y = function (v) { return T + ih - (v - lo) / (hi - lo) * ih; };
+    var bw = iw / pts.length, out = [];
+    for (var k = 0; k <= 4; k++) {
+      var v = lo + (hi - lo) * k / 4, yy = y(v).toFixed(1);
+      out.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="gc-grid"/>');
+      out.push('<text x="' + (L - 6) + '" y="' + (+yy + 4) + '" class="gc-ax" text-anchor="end">' + (g ? nf(v, 0) + "%" : short(v)) + "</text>");
+    }
+    var line = [];
+    pts.forEach(function (p, i) {
+      var cx = L + bw * i + bw / 2;
+      out.push('<text x="' + cx + '" y="' + (H - 9) + '" class="gc-ax" text-anchor="middle">' + esc(p.l) + "</text>");
+      if (p.v == null) { out.push('<text x="' + cx + '" y="' + (y(0) - 6) + '" class="gc-ax" text-anchor="middle">—</text>'); return; }
+      var y0 = y(0), y1 = y(p.v), w = Math.min(46, bw * 0.56);
+      out.push('<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(1, Math.abs(y0 - y1)).toFixed(1) +
+        '" rx="5" class="gc-bar' + (g && p.v < 0 ? " neg" : "") + '"><title>' + esc(p.l) + ": " + (g ? nf(p.v, 1) + "%" : nf(p.v, 1) + " " + D.t.unit + " " + d.currency) + "</title></rect>");
+      if (!g) line.push(cx.toFixed(1) + "," + y1.toFixed(1));
+    });
+    if (line.length > 1) {
+      out.push('<polyline points="' + line.join(" ") + '" class="gc-line"/>');
+      line.forEach(function (xy) { var a = xy.split(","); out.push('<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" class="gc-dot"/>'); });
+    }
+    var unit = g ? D.t.gunit : D.t.unit + " " + d.currency;
+    box.innerHTML = '<p class="gc-unit">' + esc(d.name) + " · " + esc(unit) + '</p><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(d.name + ", " + unit) + '">' + out.join("") + "</svg>";
+    if (note && d.source) note.textContent = D.t.src + ": " + d.source;
+  }
+  var tabs = document.querySelectorAll(".gtab");
+  tabs.forEach(function (b, i) {
+    b.addEventListener("click", function () {
+      state.m = b.dataset.m;
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); x.tabIndex = x === b ? 0 : -1; });
+      draw();
+    });
+    b.addEventListener("keydown", function (e) {
+      var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+      if (j === null) return;
+      e.preventDefault(); var n = tabs[(j + tabs.length) % tabs.length]; n.focus(); n.click();
+    });
+  });
+  document.querySelectorAll(".gchip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.c = b.dataset.c;
+      document.querySelectorAll(".gchip").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      draw();
+    });
+  });
+  draw();
+})();
+
+/* ---------- Мониторинг регулирования: фильтры по стране, типу и тексту ---------- */
+(function () {
+  var tb = document.getElementById("reg-table"); if (!tb) return;
+  var c = document.getElementById("reg-c"), ty = document.getElementById("reg-t"), q = document.getElementById("reg-q");
+  var rows = Array.prototype.slice.call(tb.tBodies[0].rows), n = document.getElementById("reg-n"), none = document.getElementById("reg-none");
+  var f = document.querySelector(".greg-f"); if (f) f.addEventListener("submit", function (e) { e.preventDefault(); });
+  var norm = function (s) { return (s || "").toLowerCase().replace(/ё/g, "е"); };
+  function run() {
+    var cv = c ? c.value : "", tv = ty ? ty.value : "", qv = norm(q ? q.value.trim() : ""), k = 0;
+    rows.forEach(function (r) {
+      var ok = (!cv || r.dataset.c === cv) && (!tv || r.dataset.t === tv) && (!qv || norm(r.textContent).indexOf(qv) >= 0);
+      r.hidden = !ok; if (ok) k++;
+    });
+    n.textContent = k; none.hidden = k > 0;
+  }
+  [c, ty].forEach(function (el) { if (el) el.addEventListener("change", run); });
+  if (q) q.addEventListener("input", run);
 })();

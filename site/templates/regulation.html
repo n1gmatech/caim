@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_ru %}
+{% block main %}
+{% set en = lang == 'en' %}
+<nav class="crumbs"><a href="{{ '/' if not en else '/en/' }}">{{ t.home }}</a> / {{ t.regulation }}</nav>
+<h1>{{ t.reg_h1 }}</h1>
+<p class="lead">{{ t.reg_lead }} {{ t.reg_checked }}: {{ date_en(checked) if en else date_ru(checked) }}.</p>
+{% if en %}<p class="gp-note">Laws on compulsory insurance lines are listed on the <a href="/ru/regulation/">Russian-language page</a> <span class="ru-only">RU</span>: their titles and summaries are not translated, because only the original text is authoritative.</p>{% endif %}
+
+<form class="greg-f gp" role="search">
+  <label><span>{{ t.reg_country }}</span>
+    <select id="reg-c"><option value="">{{ t.reg_all }}</option>{% for c in codes %}<option value="{{ c }}">{{ countries[c]['name_' ~ lang] }}</option>{% endfor %}</select></label>
+  {% if not en %}<label><span>{{ t.reg_type }}</span>
+    <select id="reg-t"><option value="">{{ t.reg_type_all }}</option><option value="licence">{{ t.reg_licence }}</option><option value="law">{{ t.reg_law }}</option></select></label>{% endif %}
+  <label class="greg-q"><span>{{ t.reg_q }}</span><input id="reg-q" type="search" autocomplete="off"></label>
+  <p class="greg-n" aria-live="polite">{{ t.reg_found }}: <b id="reg-n">{{ rows|length }}</b></p>
+</form>
+
+<div class="scroll gp greg-tw">
+<table class="greg" id="reg-table">
+  <thead><tr><th scope="col">{{ t.reg_date }}</th><th scope="col">{{ t.reg_country }}</th><th scope="col">{{ t.reg_doc }}</th><th scope="col">{{ t.reg_type }}</th><th scope="col">{{ t.reg_authority }}</th><th scope="col">{{ t.reg_link }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr data-c="{{ r.country }}" data-t="{{ r.type }}">
+    <td class="nowrap">{% if r.date %}<time datetime="{{ r.date }}">{{ date_en(r.date) if en else date_ru(r.date) }}</time>{% else %}—{% endif %}</td>
+    <td class="nowrap"><img src="/static/flags/{{ r.country }}.svg" alt="" width="18" height="13"> {{ countries[r.country]['name_' ~ lang] }}</td>
+    <td><b>{{ r.title }}</b>{% if r.summary %}<div class="greg-s">{{ r.summary }}</div>{% endif %}</td>
+    <td><span class="chip">{{ t.reg_licence if r.type == 'licence' else t.reg_law }}</span></td>
+    <td>{{ r.authority }}</td>
+    <td><a href="{{ r.url|url }}" rel="nofollow noopener">{{ t.reg_link }} ↗</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="gk-na" id="reg-none" hidden>{{ t.reg_none }}</p>
+</div>
+<p class="gp-note">{{ 'Подробнее:' if not en else 'More:' }} <a href="/ru/litsenzii/">{{ 'Лицензии' if not en else 'Licences' }}</a>{% if en %} <span class="ru-only">RU</span>{% endif %} · <a href="/ru/obyazatelnoe-strahovanie/">{{ 'Обязательное страхование' if not en else 'Compulsory insurance' }}</a>{% if en %} <span class="ru-only">RU</span>{% endif %}</p>
+{% endblock %}

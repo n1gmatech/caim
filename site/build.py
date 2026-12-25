@@ -110,6 +110,8 @@ T = {
            "period": "Period", "cite": "How to cite", "download": "Download", "updated": "Updated"},
 }
 
+for _lang, _strings in yaml.safe_load((Path(__file__).parent / "i18n.yaml").read_text(encoding="utf-8")).items():
+    T.setdefault(_lang, {}).update(_strings)
 
 NBSP = "\u00a0"
 
@@ -443,6 +445,14 @@ def class_view(by_period: dict) -> dict | None:
             "calc_yoy": any(i.get("yoy_calc") for i in items), "hist": hist}
 
 
+def usd_short(v_million, lang) -> str:
+    """Сумма в млн USD → «USD 6.84 bn» / «6,84 млрд $»."""
+    if v_million is None:
+        return "—"
+    n, lab = (compact_en if lang == "en" else compact)(v_million, "million")
+    return f"USD {n} {lab}".strip() if lang == "en" else f"{n} {lab} $".replace("  ", " ")
+
+
 def compact(v, unit):
     """Крупная сумма в читаемом виде: 4 016 993 млн → «4,02 трлн». Возвращает (число, подпись разряда)."""
     if v is None:
@@ -507,8 +517,8 @@ def plural(n: int, one: str, few: str, many: str) -> str:
 # Заголовки безопасности. CSP: скрипты только свои (встроенных обработчиков на страницах нет),
 # стили — свои и Google Fonts, картинки — свои и по https (логотипы компаний). Встраивать страницы
 # в чужие сайты нельзя, кроме /embed/* (графики для СМИ). «! Заголовок» снимает значение общего правила.
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+       "font-src 'self'; img-src 'self' data: https:; connect-src 'self'; "
        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
 HEADERS = f"""/*
   X-Content-Type-Options: nosniff
@@ -623,7 +633,11 @@ class Site:
                                autoescape=select_autoescape(["html"]))
         self.env.filters.update(fmt=fmt, pct=pct, spct=signed_pct, tojson_ld=json_ld, url=safe_url,
                                 rq=ru_quotes, compact=lambda v, u: compact(v, u), cmp=lambda v, u: " ".join(compact(v, u)).strip(),
-                                fmt_en=fmt_en, pct_en=pct_en, compact_en=compact_en, translit=translit)
+                                fmt_en=fmt_en, pct_en=pct_en, compact_en=compact_en, translit=translit,
+                                usd=usd_short, gpct=lambda v, lang: (pct_en(v) if lang == "en" else pct(v)),
+                                gspct=lambda v, lang: (("—" if v is None else ("+" if v >= 0 else "−") + f"{abs(v) * 100:.1f}%") if lang == "en" else signed_pct(v)),
+                                gpp=lambda v, lang: "—" if v is None else (("+" if v >= 0 else "−") + (f"{abs(v) * 100:.1f}" if lang == "en" else f"{abs(v) * 100:.1f}".replace(".", ",")) + (" pp" if lang == "en" else " п. п.")),
+                                gnum=lambda v, lang, d=0: "—" if v is None else (f"{v:,.{d}f}" if lang == "en" else f"{v:,.{d}f}".replace(",", NBSP).replace(".", ",")))
         self.env.globals.update(period_en=period_en, period_span_en=period_span_en, date_en=date_en, has_cyr=has_cyr, real_alts=real_alts)
         # Версия статики: /static/* кэшируется навсегда, поэтому меняем адрес при каждом изменении файлов.
         import hashlib
@@ -750,6 +764,7 @@ class Site:
         self.companies_compare_page()
         self.compulsory_page()
         self.licenses_page()
+        self.regulation_pages()
         self.confirm_page()
         self.sample_profile_page()
         self.admin_page()
@@ -817,9 +832,98 @@ class Site:
                     alt={"ru": "/", "en": "/en/"}, text_for_ai=text, cards=cards,
                     latest={k: v[:16] for k, v in self.articles.items()},
                     keyfig=(kf := self.key_figures()), weekfig=self.week_figure(exclude=kf and kf["code"]), events=self.upcoming_events()[:4],
-                    dir_counts=self.directory_counts(),
+                    dir_counts=self.directory_counts(), gh=self.glass_home(lang),
                     regulators=sorted(_sources_public(), key=lambda s: list(self.cfg["countries"]).index(s["country"])
                                       if s["country"] in self.cfg["countries"] else 99))
+
+    # ---------- главная CAIM Glass Horizon ----------
+    def glass_home(self, lang: str) -> dict:
+        """Данные главной: только факты регуляторов. Региональные суммы — только за период,
+        за который отчитались все страны с открытой статистикой, в долларах по курсам центробанков."""
+        en = lang == "en"
+        cfg = self.cfg["countries"]
+        cmp = self.compare_data()
+        full = max((d["n"] for d in cmp), default=0)
+        reg = next((d for d in cmp if d["n"] == full), None)
+        out = {"region": None, "dyn": {}, "map": json.loads((HERE / "static" / "map-ca.json").read_text(encoding="utf-8"))}
+        if reg:
+            codes = {r["code"] for r in reg["rows"]}
+            y, _, rest = reg["period"].partition("-")
+            prev = next((d for d in cmp if d["period"] == f"{int(y) - 1}{'-' + rest if rest else ''}"
+                         and {r["code"] for r in d["rows"]} == codes), None)
+            tot = lambda d, k: sum(r[k] or 0 for r in d["rows"]) if d and all(r[k] is not None for r in d["rows"]) else None
+            prem, clm = tot(reg, "premiums_usd"), tot(reg, "claims_usd")
+            pp, pc = tot(prev, "premiums_usd"), tot(prev, "claims_usd")
+            fxs = sorted({(r["fx"] or {}).get("source", "") for r in reg["rows"] if r["fx"]})
+            out["region"] = {
+                "period": reg["period"], "end": reg["end"], "codes": [r["code"] for r in reg["rows"]],
+                "names": [cfg[r["code"]][f"name_{lang}"] for r in reg["rows"]],
+                "premiums": prem, "claims": clm, "payout": (clm / prem) if prem and clm is not None else None,
+                "premiums_ch": (prem / pp - 1) if prem and pp else None, "claims_ch": (clm / pc - 1) if clm and pc else None,
+                "payout_prev": (pc / pp) if pp and pc is not None else None, "prev_period": prev and prev["period"],
+                "share": [{"code": r["code"], "name": cfg[r["code"]][f"name_{lang}"], "share": r["share"],
+                           "usd": r["premiums_usd"], "src": r["source"]} for r in reg["rows"]],
+                "sources": [r["source"] for r in reg["rows"]], "fx_sources": fxs,
+                "missing": [cfg[c][f"name_{lang}"] for c in cfg if c not in codes],
+            }
+        # глубина рынка за последний год, по странам (у каждой страны свой источник ВВП и населения)
+        dep = depth.compute(self.facts)
+        out["depth"] = []
+        for code in cfg:
+            row = (dep.get(code) or [None])[0]
+            if row and row.get("penetration") is not None:
+                out["depth"].append({"code": code, "name": cfg[code][f"name_{lang}"], "year": row["year"],
+                                     "pen": row["penetration"], "dens_usd": row.get("density_usd"),
+                                     "src": row["source"], "macro_src": row["macro"].get("gdp_source"),
+                                     "macro_url": row["macro"].get("gdp_url")})
+        # число компаний — по реестрам регуляторов (без брокеров и отозванных лицензий)
+        ins = [r for r in self.directory if r.get("type") != "broker" and r.get("status") != "revoked"]
+        out["insurers"] = {c: sum(1 for r in ins if r["country"] == c) for c in cfg}
+        out["insurers_total"] = len(ins)
+        # динамика по странам: самый длинный ряд одного типа периода (год, полугодие, 9 мес., 1 кв.)
+        mult = {"one": 1e-6, "thousand": 1e-3, "million": 1, "billion": 1e3}
+        for code in cfg:
+            fs = [f for f in self.facts if f["country"] == code and mult.get(f.get("unit"))]
+            groups: dict[str, list] = {}
+            for f in fs:
+                groups.setdefault(f["period"].partition("-")[2] or "FY", []).append(f)
+            if not groups:
+                continue
+            kind, series = max(groups.items(), key=lambda kv: (len(kv[1]), kv[0] == "FY"))
+            series.sort(key=lambda f: period_key(f["period"]))
+            pts = []
+            for f in series[-6:]:
+                mk, m = f.get("market") or {}, mult[f["unit"]]
+                v = lambda k: (mk[k] * m) if mk.get(k) is not None else None
+                pts.append({"p": f["period"], "label": period_en(f["period"]) if en else period_words(f["period"]),
+                            "premiums": v("premiums"), "claims": v("claims_paid"), "assets": v("assets"),
+                            "src": (f.get("source") or {}).get("url")})
+            for i, pt in enumerate(pts):
+                prv = next((q for q in pts[:i] if int(q["p"][:4]) == int(pt["p"][:4]) - 1), None)
+                pt["growth"] = (pt["premiums"] / prv["premiums"] - 1) if prv and prv["premiums"] and pt["premiums"] else None
+            if len(pts) >= 2:
+                out["dyn"][code] = {"name": cfg[code][f"name_{lang}"], "currency": cfg[code]["currency"],
+                                    "kind": kind, "pts": pts,
+                                    "source": ({"kz": "National Bank of Kazakhstan", "uz": "NAPP (National Agency of Perspective Projects)",
+                                                "kg": "Financial Market Supervision Service", "tj": "National Bank of Tajikistan"}.get(code)
+                                               if en else (series[-1].get("source") or {}).get("title"))}
+        # последний отчёт каждой страны — для карточек стран
+        out["latest"] = {}
+        for code in cfg:
+            r = self.ranks.get(code)
+            if r:
+                mk = r["facts"].get("market") or {}
+                out["latest"][code] = {"period": r["period"], "premiums": mk.get("premiums"), "unit": r["facts"].get("unit"),
+                                       "currency": cfg[code]["currency"]}
+        # лицензионные решения регуляторов — английская лента главной (структурированные поля, без перевода текста)
+        auth_en = {"kz": "ARDFM", "uz": "NAPP", "kg": "Financial Market Supervision Service", "tj": "National Bank of Tajikistan"}
+        out["lic"] = [{"date": e["date"], "country": e["country"], "url": e["url"],
+                       "title": f"{self.en_co(e['company'])}: {LIC_KIND_EN.get(e['kind'], e['kind']).lower()}",
+                       "auth": auth_en.get(e["country"], "")}
+                      for e in sorted(self.licenses["events"], key=lambda e: e["date"], reverse=True)[:3]]
+        out["dyn_order"] = list(out["dyn"])
+        out["updated"] = max((str((f.get("source") or {}).get("retrieved") or "") for f in self.facts), default="")[:10]
+        return out
 
     def key_figures(self) -> dict | None:
         """Полоса ключевых цифр: последний отчёт регулятора и сравнение с тем же периодом год назад."""
@@ -1421,6 +1525,50 @@ class Site:
                     d=d, cls_codes=set(self.classes))
 
     # ---------- лицензионные события ----------
+    def regulation_pages(self):
+        """Мониторинг регулирования: решения регуляторов о лицензиях + законы об обязательном страховании.
+        Всё из уже проверенных файлов content/licenses.yaml и content/compulsory.yaml, у каждой записи — официальная ссылка."""
+        cfg = self.cfg["countries"]
+        auth_ru = {c: cfg[c].get("regulator_ru", "") for c in cfg}
+        auth_ru.update({"kz": "АРРФР", "uz": "НАПП", "kg": "Госфиннадзор", "tj": "НБТ"})
+        auth_en = {"kz": "ARDFM", "uz": "NAPP", "kg": "Financial Market Supervision Service", "tj": "National Bank of Tajikistan"}
+        months = {m: i + 1 for i, m in enumerate(["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
+                                                   "сентября", "октября", "ноября", "декабря"])}
+        comp = yaml.safe_load((CONTENT / "compulsory.yaml").read_text(encoding="utf-8")) or {}
+        for lang in ("ru", "en"):
+            rows = []
+            for e in self.licenses["events"]:
+                rows.append({"country": e["country"], "type": "licence", "date": e["date"], "url": e["url"],
+                             "authority": auth_ru.get(e["country"]) if lang == "ru" else auth_en.get(e["country"], ""),
+                             "title": (f"{e['company']}: {LIC_KIND[e['kind']].lower()}" if lang == "ru"
+                                       else f"{self.en_co(e['company'])}: {LIC_KIND_EN.get(e['kind'], e['kind']).lower()}"),
+                             "summary": e.get("text_ru") if lang == "ru" else None})
+            if lang == "ru":
+                for code, c in (comp.get("countries") or {}).items():
+                    for it in c.get("items") or []:
+                        m = re.search(r"от (\d{1,2}) ([а-я]+) (\d{4})", it.get("law") or "")
+                        d = f"{m.group(3)}-{months.get(m.group(2), 1):02d}-{int(m.group(1)):02d}" if m and m.group(2) in months else ""
+                        rows.append({"country": code, "type": "law", "date": d, "url": it["url"],
+                                     "authority": c.get("base_ru") or "", "title": it["law"],
+                                     "summary": f"{it['name']}. Кто страхует: {it.get('who', '').rstrip('.')}."})
+            rows.sort(key=lambda r: (r["type"] != "licence", r["date"] or "0"), reverse=False)
+            rows = sorted([r for r in rows if r["type"] == "licence"], key=lambda r: r["date"], reverse=True) + \
+                   sorted([r for r in rows if r["type"] == "law"], key=lambda r: r["date"] or "0", reverse=True)
+            t = T[lang]
+            path = f"/{lang}/regulation/"
+            title = ("Мониторинг регулирования страхования в Центральной Азии: лицензии и законы" if lang == "ru"
+                     else "Central Asia insurance regulation monitor: licence decisions")
+            desc = ("Решения АРРФР, НАПП, Госфиннадзора и НБТ о лицензиях страховщиков и брокеров, законы об обязательном страховании — со ссылками на официальные источники."
+                    if lang == "ru" else "Licence decisions by insurance regulators in Kazakhstan, Uzbekistan, Kyrgyzstan and Tajikistan, each linked to the official source.")
+            text = " ".join(f"{r['date']}: {r['title']}." for r in rows[:60])
+            self.render("regulation.html", path, lang, title, desc,
+                        [{"@type": "BreadcrumbList", "itemListElement": [
+                            {"@type": "ListItem", "position": 1, "name": t["home"], "item": self.base + ("/" if lang == "ru" else "/en/")},
+                            {"@type": "ListItem", "position": 2, "name": t["regulation"], "item": self.base + path}]}],
+                        alt={"ru": "/ru/regulation/", "en": "/en/regulation/"}, text_for_ai=text,
+                        rows=rows, checked=max(self.licenses.get("checked") or "", comp.get("checked") or ""),
+                        codes=[c for c in cfg if any(r["country"] == c for r in rows)])
+
     def licenses_page(self):
         d = self.licenses
         if not d["events"]:

@@ -76,6 +76,8 @@ events:
   # ---------- 2027 ----------
   - id: dushanbe-international-insurance-forum-2027
     title_ru: "Международный страховой форум в Душанбе"
+    title_en: "International Insurance Forum in Dushanbe"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Dushanbe"
     date_start: null
     date_end: null
     date_text_ru: "конец марта 2027, дата уточняется"
@@ -90,6 +92,8 @@ events:
 
   - id: azerbaijan-international-insurance-forum-2027
     title_ru: "Азербайджанский международный страховой форум (AIIF 2027)"
+    title_en: "Azerbaijan International Insurance Forum (AIIF 2027)"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Baku"
     date_start: null
     date_end: null
     date_text_ru: "июнь 2027, ожидается (AIIF 2026 прошёл 24–25 июня 2026)"
@@ -104,6 +108,8 @@ events:
 
   - id: kazakhstan-insurance-forum-2027
     title_ru: "Kazakhstan Insurance Forum 2027"
+    title_en: "Kazakhstan Insurance Forum 2027"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Almaty"
     date_start: null
     date_end: null
     date_text_ru: "август–сентябрь 2027, ожидается (KIF 2025 — 18 августа, KIF 2026 — 17 сентября)"
@@ -118,6 +124,8 @@ events:
 
   - id: insurance-in-central-asia-xviii-2027
     title_ru: "XVIII Международная конференция «Страхование в Центральной Азии»"
+    title_en: "18th International Conference “Insurance in Central Asia”"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Almaty"
     date_start: null
     date_end: null
     date_text_ru: "сентябрь 2027, ожидается (выпуски 2023–2026 проходили во второй половине сентября)"
@@ -132,6 +140,8 @@ events:
 
   - id: congress-of-financiers-xv-2027
     title_ru: "XV Конгресс финансистов Казахстана"
+    title_en: "15th Congress of Financiers of Kazakhstan"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Almaty"
     date_start: null
     date_end: null
     date_text_ru: "осень 2027, ожидается (XIV конгресс прошёл 13 ноября 2026)"
@@ -146,6 +156,8 @@ events:
 
   - id: insur-asia-2027
     title_ru: "INSUR Asia 2027 (страховой трек форума FINNEXT Asia)"
+    title_en: "INSUR Asia 2027 (insurance track of the FINNEXT Asia forum)"   # перевод названия, не официальное английское название, если не указано организатором
+    city_en: "Tashkent"
     date_start: null
     date_end: null
     date_text_ru: "ноябрь 2027, ожидается (INSUR Asia 2025 — 20 ноября, 2026 — 19 ноября)"

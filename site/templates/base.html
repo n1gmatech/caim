@@ -16,9 +16,7 @@
 <meta property="og:site_name" content="{{ cfg.brand }}">
 {% if og_image %}<meta property="og:image" content="{{ og_image }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{ og_image }}">{% endif %}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" media="print" id="gfonts"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap"></noscript>
+<link rel="preload" href="/static/fonts/{{ 'inter-latin' if lang == 'en' else 'inter-cyrillic' }}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
 <script type="application/ld+json">{{ ld|tojson_ld|safe }}</script>
 </head>
@@ -26,25 +24,36 @@
 <a class="skip" href="#main">{{ 'Перейти к содержанию' if lang == 'ru' else 'Skip to content' }}</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="{{ '/' if lang == 'ru' else '/en/' }}" aria-label="{{ cfg.brand }}"><span class="brand-mark">CA</span><span class="brand-name"><span class="brand-pre">Central Asia </span><b>Insurance Market</b></span></a>
-    <nav class="nav" id="nav">
+    <a class="brand" href="{{ '/' if lang == 'ru' else '/en/' }}" aria-label="{{ cfg.brand }}"><span class="brand-word" aria-hidden="true">CAIM<i></i></span><span class="brand-name">Central Asia<br>Insurance Market</span></a>
+    <nav class="nav" id="nav" aria-label="{{ t.sections }}">
+      <a href="{{ '/' if lang == 'ru' else '/en/' }}"{% if path in ('/', '/en/') %} aria-current="page"{% endif %}>{{ t.home }}</a>
       <details>
-        <summary>{{ t.markets }}</summary>
+        <summary{% if path[3:6] in ('kz/', 'uz/', 'kg/', 'tj/', 'tm/') %} aria-current="page"{% endif %}>{{ t.markets }}</summary>
         <div class="menu">
-          {% for code, c in countries.items() %}<a href="/{{ lang }}/{{ code }}/">{{ c['name_' ~ lang] }}<span class="code">{{ code|upper }}</span></a>{% endfor %}
-          <a class="menu-sep" href="/{{ lang }}/compare/">{{ 'Сравнение стран' if lang == 'ru' else 'Compare markets' }}<span class="code">USD</span></a>
-          <a href="/{{ lang }}/data/">{{ t.data }}<span class="code">CSV</span></a>
+          {% for code, c in countries.items() %}<a href="/{{ lang }}/{{ code }}/"><img src="/static/flags/{{ code }}.svg" alt="" width="20" height="15">{{ c['name_' ~ lang] }}<span class="code">{{ code|upper }}</span></a>{% endfor %}
         </div>
       </details>
-      <a href="{{ '/en/companies/' if lang == 'en' else '/ru/companies/' }}"{% if path.startswith('/ru/companies/') or path.startswith('/en/companies/') %} aria-current="page"{% endif %}>{{ t.companies }}</a>
+      <a href="/{{ lang }}/companies/"{% if path[3:].startswith('companies/') %} aria-current="page"{% endif %}>{{ t.companies }}</a>
+      <a href="/{{ lang }}/data/"{% if path[3:].startswith('data/') %} aria-current="page"{% endif %}>{{ t.statistics }}</a>
+      <a href="/{{ lang }}/compare/"{% if path[3:].startswith('compare/') %} aria-current="page"{% endif %}>{{ t.analytics }}</a>
       <a href="/ru/news/"{% if path.startswith('/ru/news/') %} aria-current="page"{% endif %}>{{ t.news }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
-      <a href="/ru/reviews/"{% if path.startswith('/ru/reviews/') or path.startswith('/ru/guides/') %} aria-current="page"{% endif %}>{{ t.reviews }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
+      <a href="/{{ lang }}/regulation/"{% if path[3:].startswith('regulation/') or path.startswith('/ru/litsenzii/') or path.startswith('/ru/obyazatelnoe') %} aria-current="page"{% endif %}>{{ t.regulation }}</a>
       <a href="/ru/events/"{% if path.startswith('/ru/events/') %} aria-current="page"{% endif %}>{{ t.events }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
-      <a class="nav-end" href="/ru/partners/"{% if path.startswith('/ru/partners/') %} aria-current="page"{% endif %}>{{ t.partners }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
+      <details>
+        <summary{% if path[3:].startswith(('about/', 'methodology/', 'partners/', 'reviews/', 'guides/')) %} aria-current="page"{% endif %}>{{ t.about }}</summary>
+        <div class="menu menu-end">
+          <a href="/{{ lang }}/about/">{{ t.about }}</a>
+          <a href="/{{ lang }}/methodology/">{{ t.methodology }}</a>
+          <a href="/ru/reviews/">{{ t.reviews }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
+          <a href="/ru/guides/">{{ t.guides }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
+          <a href="/ru/partners/">{{ t.partners }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>
+        </div>
+      </details>
     </nav>
-    <button class="find-btn" type="button" aria-haspopup="dialog" aria-controls="find" aria-label="{{ 'Поиск' if lang == 'ru' else 'Search' }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>{{ 'Поиск' if lang == 'ru' else 'Search' }}</span></button>
-    <button class="burger" type="button" aria-controls="nav" aria-expanded="false">{{ 'Меню' if lang == 'ru' else 'Menu' }}</button>
-    {% set other = alt.get('en' if lang == 'ru' else 'ru', '/') %}{% if other != path %}<a class="lang" href="{{ other }}" hreflang="{{ 'en' if lang == 'ru' else 'ru' }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>{% endif %}
+    <button class="find-btn" type="button" aria-haspopup="dialog" aria-controls="find" aria-label="{{ t.search }}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    {% set other = alt.get('en' if lang == 'ru' else 'ru', '/') %}{% if other != path %}<a class="lang" href="{{ other }}" hreflang="{{ 'en' if lang == 'ru' else 'ru' }}" aria-label="{{ 'English version' if lang == 'ru' else 'Русская версия' }}">{{ 'EN' if lang == 'ru' else 'RU' }}</a>{% endif %}
+    <a class="gbtn gbtn-cta gbtn-sm sub-btn" href="{{ '/' if lang == 'ru' else '/en/' }}#subscribe"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8zM6.5 14h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ t.subscribe }}</span></a>
+    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="{{ t.menu }}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
   </div>
   <div class="find" id="find" role="dialog" aria-label="{{ 'Поиск по сайту' if lang == 'ru' else 'Site search' }}" hidden>
     <div class="find-in">
@@ -76,11 +85,18 @@
       <div><div class="foot-h">{{ cfg.brand }}</div><p>{{ cfg.tagline_ru if lang == 'ru' else cfg.tagline_en }}</p></div>
       <div><div class="foot-h">{{ t.markets }}</div>{% for code, c in countries.items() %}<a href="/{{ lang }}/{{ code }}/">{{ c['name_' ~ lang] }}</a>{% endfor %}</div>
       <div><div class="foot-h">{{ 'Разделы' if lang == 'ru' else 'Sections' }}</div><a href="{{ '/en/companies/' if lang == 'en' else '/ru/companies/' }}">{{ t.companies }}</a><a href="/ru/news/">{{ t.news }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>{% if has_posts %}<a href="/ru/posts/">{{ t.company_posts }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a>{% endif %}<a href="/ru/reviews/">{{ t.reviews }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/ru/guides/">{{ t.guides }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/ru/events/">{{ t.events }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a></div>
-      <div><div class="foot-h">{{ 'Ресурс' if lang == 'ru' else 'About' }}</div><a href="/ru/partners/">{{ t.partners }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/{{ lang }}/data/">{{ t.data }}</a><a href="/ru/obyazatelnoe-strahovanie/">{{ "Обязательное страхование" if lang == "ru" else "Compulsory insurance" }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/ru/litsenzii/">{{ "Лицензии" if lang == "ru" else "Licences" }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/{{ lang }}/methodology/">{{ t.methodology }}</a><a href="/{{ lang }}/about/">{{ t.about }}</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a></div>
+      <div><div class="foot-h">{{ 'Ресурс' if lang == 'ru' else 'About' }}</div><a href="/ru/partners/">{{ t.partners }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/{{ lang }}/data/">{{ t.data }}</a><a href="/ru/obyazatelnoe-strahovanie/">{{ "Обязательное страхование" if lang == "ru" else "Compulsory insurance" }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/{{ lang }}/regulation/">{{ t.regulation }}</a><a href="/ru/litsenzii/">{{ "Лицензии" if lang == "ru" else "Licences" }}{% if lang == 'en' %}<span class="ru-only">RU</span>{% endif %}</a><a href="/{{ lang }}/methodology/">{{ t.methodology }}</a><a href="/{{ lang }}/about/">{{ t.about }}</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a></div>
     </div>
     <p class="foot-note">{{ cfg.editorial.owner_disclosure_ru if lang == 'ru' else 'Data publication on Central Asian insurance markets. Figures come only from official regulator reports; companies are listed by premium volume, and placement is not for sale.' }} {{ cfg.contact_email }}</p>
   </div>
 </footer>
+<nav class="bnav" aria-label="{{ t.sections }}">
+  <a href="{{ '/' if lang == 'ru' else '/en/' }}"{% if path in ('/', '/en/') %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>{{ t.home }}</a>
+  <a href="{{ '/' if lang == 'ru' else '/en/' }}#gh-markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>{{ t.markets }}</a>
+  <a href="/{{ lang }}/data/"{% if path[3:].startswith('data/') %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg>{{ t.statistics }}</a>
+  <a href="/ru/news/"{% if path.startswith('/ru/news/') %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>{{ t.news }}</a>
+  <button type="button" class="bnav-more" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>{{ t.more }}</button>
+</nav>
 <script src="/static/app.js?v={{ asset_v }}" defer></script>
 </body>
 </html>

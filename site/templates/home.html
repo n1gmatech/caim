@@ -1,106 +1,183 @@
 {% extends "base.html" %}
 {% from "_macros.html" import period_ru, stamp, date_ru, subscribe %}
 {% block main %}
-{% set with_data = cards|selectattr('period')|list %}
-<section class="hero hero-wide">
-  <div>
-    <h1>{{ 'Страховой рынок Центральной Азии в одном месте' if lang == 'ru' else 'The Central Asian insurance market in one place' }}</h1>
-    <p class="lead">{{ 'Статистика регуляторов пяти стран, каталог страховых компаний, новости и мероприятия региона. Каждая цифра ведёт на отчёт, из которого она взята.' if lang == 'ru' else 'Regulator statistics for five countries, a directory of insurers, regional news and events. Every figure links to its source report' }}</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/ru/data/">{{ 'Открыть данные' if lang == 'ru' else 'Open the data' }}</a>
-      <a class="btn btn-quiet" href="/ru/companies/">{{ 'Каталог компаний' if lang == 'ru' else 'Company directory' }}</a>
+{% set en = lang == 'en' %}
+{% set R = gh.region %}
+{% set MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] if en else ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'] %}
+{% macro P(p) %}{% if en %}{{ period_en(p) }}{% else %}{{ period_ru(p) }}{% endif %}{% endmacro %}
+{% macro D(d) %}{% if en %}{{ date_en(d) }}{% else %}{{ date_ru(d) }}{% endif %}{% endmacro %}
+
+<section class="gh-hero" aria-labelledby="gh-h1">
+  <div class="gh-hero-text">
+    <p class="gh-eyebrow">{{ t.eyebrow }}</p>
+    <h1 id="gh-h1">{{ t.hero_h1 }}</h1>
+    <p class="gh-sub">{{ t.hero_sub }}</p>
+    <p class="gh-lead">{{ t.hero_text }}</p>
+    <div class="gh-actions">
+      <a class="gbtn gbtn-cta" href="#gh-markets">{{ t.cta_markets }}<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="gbtn gbtn-2" href="/{{ lang }}/data/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V9M8 13V5M13 13V2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{ t.cta_data }}</a>
     </div>
   </div>
-</section>
-{% set by_code = {} %}{% for c in cards %}{% set _ = by_code.update({c.code: c}) %}{% endfor %}
-<section class="pano-wrap" aria-label="{{ t.countries }}">
-  {{ art_pano()|safe }}
-  <div class="pano-labels" role="list">
-    {% for code in art_order %}{% set c = by_code[code] %}
-    {% set closed = c.code == 'tm' and not c.period %}
-    <a role="listitem" class="pl{% if closed %} closed{% endif %}" href="/{{ lang }}/{{ c.code }}/">
-      <span class="pl-name">{{ c.name }}</span>
-      {% if c.period %}{% set cv = c.premiums|compact(c.unit) %}
-        <span class="pl-fig">{{ cv[0] }}<span class="pl-unit">{{ cv[1] }} {{ c.currency }}</span></span>
-        <span class="pl-meta">{{ 'премии' if lang == 'ru' else 'premiums' }} · {{ period_ru(c.period) }}</span>
-      {% elif closed %}<span class="pl-meta">{{ 'Открытой статистики нет' if lang == 'ru' else 'No open statistics' }}</span>
-      {% else %}<span class="pl-meta">{{ 'Данные готовятся' if lang == 'ru' else 'Data in progress' }}</span>{% endif %}
+
+  {% set m = gh.map %}
+  <figure class="gh-map">
+    <svg viewBox="0 0 {{ m.w }} {{ m.h }}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      {% for d in m.context %}<path class="gh-ctx" d="{{ d }}"/>{% endfor %}
+      {% for code, d in m.countries.items() %}<path class="gh-c" data-c="{{ code }}" d="{{ d }}"/>{% endfor %}
+    </svg>
+    {% for code, xy in m.labels.items() %}
+    <a class="gh-pin" data-c="{{ code }}" href="/{{ lang }}/{{ code }}/" tabindex="-1" aria-hidden="true" style="left:{{ (xy[0] / m.w * 100)|round(2) }}%;top:{{ (xy[1] / m.h * 100)|round(2) }}%">
+      <img src="/static/flags/{{ code }}.svg" alt="" width="24" height="18"><span><b>{{ countries[code]['name_' ~ lang] }}</b><i>{{ gh.insurers[code] }} {{ t.insurers }}</i></span>
     </a>
     {% endfor %}
-  </div>
-</section>
+    <figcaption>{{ t.map_note }}</figcaption>
+  </figure>
 
-{% if weekfig and lang == 'ru' %}{% set w = weekfig %}
-<section class="weekfig" aria-label="Цифра недели">
-  <div class="wf-tag">Цифра недели</div>
-  <div class="wf-num num">{{ w.value }}</div>
-  <div class="wf-body">
-    <b>{{ w.label }}</b>
-    <p>{{ w.text }}{{ stamp(w.source, w.period) }}</p>
-    <a href="/ru/compare/">Сравнить страны в долларах →</a>
-  </div>
-</section>
-{% endif %}
-
-{% if keyfig and lang == 'ru' %}
-{% set k = keyfig %}{% set u = k.unit ~ ' ' ~ k.currency %}
-<section class="figs" aria-label="Ключевые цифры">
-  <div class="figs-head">
-    <h2>{{ k.name }}, {{ period_ru(k.period) }}</h2>
-    <span class="muted">Последний отчёт регулятора{{ stamp(k.source, k.period) }}</span>
-  </div>
-  <div class="figs-grid">
-    <div class="fig">
-      <div class="fig-label">Страховые премии</div>
-      {% set cv = k.premiums|compact(k.unit_code) %}<div class="fig-num" title="{{ k.premiums|fmt }} {{ u }}">{{ cv[0] }}<span class="fig-u">{{ cv[1] }} {{ k.currency }}</span></div>
-      <div class="fig-sub">с начала года</div>
-    </div>
-    <div class="fig">
-      <div class="fig-label">Рост премий за год</div>
-      <div class="fig-num">{{ k.premiums_ch|spct }}</div>
-      <div class="fig-sub">к {{ period_ru(k.period)|replace(k.period[:4], (k.period[:4]|int - 1)|string) }}</div>
-    </div>
-    <div class="fig">
-      <div class="fig-label">Уровень выплат</div>
-      <div class="fig-num">{{ k.payout|pct }}</div>
-      <div class="fig-sub">{% if k.payout_prev is not none %}годом ранее {{ k.payout_prev|pct }}{% else %}доля премий, вернувшаяся клиентам{% endif %}</div>
-    </div>
-    <div class="fig">
-      <div class="fig-label">Активы страховщиков</div>
-      {% set ca = k.assets|compact(k.unit_code) %}<div class="fig-num" title="{{ k.assets|fmt }} {{ u }}">{{ ca[0] }}<span class="fig-u">{{ ca[1] }} {{ k.currency }}</span></div>
-      <div class="fig-sub">{% if k.assets_ch is not none %}{{ k.assets_ch|spct }} за год{% else %}на конец периода{% endif %}</div>
-    </div>
-  </div>
-  <a class="figs-more" href="/ru/{{ k.code }}/">Все показатели рынка: {{ k.name }} →</a>
-</section>
-{% endif %}
-
-{% if lang == 'ru' %}
-{% set news = latest.news[:8] %}
-{% if news %}
-<section class="feed" aria-label="Лента новостей">
-  <div class="sec-head">
-    <h2><a href="/ru/news/">Лента</a></h2>
-    <div class="feed-ctl">
-      <span class="feed-count"><b class="feed-pos">01</b> / {{ '%02d'|format(news|length) }}</span>
-      <button class="feed-btn" type="button" data-dir="-1" aria-label="Предыдущие новости"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="feed-btn" type="button" data-dir="1" aria-label="Следующие новости"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
-  </div>
-  <div class="feed-track" tabindex="0" role="region" aria-label="Новости, листаются вбок">
-    {% for a in news %}
-    <article class="feed-card">
-      <div class="card-meta"><span class="chip">{{ cnames.get(a.meta.country, 'Регион') }}</span><time datetime="{{ a.meta.date }}">{{ date_ru(a.meta.date) }}</time></div>
-      <h3><a href="/ru/news/{{ a.slug }}/">{{ a.meta.title }}</a></h3>
-      <p>{{ a.excerpt }}</p>
-      <div class="card-src">{{ (a.meta.source_title or "").split(" — ")[0].split(" (")[0] }}</div>
-    </article>
+  <nav class="gh-clist" id="gh-markets" aria-label="{{ t.markets }}">
+    {% for code, c in countries.items() %}{% set L = gh.latest.get(code) %}
+    <a class="gh-cbtn" data-c="{{ code }}" href="/{{ lang }}/{{ code }}/">
+      <img src="/static/flags/{{ code }}.svg" alt="" width="28" height="21">
+      <span class="gh-cname">{{ c['name_' ~ lang] }}<small>{% if L %}{{ t.dyn_premiums }} · {{ P(L.period) }}{% else %}{{ t.no_open_stats }}{% endif %}</small></span>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
     {% endfor %}
-  </div>
-  <div class="feed-bar" aria-hidden="true"><i></i></div>
+  </nav>
 </section>
+
+<section class="gh-kpis" aria-label="{{ t.market }}">
+  {% if R %}
+  <article class="gk">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></div>
+    <h3>{{ t.kpi_premiums }}</h3>
+    <p class="gk-v num">{{ R.premiums|usd(lang) }}</p>
+    {% if R.premiums_ch is not none %}<p class="gk-ch {{ 'up' if R.premiums_ch >= 0 else 'down' }}">{{ R.premiums_ch|gspct(lang) }} <span>{{ t.kpi_vs }} {{ P(R.prev_period) }}</span></p>{% endif %}
+    <p class="gk-m">{{ P(R.period) }} · {{ R.codes|join(', ')|upper }}</p>
+  </article>
+  <article class="gk">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/></svg></div>
+    <h3>{{ t.kpi_claims }}</h3>
+    <p class="gk-v num">{{ R.claims|usd(lang) }}</p>
+    {% if R.claims_ch is not none %}<p class="gk-ch {{ 'up' if R.claims_ch >= 0 else 'down' }}">{{ R.claims_ch|gspct(lang) }} <span>{{ t.kpi_vs }} {{ P(R.prev_period) }}</span></p>{% endif %}
+    <p class="gk-m">{{ P(R.period) }} · {{ R.codes|join(', ')|upper }}</p>
+  </article>
+  <article class="gk">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div>
+    <h3>{{ t.kpi_payout }}</h3>
+    <p class="gk-v num">{{ R.payout|gpct(lang) }}</p>
+    {% if R.payout_prev is not none %}<p class="gk-ch neutral">{{ (R.payout - R.payout_prev)|gpp(lang) }} <span>{{ t.kpi_vs }} {{ P(R.prev_period) }}</span></p>{% endif %}
+    <p class="gk-m">{{ P(R.period) }} · {{ R.codes|join(', ')|upper }}</p>
+  </article>
+  {% endif %}
+  <article class="gk">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.4 4 2.6 4 6"/></svg></div>
+    <h3>{{ t.insurers_word }}</h3>
+    <p class="gk-v num">{{ gh.insurers_total }}</p>
+    <p class="gk-m">{{ t.in_countries }}</p>
+  </article>
+  <article class="gk gk-list">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg></div>
+    <h3>{{ t.kpi_pen }} <small>{{ t.kpi_pen_sub }}</small></h3>
+    {% if gh.depth %}<dl>{% for d in gh.depth %}<div><dt>{{ d.code|upper }}</dt><dd class="num">{{ d.pen|gpct(lang) }}</dd><dd class="gk-y">{{ d.year }}</dd></div>{% endfor %}</dl>
+    {% else %}<p class="gk-na">{{ t.no_data }}</p>{% endif %}
+  </article>
+  <article class="gk gk-list">
+    <div class="gk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+    <h3>{{ t.kpi_dens }} <small>{{ t.kpi_dens_sub }}</small></h3>
+    {% set dd = gh.depth|selectattr('dens_usd')|list %}
+    {% if dd %}<dl>{% for d in dd %}<div><dt>{{ d.code|upper }}</dt><dd class="num">{{ d.dens_usd|gnum(lang, 1) }}</dd><dd class="gk-y">{{ d.year }}</dd></div>{% endfor %}</dl>
+    {% else %}<p class="gk-na">{{ t.no_data }}</p>{% endif %}
+  </article>
+</section>
+{% if R %}
+<p class="gh-srcline">{{ t.usd_note }}{% if R.premiums_ch is not none %}; {{ t.usd_growth_note }}{% endif %}. {{ t.sources_word }}:
+  {% for s in R.sources %}<a href="{{ s.url|url }}" rel="nofollow">{{ s.title.split(' — ')[0] }}</a>{{ ', ' if not loop.last }}{% endfor %}.
+  {% if gh.depth %}{{ t.kpi_pen }}, {{ t.kpi_dens|lower }}: <a href="/{{ lang }}/methodology/">{{ t.methodology }}</a>.{% endif %}
+  {% if R.missing %}{{ t.excluded }}: {{ R.missing|join(', ') }} ({{ t.no_open_stats|lower }}).{% endif %}
+  {% if gh.updated %}{{ t.updated_word }}: {{ D(gh.updated) }}.{% endif %}</p>
 {% endif %}
 
+<section class="gh-row">
+  <article class="gp gp-dyn" aria-labelledby="dyn-h">
+    <div class="gp-head"><h2 id="dyn-h">{{ t.dyn_h }}</h2></div>
+    <div class="gtabs" role="tablist" aria-label="{{ t.dyn_h }}">
+      {% for k in ['premiums', 'claims', 'assets', 'growth'] %}<button type="button" role="tab" class="gtab" data-m="{{ k }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" aria-controls="dyn-chart">{{ t['dyn_' ~ k] }}</button>{% endfor %}
+    </div>
+    <div class="gchips" role="group" aria-label="{{ t.countries }}">
+      {% for code in gh.dyn %}<button type="button" class="gchip" data-c="{{ code }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/static/flags/{{ code }}.svg" alt="" width="16" height="12">{{ code|upper }}</button>{% endfor %}
+    </div>
+    <div class="gchart" id="dyn-chart" role="tabpanel" aria-live="polite"></div>
+    <p class="gp-note" id="dyn-note">{{ t.dyn_note }}</p>
+    <details class="gp-table"><summary>{{ t.table }}</summary>
+      {% for code, d in gh.dyn.items() %}
+      <table><caption>{{ d.name }}, {{ t.dyn_unit }} {{ d.currency }}</caption>
+        <thead><tr><th scope="col">{{ t.period }}</th><th scope="col" class="n">{{ t.dyn_premiums }}</th><th scope="col" class="n">{{ t.dyn_claims }}</th><th scope="col" class="n">{{ t.dyn_assets }}</th></tr></thead>
+        <tbody>{% for p in d.pts %}<tr><td>{{ p.label }}</td><td class="n">{{ p.premiums|gnum(lang, 1) }}</td><td class="n">{{ p.claims|gnum(lang, 1) }}</td><td class="n">{{ p.assets|gnum(lang, 1) }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% endfor %}
+    </details>
+    <script type="application/json" id="dyn-data">{{ {'dyn': gh.dyn, 'order': gh.dyn_order, 'lang': lang, 't': {'unit': t.dyn_unit, 'gunit': t.dyn_growth_unit, 'none': t.dyn_no_metric, 'src': t.source_word}}|tojson }}</script>
+  </article>
+
+  {% if R %}
+  <article class="gp gp-share" aria-labelledby="share-h">
+    <div class="gp-head"><h2 id="share-h">{{ t.share_h }}</h2><span class="gp-per">{{ P(R.period) }}</span></div>
+    <div class="gdonut">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="21" cy="21" r="15.915" fill="none" stroke="#EAF3FC" stroke-width="6"/>
+        {% set ns = namespace(acc=0) %}{% for s in R.share %}<circle class="sg-{{ s.code }}" cx="21" cy="21" r="15.915" fill="none" stroke-width="6" stroke-dasharray="{{ (s.share * 100)|round(3) }} {{ (100 - s.share * 100)|round(3) }}" stroke-dashoffset="{{ (25 - ns.acc)|round(3) }}"/>{% set ns.acc = ns.acc + s.share * 100 %}{% endfor %}
+      </svg>
+      <div class="gdonut-c"><span>USD</span><b class="num">{{ R.premiums|usd(lang)|replace('USD ', '')|replace(' $', '') }}</b></div>
+    </div>
+    <ul class="glegend">
+      {% for s in R.share %}<li><i class="sw sg-{{ s.code }}" aria-hidden="true"></i><a href="/{{ lang }}/{{ s.code }}/">{{ s.name }}</a><b class="num">{{ s.share|gpct(lang) }}</b></li>{% endfor %}
+      {% for n in R.missing %}<li class="na"><i class="sw" aria-hidden="true"></i><span>{{ n }}</span><b>{{ t.no_data }}</b></li>{% endfor %}
+    </ul>
+    <p class="gp-note">{{ t.share_method }}. <a href="/{{ lang }}/compare/">{{ t.analytics }} →</a></p>
+  </article>
+  {% endif %}
+
+  <article class="gp gp-news" aria-labelledby="news-h">
+    <div class="gp-head"><h2 id="news-h">{{ t.news_h if not en else t.reg_news_h }}</h2><a href="{{ '/ru/news/' if not en else '/en/regulation/' }}">{{ t.view_all }} →</a></div>
+    {% if en %}
+    {% for e in gh.lic %}
+    <div class="gn">
+      <img src="/static/flags/{{ e.country }}.svg" alt="" width="36" height="27" loading="lazy">
+      <div><a class="gn-t" href="{{ e.url|url }}" rel="nofollow">{{ e.title }}</a>
+      <p class="gn-m">{{ countries[e.country].name_en }} · {{ t.reg_licence }} · {{ e.auth }} · <time datetime="{{ e.date }}">{{ D(e.date) }}</time></p></div>
+    </div>
+    {% else %}<p class="gk-na">{{ t.no_data }}</p>{% endfor %}
+    {% else %}
+    {% for a in (latest.news or [])[:3] %}{% set cc = a.meta.country %}
+    <div class="gn">
+      {% if cc in countries %}<img src="/static/flags/{{ cc }}.svg" alt="" width="36" height="27" loading="lazy">{% else %}<span class="gn-f" aria-hidden="true"></span>{% endif %}
+      <div><a class="gn-t" href="/ru/news/{{ a.slug }}/">{{ a.meta.title }}</a>
+      <p class="gn-m">{{ countries[cc]['name_' ~ lang] if cc in countries else t.region }} · <time datetime="{{ a.meta.date }}">{{ D(a.meta.date) }}</time></p></div>
+    </div>
+    {% else %}<p class="gk-na">{{ t.no_data }}</p>{% endfor %}
+    {% endif %}
+  </article>
+
+  <article class="gp gp-ev" aria-labelledby="ev-h">
+    <div class="gp-head"><h2 id="ev-h">{{ t.events_h }}</h2><a href="/ru/events/">{{ t.view_all }} →</a></div>
+    {% for e in events[:3] %}
+    <div class="ge">
+      <div class="ge-d">{% if e.date_start %}<span>{{ MON[e.m - 1] }}</span><b>{{ e.date_start[8:10]|int }}</b>{% elif e.m %}<span>{{ e.year }}</span><b class="ge-mon">{{ MON[e.m - 1] }}</b>{% else %}<b class="ge-mon">—</b>{% endif %}</div>
+      <div>{% set et = (e.title_en if en and e.title_en else e.title_ru) %}{% if e.url %}<a class="gn-t" href="{{ e.url|url }}" rel="nofollow">{{ et }}</a>{% else %}<span class="gn-t">{{ et }}</span>{% endif %}
+      <p class="gn-m"><span>{{ e.city_en if en and e.city_en else e.city_ru }}</span>{% if e.status == 'expected' %} · {{ t.expected }}{% endif %}</p></div>
+    </div>
+    {% else %}<p class="gk-na">{{ t.no_data }}</p>{% endfor %}
+  </article>
+</section>
+
+<nav class="gh-short" aria-label="{{ t.sections }}">
+  <a href="/{{ lang }}/data/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg><span><b>{{ t.sc_stats }}</b><small>{{ t.sc_stats_d }}</small></span></a>
+  <a href="/{{ lang }}/companies/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg><span><b>{{ t.sc_dir }}</b><small>{{ t.sc_dir_d }}</small></span></a>
+  <a href="/{{ lang }}/compare/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span><b>{{ t.sc_an }}</b><small>{{ t.sc_an_d }}</small></span></a>
+  <a href="/{{ lang }}/regulation/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7c0 1.7 1.3 3 3 3s3-1.3 3-3zM19 7l-3 7c0 1.7 1.3 3 3 3s3-1.3 3-3zM8 21h8"/></svg><span><b>{{ t.sc_reg }}</b><small>{{ t.sc_reg_d }}</small></span></a>
+  <a href="/ru/events/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>{{ t.sc_ev }}</b><small>{{ t.sc_ev_d }}</small></span></a>
+</nav>
+
+{% if not en %}
 <section class="split">
   <div>
     <div class="sec-head"><h2><a href="/ru/reviews/">{{ t.reviews }}</a></h2></div>
@@ -113,46 +190,22 @@
       <a class="more" href="/ru/reviews/{{ lead.slug }}/">Читать обзор →</a>
     </article>
     {% for a in latest.reviews[1:4] %}<p class="row"><a href="/ru/reviews/{{ a.slug }}/">{{ a.meta.title }}</a> <span class="muted">{{ date_ru(a.meta.date) }}</span></p>{% endfor %}
-    {% else %}
-    <p class="empty">Первый квартальный обзор выйдет после загрузки отчётов регуляторов</p>
-    {% endif %}
+    {% else %}<p class="empty">Первый квартальный обзор выйдет после загрузки отчётов регуляторов</p>{% endif %}
   </div>
   <div>
     <div class="sec-head"><h2><a href="/ru/guides/">{{ t.guides }}</a></h2></div>
     <ol class="guide-list">
       {% for a in latest.guides[:5] %}
       <li><a href="/ru/guides/{{ a.slug }}/"><span class="g-title">{{ a.meta.title }}</span><span class="g-ex">{{ a.excerpt|truncate(120, true, '…') }}</span></a></li>
-      {% else %}
-      <li class="empty">Гайды появятся по самым частым вопросам читателей</li>
-      {% endfor %}
+      {% else %}<li class="empty">Гайды появятся по самым частым вопросам читателей</li>{% endfor %}
     </ol>
   </div>
 </section>
-
-<section class="split split-ev">
-  <div>
-    <div class="sec-head"><h2><a href="/ru/events/">Мероприятия</a></h2><a class="muted" href="/ru/events/">Весь календарь →</a></div>
-    {% if events %}
-    <ol class="ev-list">
-      {% for e in events %}
-      <li class="ev-row">
-        <div class="ev-date">{% if e.date_start %}<b>{{ e.date_start[8:10]|int }}{% if e.date_end and e.date_end != e.date_start %}–{{ e.date_end[8:10]|int }}{% endif %}</b><span>{{ ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }} {{ e.year }}</span>{% elif e.m %}<b class="ev-mon">{{ ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][e.m - 1] }}</b><span>{{ e.year }}{% if e.status == 'expected' %} · ожид.{% endif %}</span>{% else %}<span>{{ e.when_ru }}</span>{% endif %}</div>
-        <div>{% if e.url %}<a class="ev-t" href="{{ e.url|url }}" rel="nofollow">{{ e.title_ru }}</a>{% else %}<span class="ev-t">{{ e.title_ru }}</span>{% endif %}<div class="ev-m">{{ e.city_ru }} · {{ e.organizer_ru }}</div></div>
-      </li>
-      {% endfor %}
-    </ol>
-    {% else %}<p class="empty">Календарь мероприятий обновляется</p>{% endif %}
-  </div>
-  <div>
-    <div class="sec-head"><h2><a href="/ru/companies/">Компании</a></h2><a class="muted" href="/ru/companies/">Каталог →</a></div>
-    <p class="dir-lead">Все лицензированные страховщики, перестраховщики и брокеры региона — по реестрам регуляторов, с показателями и новостями каждой компании</p>
-    <ul class="dir-counts">
-      {% for d in dir_counts %}<li><a href="/ru/companies/#{{ d.code }}"><span>{{ d.name }}</span><span class="num">{{ d.n if d.n else '—' }}</span></a></li>{% endfor %}
-    </ul>
-  </div>
-</section>
-
-
-{{ subscribe(cfg) }}
+<div id="subscribe">{{ subscribe(cfg) }}</div>
+{% else %}
+<aside class="subs" id="subscribe" aria-label="Subscribe">
+  <div><h3>New regulator reports</h3><p>Get notified when regulators publish new figures and they appear on the site</p></div>
+  <div class="subs-act">{% if cfg.telegram_public_url %}<a class="btn btn-primary" href="{{ cfg.telegram_public_url|url }}" rel="noopener">Telegram</a>{% endif %}<a class="btn btn-quiet" href="/rss/reports.xml" type="application/rss+xml">RSS</a></div>
+</aside>
 {% endif %}
 {% endblock %}

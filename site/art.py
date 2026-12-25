@@ -15,8 +15,8 @@ ORDER = ["kz", "tm", "uz", "kg", "tj"]  # с запада на восток, к�
 W = 1200
 
 # Цвета слоёв: от дальнего к ближнему (бумага → тёплый серый → чернила)
-FAR, MID, NEAR = "#d8dee8", "#d2c7b1", "#ab9d82"  # дальние хребты голубеют, как в дымке
-SNOW, WATER, SUN = "#fffdf9", "#b8c8e2", "#ece3cf"
+FAR, MID, NEAR = "#DCEBFA", "#B9D6F2", "#8DB6E0"  # дальние хребты голубеют, как в дымке
+SNOW, WATER, SUN = "#FFFFFF", "#9FCBF2", "#FFE2C2"
 
 
 def _waves(x: float, seed: int, specs) -> float:
@@ -150,7 +150,7 @@ def _scene(H: int, layer_h, props, label: str, cls: str, water_to: float | None 
                 parts.append(f'<path d="{snow}" fill="{SNOW}"/>')
         if layer == "mid" and water_to:
             parts.append(f'<rect x="0" y="{H - 30}" width="{water_to}" height="30" fill="{WATER}"/>'
-                         f'<path d="M0,{H - 30} L{water_to},{H - 30}" stroke="#fffdf9" stroke-width="1"/>')
+                         f'<path d="M0,{H - 30} L{water_to},{H - 30}" stroke="#FFFFFF" stroke-width="1"/>')
         if layer == "near":
             parts += [p(lambda x: H - layer_h("near", x)) for p in props]
     parts.append("</svg>")
