@@ -62,9 +62,9 @@
     "https://napp.uz/storage/files/shares/opendata/2025/4Q/Страх отчет(IV квартала 2025 год ) rus — filtr.pdf": "2026-12-04T16:28:26+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/3Q/Страх_отчетIII_квартала_2025_год_rus_filtr.pdf": "2026-12-04T16:28:28+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/2Q/Страх отчет(II квартала 2025 год ) rus — filtr.pdf": "2026-12-04T16:28:30+00:00",
-    "https://nationalbank.kz/file/download/138429": "2026-12-29T09:27:39+00:00",
-    "https://nationalbank.kz/file/download/113446": "2026-12-29T09:27:40+00:00",
-    "https://nationalbank.kz/file/download/104999": "2026-12-29T09:27:41+00:00",
+    "https://nationalbank.kz/file/download/138429": "2026-12-30T09:15:40+00:00",
+    "https://nationalbank.kz/file/download/113446": "2026-12-30T09:15:42+00:00",
+    "https://nationalbank.kz/file/download/104999": "2026-12-30T09:15:44+00:00",
     "https://kz.kursiv.media/2026-12-08/juju-skolko-budut-vyplachivat-medikam-v-kazahstane-za-vred-zdorovyu-na-rabote/?utm_source=rss&utm_medium=rss&utm_campaign=juju-skolko-budut-vyplachivat-medikam-v-kazahstane-za-vred-zdorovyu-na-rabote": "2026-12-08T10:08:01+00:00",
     "https://napp.uz/storage/files/shares/opendata/2025/1Q/Страх отчет(I квартал 2025 год ) rus.pdf": "2026-12-08T10:08:14+00:00",
     "https://napp.uz/storage/files/shares/opendata/2024/2Q/Страх отчет(II) rus — filtr.pdf": "2026-12-08T10:08:16+00:00",
@@ -134,10 +134,15 @@
     "https://economist.kg/society/2026/12/27/v-foms-kyrgyzstana-audit-vyiavil-neobosnovannye-vyplaty-po-lgotnym-retseptam/": "2026-12-28T09:43:30+00:00",
     "https://24.kg/article/fermery-smogut-oformlyat-strahovye-polisy-onlajn-cherez-prilozhenie-idyikan": "2026-12-28T09:43:31+00:00",
     "https://24.kg/article/poltrilliona-somov-za-god-skolko-nalogov-i-vznosov-soberut-v-kyrgyzstane": "2026-12-28T09:43:31+00:00",
-    "https://economist.kg/agriculture/2026/12/28/fermery-kyrgyzstana-smogut-oformliat-strakhovye-polisy-cherez-idyikan/": "2026-12-29T09:28:09+00:00"
+    "https://economist.kg/agriculture/2026/12/28/fermery-kyrgyzstana-smogut-oformliat-strakhovye-polisy-cherez-idyikan/": "2026-12-29T09:28:09+00:00",
+    "https://kz.kursiv.media/2026-12-30/zhnb-skolko-nado-platit-soczotchislenii-za-rabotnika-s-2027-goda-minimum-5-500-tengge/?utm_source=rss&utm_medium=rss&utm_campaign=zhnb-skolko-nado-platit-soczotchislenii-za-rabotnika-s-2027-goda-minimum-5-500-tengge": "2026-12-30T09:15:52+00:00",
+    "https://kz.kursiv.media/2026-12-30/rmnm-vladeltsam-starykh-avto-v-kazakhstane-mogut-uvelichit-vyplaty-po-dtp/?utm_source=rss&utm_medium=rss&utm_campaign=rmnm-vladeltsam-starykh-avto-v-kazakhstane-mogut-uvelichit-vyplaty-po-dtp": "2026-12-30T09:15:52+00:00",
+    "https://kz.kursiv.media/2026-12-30/lsbs-skolko-fsms-zaplatil-za-lechenie-kazahstanczev-v-2026-godu/?utm_source=rss&utm_medium=rss&utm_campaign=lsbs-skolko-fsms-zaplatil-za-lechenie-kazahstanczev-v-2026-godu": "2026-12-30T09:15:52+00:00",
+    "https://kz.kursiv.media/2026-12-30/lsbs-lishat-li-3-mln-kazahstanczev-besplatnoi-medicziny-s-2027-goda/?utm_source=rss&utm_medium=rss&utm_campaign=lsbs-lishat-li-3-mln-kazahstanczev-besplatnoi-medicziny-s-2027-goda": "2026-12-30T09:15:52+00:00",
+    "https://24.kg/article/propuska-kvoty-i-strahovki-chto-gotovyat-turistam-v-kyrgyzstane": "2026-12-30T09:16:23+00:00"
   },
   "spend_usd": {
-    "2026-12": 12.3108
+    "2026-12": 12.3261
   },
   "news_seen": [],
   "hashes": {
